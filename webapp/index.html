@@ -38,70 +38,84 @@
       overflow: hidden;
     }
 
-    /* Top Navigation (Oq va sariq dizayn) */
+    /* Top Navigation (Oq va sariq toza dizayn — ustma-ust tushmaydi!) */
     .top-nav {
       position: relative;
-      background: #ffffff;
-      padding: 10px 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 2px solid #fef08a;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.08);
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.1);
       z-index: 10;
-      min-height: 60px;
+      min-height: 56px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .nav-btn {
-      background: none;
-      border: none;
-      color: #1e293b;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      color: #92400e;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
-      z-index: 2;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .nav-btn:active {
+      transform: scale(0.9);
+      background: #fef3c7;
     }
 
     .nav-title {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
-      justify-content: center;
       pointer-events: none;
-      z-index: 1;
     }
 
     .nav-logo {
-      height: 44px;
+      height: 34px;
+      max-width: 126px;
       object-fit: contain;
       display: block;
-      /* Mutlaqo qimirlamasdan joyida qotib turadi! */
-      animation: none !important;
-      transform: none !important;
-      filter: none !important;
     }
 
     /* Ovoz to'xtatish tugmasi */
     .speaking-indicator {
       display: none;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       background: #fee2e2;
-      border: 1px solid #fca5a5;
+      border: 1.5px solid #fca5a5;
       color: #b91c1c;
       font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 20px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 14px;
       cursor: pointer;
-      z-index: 3;
-      margin-left: auto;
-      margin-right: 6px;
+      animation: avatarBreathe 1.4s infinite;
     }
 
     .speaking-indicator.active {
@@ -477,18 +491,17 @@
       color: #92400e;
       font-size: 11.5px;
       font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 16px;
+      padding: 6px 10px;
+      border-radius: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
-      z-index: 3;
-      margin-right: 4px;
+      white-space: nowrap;
       box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15);
       transition: transform 0.15s;
     }
-    .age-badge-btn:active { transform: scale(0.93); }
+    .age-badge-btn:active { transform: scale(0.92); }
 
     .quick-chips-bar {
       width: 100%;
@@ -538,7 +551,7 @@
       pointer-events: none;
     }
 
-    /* Suzuvchi fon yulduzchalari */
+    /* Suzuvchi fon yulduzchalari va ertakdagi aylanuvchi orbita */
     .ob-stars {
       position: absolute;
       inset: 0;
@@ -550,12 +563,46 @@
       position: absolute;
       border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, #fbbf24 70%, transparent 100%);
-      opacity: 0.65;
+      opacity: 0.7;
       animation: obFloatStar 5.5s ease-in-out infinite alternate;
     }
     @keyframes obFloatStar {
       0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0.45; }
-      100% { transform: translateY(-22px) scale(1.25) rotate(20deg); opacity: 0.9; }
+      100% { transform: translateY(-22px) scale(1.25) rotate(25deg); opacity: 0.95; }
+    }
+    .ob-magic-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 380px;
+      height: 380px;
+      margin-top: -190px;
+      margin-left: -190px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(245, 158, 11, 0.28);
+      pointer-events: none;
+      animation: obSpinSlow 24s linear infinite;
+    }
+    .ob-magic-orbit-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 520px;
+      height: 520px;
+      margin-top: -260px;
+      margin-left: -260px;
+      border-radius: 50%;
+      border: 1.5px dotted rgba(234, 88, 12, 0.22);
+      pointer-events: none;
+      animation: obSpinReverse 34s linear infinite;
+    }
+    @keyframes obSpinReverse {
+      to { transform: rotate(-360deg); }
+    }
+    .ob-orbit-gem {
+      position: absolute;
+      font-size: 18px;
+      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
     }
 
     .ob-top-bar {
@@ -600,6 +647,7 @@
       width: 100%;
       max-width: 440px;
       margin: 0 auto;
+      perspective: 1000px;
     }
 
     .ob-slide {
@@ -608,29 +656,73 @@
       align-items: center;
       text-align: center;
       width: 100%;
-      gap: 14px;
+      gap: 13px;
     }
     .ob-slide.active {
       display: flex;
     }
+    .ob-slide.leaving {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      justify-content: center;
+      pointer-events: none;
+      animation: obFairyExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
 
-    /* Har bir slayd uchun har xil animatsiya uslublari */
+    @keyframes obFairyExit {
+      0% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translateX(-60px) scale(0.86) rotate(-4deg); }
+    }
     @keyframes obZoomIn {
-      0% { opacity: 0; transform: scale(0.84) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+      0% { opacity: 0; transform: scale(0.8) translateY(24px) rotate(-2deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
     }
     @keyframes obSlideRight {
-      0% { opacity: 0; transform: translateX(48px); }
-      100% { opacity: 1; transform: translateX(0); }
+      0% { opacity: 0; transform: translateX(58px) scale(0.93) rotate(2deg); }
+      100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
     }
     @keyframes obFlipUp {
-      0% { opacity: 0; transform: translateY(32px) rotateX(12deg); }
-      100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+      0% { opacity: 0; transform: translateY(36px) rotateX(18deg) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
     }
     @keyframes obBounceDrop {
-      0% { opacity: 0; transform: translateY(-24px) scale(0.92); }
-      65% { opacity: 1; transform: translateY(6px) scale(1.02); }
+      0% { opacity: 0; transform: translateY(-28px) scale(0.88); }
+      65% { opacity: 1; transform: translateY(6px) scale(1.03); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Yozuvlar o'rnini almashuvchi ertaknamo 3D animatsiya */
+    .ob-swap-slot {
+      display: inline-block;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, filter 0.28s ease;
+      transform-origin: center;
+    }
+    .ob-swap-slot.swapping {
+      opacity: 0;
+      transform: translateY(-10px) rotateX(75deg) scale(0.9);
+      filter: blur(2px);
+    }
+
+    /* Tugma bosilganda uchib chiquvchi sehrli uchqunlar */
+    .magic-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      font-size: 16px;
+      animation: magicBurstFly 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes magicBurstFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -44px)) scale(1.25) rotate(180deg); }
+    }
+    @keyframes obBtnRipple {
+      0% { transform: scale(1); box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35); }
+      45% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(251, 191, 36, 0), 0 14px 32px rgba(234, 88, 12, 0.5); }
+      100% { transform: scale(1); box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35); }
+    }
+    .ob-next-btn.bursting {
+      animation: obBtnRipple 0.45s ease;
     }
 
     .ob-slide[data-slide="0"].active { animation: obZoomIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -836,17 +928,18 @@
     }
     .ob-planet-icon { font-size: 22px; flex-shrink: 0; }
     .ob-planet-img {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
-      filter: drop-shadow(0 3px 6px rgba(217, 119, 6, 0.25));
-      animation: obPlanetBob 3.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 3px 8px rgba(217, 119, 6, 0.32));
+      animation: obPlanetFairySpin 7s ease-in-out infinite alternate;
     }
-    @keyframes obPlanetBob {
-      0% { transform: translateY(0px) scale(1); }
-      100% { transform: translateY(-3px) scale(1.05); }
+    @keyframes obPlanetFairySpin {
+      0% { transform: translateY(0px) rotate(-8deg) scale(0.97); }
+      50% { transform: translateY(-4px) rotate(8deg) scale(1.06); }
+      100% { transform: translateY(1px) rotate(-6deg) scale(1); }
     }
     .ob-planet-info b { display: block; font-size: 12.5px; color: #1e293b; }
     .ob-planet-info span { display: block; font-size: 10.5px; color: #64748b; }
@@ -858,18 +951,17 @@
       color: #ffffff;
       font-size: 11.5px;
       font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 16px;
+      padding: 6px 10px;
+      border-radius: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
-      z-index: 3;
-      margin-right: 4px;
+      white-space: nowrap;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
       transition: transform 0.15s;
     }
-    .tr-nav-btn:active { transform: scale(0.93); }
+    .tr-nav-btn:active { transform: scale(0.92); }
 
     .tr-modal-overlay {
       position: fixed;
@@ -1177,6 +1269,16 @@
   <!-- ANIMATSIYALI KIRISH EKRANI (ONBOARDING + 7-11 YOSH TANLASH) -->
   <div class="onboarding-overlay" id="onboardingOverlay">
     <div class="ob-stars">
+      <div class="ob-magic-orbit">
+        <span class="ob-orbit-gem" style="top:-10px;left:50%;">✨</span>
+        <span class="ob-orbit-gem" style="bottom:-10px;left:50%;">🪐</span>
+        <span class="ob-orbit-gem" style="top:50%;left:-10px;">⭐</span>
+        <span class="ob-orbit-gem" style="top:50%;right:-10px;">🌙</span>
+      </div>
+      <div class="ob-magic-orbit-2">
+        <span class="ob-orbit-gem" style="top:14%;left:14%;">🌟</span>
+        <span class="ob-orbit-gem" style="bottom:14%;right:14%;">🚀</span>
+      </div>
       <div class="ob-star" style="width:14px;height:14px;top:10%;left:12%;animation-delay:0s;"></div>
       <div class="ob-star" style="width:20px;height:20px;top:18%;right:14%;animation-delay:0.9s;"></div>
       <div class="ob-star" style="width:10px;height:10px;top:45%;left:8%;animation-delay:1.6s;"></div>
@@ -1185,8 +1287,8 @@
     </div>
 
     <div class="ob-top-bar">
-      <div class="ob-brand-pill">🚀 Kichik Alloma</div>
-      <button class="ob-skip-btn" id="obSkipBtn" onclick="skipToAgeSlide()">O'tkazib yuborish →</button>
+      <div class="ob-brand-pill">🚀 <span class="ob-swap-slot" data-words="Kichik Alloma|8 Sayyora Olami|Sehrli Ustoz">Kichik Alloma</span></div>
+      <button class="ob-skip-btn" id="obSkipBtn" onclick="skipToAgeSlide(this)">O'tkazib yuborish →</button>
     </div>
 
     <div class="ob-slides-wrap">
@@ -1204,18 +1306,18 @@
             <div class="ob-mouth"></div>
           </div>
         </div>
-        <span class="ob-tag">✨ SALOM, KICHIK DO'STIM!</span>
-        <h1 class="ob-title">Men — <span class="ob-gradient-text">Kichik Alloma AI</span> bo'laman!</h1>
+        <span class="ob-tag">✨ <span class="ob-swap-slot" data-words="SALOM, KICHIK DO'STIM!|XUSH KELIBSIZ, ALLOMA!|SEHRLI SAYOHAT BOSHLANDI!">SALOM, KICHIK DO'STIM!</span></span>
+        <h1 class="ob-title">Men — <span class="ob-gradient-text ob-swap-slot" data-words="Kichik Alloma AI|Sening Aqlli Do'sting|Ertaklar Ustoziman">Kichik Alloma AI</span> bo'laman!</h1>
         <p class="ob-desc">
           Men sening eng aqlli, quvnoq va mehribon sun'iy intellekt do'stingman! 🤖🌟
-          Har bir savolingga sodda, qiziqarli va tushunarli qilib javob beraman.
+          Har bir savolingga <b class="ob-swap-slot" data-words="sodda va qiziqarli|ertaknamo chiroyli|jonli ovoz bilan">sodda va qiziqarli</b> javob beraman.
         </p>
       </div>
 
       <!-- 2-SLAYD: KICHIK ALLOMANI TUSHUNTIRISH -->
       <div class="ob-slide" data-slide="1">
         <span class="ob-tag">🪐 8 TA SAYYORA EKOTIZIMI</span>
-        <h1 class="ob-title"><span class="ob-gradient-text">Kichik Alloma</span> nima?</h1>
+        <h1 class="ob-title"><span class="ob-gradient-text ob-swap-slot" data-words="Kichik Alloma|8 Sayyora Olami|Koinot Maktabi">Kichik Alloma</span> nima?</h1>
         <p class="ob-desc" style="font-size:13.8px;">
           Bu 7–11 yoshli bolajonlar uchun <b>Shoxrux Komiljonov</b> va jamoasi yaratgan 8 sayyorali bilim olami:
         </p>
@@ -1233,8 +1335,8 @@
 
       <!-- 3-SLAYD: OVOZLI VA CHEKSIZ BILIMLI MULOQOT -->
       <div class="ob-slide" data-slide="2">
-        <span class="ob-tag">🎙️ HAM YOZ, HAM GAPIR!</span>
-        <h1 class="ob-title">Jonli <span class="ob-gradient-text">Ovozli Muloqot</span></h1>
+        <span class="ob-tag">🎙️ <span class="ob-swap-slot" data-words="HAM YOZ, HAM GAPIR!|JONLI OVOZLI SUHBAT!|DARHOL JAVOB OL!">HAM YOZ, HAM GAPIR!</span></span>
+        <h1 class="ob-title">Jonli <span class="ob-gradient-text ob-swap-slot" data-words="Ovozli Muloqot|Sehrli Tarjimon|Bilim Xazinasi">Ovozli Muloqot</span></h1>
         <div class="ob-voice-demo">
           <div class="ob-demo-user">🎙️ Qora tuynuk nima?</div>
           <div class="ob-demo-ai">
@@ -1249,14 +1351,14 @@
           </div>
         </div>
         <p class="ob-desc">
-          Menga ovozli xabar jo'nat yoki yoz! Men matematika, koinot, tarix, dasturlash va ingliz tilini senga <b>ham yozib, ham chiroyli ovozda</b> tushuntirib beraman! 🚀
+          Menga ovozli xabar jo'nat yoki yoz! Men koinot, tarix, dasturlash, fanlar va tarjimani senga <b class="ob-swap-slot" data-words="ham yozib, ham ovozda|ertakdek qiziqarli|chiroyli talaffuzda">ham yozib, ham ovozda</b> tushuntiraman! 🚀
         </p>
       </div>
 
       <!-- 4-SLAYD: YOSH VA JINSNI TANLASH (7 DAN 11 GACHA) -->
       <div class="ob-slide" data-slide="3">
         <span class="ob-tag">🎂 OXIRGI QADAM</span>
-        <h1 class="ob-title">Yosh va <span class="ob-gradient-text">jinsingiz</span></h1>
+        <h1 class="ob-title">Yosh va <span class="ob-gradient-text ob-swap-slot" data-words="jinsingiz|ovozingiz|do'stingiz">jinsingiz</span></h1>
         <p class="ob-desc" style="font-size:13px;">
           Yoshingiz (7–11) va jinsingizni tanlang — ovoz ham, dars uslubi ham aynan sizga moslashadi! 😊
         </p>
@@ -1303,51 +1405,51 @@
 
     <div class="ob-bottom-nav">
       <div class="ob-dots" id="obDots">
-        <div class="ob-dot active" onclick="goToSlide(0)"></div>
-        <div class="ob-dot" onclick="goToSlide(1)"></div>
-        <div class="ob-dot" onclick="goToSlide(2)"></div>
-        <div class="ob-dot" onclick="goToSlide(3)"></div>
+        <div class="ob-dot active" onclick="playMagicSound('tap'); goToSlide(0, true)"></div>
+        <div class="ob-dot" onclick="playMagicSound('tap'); goToSlide(1, true)"></div>
+        <div class="ob-dot" onclick="playMagicSound('tap'); goToSlide(2, true)"></div>
+        <div class="ob-dot" onclick="playMagicSound('tap'); goToSlide(3, true)"></div>
       </div>
-      <button class="ob-next-btn" id="obNextBtn" onclick="nextOnboardingSlide()">
+      <button class="ob-next-btn" id="obNextBtn" onclick="nextOnboardingSlide(this)">
         <span>Davom etish</span> <span>➜</span>
       </button>
     </div>
   </div>
 
-  <!-- Top Navigation (Oq va sariq dizayn) -->
+  <!-- Top Navigation (Toza, ustma-ust tushmaydigan dizayn — o'xshash tugmalar olib tashlandi) -->
   <div class="top-nav">
-    <button class="nav-btn" onclick="handleBack()">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-    <div class="nav-title">
-      <img src="kichikalloma-logo.png" alt="Kichik Alloma" class="nav-logo">
+    <div class="nav-left">
+      <button class="nav-btn" onclick="handleBack()" title="Orqaga">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="nav-title">
+        <img src="kichikalloma-logo.png" alt="Kichik Alloma" class="nav-logo">
+      </div>
     </div>
 
-    <!-- Ovoz to'xtatish tugmasi -->
-    <div class="speaking-indicator" id="stopVoiceBtn" onclick="stopAllSpeech()">
-      <span>⏹</span> To'xtatish
+    <div class="nav-right">
+      <!-- Ovoz to'xtatish tugmasi -->
+      <div class="speaking-indicator" id="stopVoiceBtn" onclick="stopAllSpeech(true)">
+        <span>⏹</span> To'xtatish
+      </div>
+
+      <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yosh, jins va ovoz">
+        <span id="ageBadgeLabel">👦 8 yosh</span>
+      </button>
+
+      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
+        <span>🌐</span> <span>Tarjimon</span>
+      </button>
+
+      <button class="nav-btn" onclick="clearHistoryConfirm()" title="Chatni tozalash">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
     </div>
-
-    <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
-      <span>🌐</span> <span>Tarjimon</span>
-    </button>
-
-    <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yoshni o'zgartirish">
-      <span id="ageBadgeLabel">🎂 8 yosh</span>
-    </button>
-
-    <button class="voice-toggle-btn" id="voiceToggleBtn" onclick="cycleVoiceChoice()" title="AI ovozini tanlash">
-      <span id="voiceToggleLabel">🎙️ Madina</span>
-    </button>
-
-    <button class="nav-btn" onclick="clearHistoryConfirm()" title="Chatni tozalash">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="3 6 5 6 21 6"></polyline>
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-      </svg>
-    </button>
   </div>
 
   <!-- Chat Content (Matnlar saqlanib turadi) -->
@@ -1358,15 +1460,12 @@
   <!-- Bottom Control Bar -->
   <div class="bottom-bar">
 
-    <!-- Tezkor savol chiplari -->
+    <!-- Tezkor savol chiplari (O'xshash va ortiqcha tugmalarsiz toza qator) -->
     <div class="quick-chips-bar">
-      <button class="quick-chip" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;color:#1d4ed8;" onclick="openTranslatorModal()">🌐 Tarjimon (Google)</button>
-      <button class="quick-chip" onclick="sendQuickMessage('what uzb tilida qanday bo\'ladi?')">🔄 "what" tarjimasi</button>
       <button class="quick-chip" onclick="sendQuickMessage('Koinot va qora tuynuk haqida aytib ber')">🪐 Koinot sirlari</button>
-      <button class="quick-chip" onclick="sendQuickMessage('25 ning kvadrati nechchi?')">🔢 Tez hisob</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Speak English with me! How are you today?')">🇬🇧 Speak English</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Tabiatdagi eng ajoyib mo\'jiza nima?')">🌍 Tabiat mo'jizasi</button>
       <button class="quick-chip" onclick="sendQuickMessage('Dasturchi nima ish qiladi?')">💻 Dasturlash</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Menga qiziq topishmoq ayt')">🧩 Topishmoq</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Menga qiziq topishmoq ayt')">🧩 Qiziq topishmoq</button>
     </div>
 
     <!-- Ovoz to'lqinlari -->
@@ -1416,6 +1515,7 @@
     }
 
     function handleBack() {
+      playMagicSound('tap');
       stopAllSpeech();
       if (tg?.close) tg.close();
       else window.history.back();
@@ -1507,67 +1607,166 @@
       }
     }
 
-    function playUiChime(freq = 587) {
+    let _sharedAudioCtx = null;
+    function _getAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!_sharedAudioCtx) _sharedAudioCtx = new AudioCtx();
+      if (_sharedAudioCtx.state === "suspended") {
+        _sharedAudioCtx.resume().catch(() => {});
+      }
+      return _sharedAudioCtx;
+    }
+
+    function playMagicSound(kind = "tap") {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.24);
+        const ctx = _getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const patterns = {
+          tap: [{ f: 620, d: 0.09, t: "sine", v: 0.06 }],
+          select: [{ f: 587, d: 0.09, t: "triangle", v: 0.07 }, { f: 880, d: 0.14, t: "sine", v: 0.07, delay: 0.055 }],
+          next: [{ f: 523, d: 0.08, t: "sine", v: 0.07 }, { f: 659, d: 0.09, t: "sine", v: 0.07, delay: 0.05 }, { f: 784, d: 0.16, t: "sine", v: 0.08, delay: 0.1 }],
+          open: [{ f: 494, d: 0.08, t: "sine", v: 0.06 }, { f: 740, d: 0.15, t: "sine", v: 0.07, delay: 0.05 }],
+          send: [{ f: 554, d: 0.07, t: "sine", v: 0.06 }, { f: 830, d: 0.13, t: "sine", v: 0.07, delay: 0.04 }],
+          mic: [{ f: 698, d: 0.08, t: "triangle", v: 0.07 }, { f: 932, d: 0.12, t: "sine", v: 0.06, delay: 0.05 }],
+          finish: [{ f: 523, d: 0.09, t: "sine", v: 0.07 }, { f: 659, d: 0.09, t: "sine", v: 0.07, delay: 0.06 }, { f: 784, d: 0.09, t: "sine", v: 0.07, delay: 0.12 }, { f: 1046, d: 0.22, t: "sine", v: 0.08, delay: 0.18 }]
+        };
+        const notes = patterns[kind] || patterns.tap;
+        notes.forEach(n => {
+          const startAt = now + (n.delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = n.t || "sine";
+          osc.frequency.setValueAtTime(n.f, startAt);
+          osc.frequency.exponentialRampToValueAtTime(n.f * 1.18, startAt + n.d);
+          gain.gain.setValueAtTime(n.v, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + n.d + 0.02);
+        });
       } catch (e) {}
     }
 
-    function goToSlide(idx) {
+    function playUiChime(freq = 587) {
+      playMagicSound(freq >= 700 ? "select" : "next");
+    }
+
+    function spawnMagicSparkles(el) {
+      if (!el || !el.getBoundingClientRect) return;
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const icons = ["✨", "⭐", "🌟", "💫"];
+      for (let i = 0; i < 6; i++) {
+        const sp = document.createElement("div");
+        sp.className = "magic-sparkle";
+        sp.textContent = icons[i % icons.length];
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
+        const dist = 34 + Math.random() * 28;
+        sp.style.left = `${cx - 8}px`;
+        sp.style.top = `${cy - 8}px`;
+        sp.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty("--ty", `${Math.sin(angle) * dist - 14}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 750);
+      }
+    }
+
+    let _swapIntervalStarted = false;
+    function startFairyTextSwap() {
+      if (_swapIntervalStarted) return;
+      _swapIntervalStarted = true;
+      document.querySelectorAll(".ob-swap-slot").forEach(el => {
+        el.dataset.swapIdx = "0";
+      });
+      setInterval(() => {
+        const overlay = document.getElementById("onboardingOverlay");
+        if (!overlay || overlay.classList.contains("hidden")) return;
+        const activeSlide = overlay.querySelector(".ob-slide.active");
+        const slots = [...overlay.querySelectorAll(".ob-top-bar .ob-swap-slot")];
+        if (activeSlide) {
+          slots.push(...activeSlide.querySelectorAll(".ob-swap-slot"));
+        }
+        slots.forEach(slot => {
+          const list = (slot.dataset.words || "").split("|").map(s => s.trim()).filter(Boolean);
+          if (list.length < 2) return;
+          const nextIdx = (parseInt(slot.dataset.swapIdx || "0", 10) + 1) % list.length;
+          slot.dataset.swapIdx = String(nextIdx);
+          slot.classList.add("swapping");
+          setTimeout(() => {
+            slot.textContent = list[nextIdx];
+            slot.classList.remove("swapping");
+          }, 260);
+        });
+      }, 2400);
+    }
+
+    let _slideTransitionTimer = null;
+    function goToSlide(idx, animateExit = false) {
+      const prevIdx = currentObSlide;
       currentObSlide = idx;
       const slides = document.querySelectorAll('.ob-slide');
       const dots = document.querySelectorAll('.ob-dot');
+
+      if (_slideTransitionTimer) {
+        clearTimeout(_slideTransitionTimer);
+        _slideTransitionTimer = null;
+      }
+
       slides.forEach((s, i) => {
-        s.classList.remove('active');
+        s.classList.remove('leaving');
+        if (animateExit && i === prevIdx && prevIdx !== idx && s.classList.contains('active')) {
+          s.classList.remove('active');
+          s.classList.add('leaving');
+          _slideTransitionTimer = setTimeout(() => s.classList.remove('leaving'), 350);
+        } else if (i !== idx) {
+          s.classList.remove('active');
+        }
         if (i === idx) {
-          void s.offsetWidth; // Animatsiyani qayta ishga tushirish
+          s.classList.remove('active');
+          void s.offsetWidth;
           s.classList.add('active');
         }
       });
       dots.forEach((d, i) => d.classList.toggle('active', i === idx));
 
       const skipBtn = document.getElementById('obSkipBtn');
-      if (idx === 3) {
-        if (skipBtn) skipBtn.style.visibility = 'hidden';
-      } else {
-        if (skipBtn) skipBtn.style.visibility = 'visible';
-      }
+      if (skipBtn) skipBtn.style.visibility = idx === 3 ? 'hidden' : 'visible';
       updateObStartButton();
     }
 
-    function nextOnboardingSlide() {
+    function nextOnboardingSlide(btnEl) {
       unlockBrowserAudio();
-      playUiChime(523 + currentObSlide * 70);
+      const btn = btnEl || document.getElementById('obNextBtn');
+      if (btn) {
+        btn.classList.remove('bursting');
+        void btn.offsetWidth;
+        btn.classList.add('bursting');
+        spawnMagicSparkles(btn);
+      }
+      playMagicSound(currentObSlide === 3 ? 'finish' : 'next');
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       if (currentObSlide < 3) {
-        goToSlide(currentObSlide + 1);
+        goToSlide(currentObSlide + 1, true);
       } else {
         finishOnboarding();
       }
     }
 
-    function skipToAgeSlide() {
+    function skipToAgeSlide(btnEl) {
       unlockBrowserAudio();
-      playUiChime(620);
-      goToSlide(3);
+      playMagicSound('next');
+      if (btnEl) spawnMagicSparkles(btnEl);
+      goToSlide(3, true);
     }
 
     function selectChildAge(age, el) {
       unlockBrowserAudio();
-      playUiChime(660 + (age - 7) * 55);
+      playMagicSound('select');
+      if (el) spawnMagicSparkles(el);
       selectedChildAge = age;
       localStorage.setItem("alloma_child_age", String(age));
       document.querySelectorAll('.ob-age-card').forEach(c => c.classList.remove('selected'));
@@ -1579,7 +1778,8 @@
 
     function selectChildGender(gender, el) {
       unlockBrowserAudio();
-      playUiChime(gender === "male" ? 587 : 740);
+      playMagicSound('select');
+      if (el) spawnMagicSparkles(el);
       selectedChildGender = gender;
       localStorage.setItem("alloma_child_gender", gender);
       // Jinsga qarab ovozni avtomatik sozlash (O'g'il bola -> Sardor/Andrew, Qiz bola -> Madina/Ava)
@@ -1596,7 +1796,7 @@
     function finishOnboarding() {
       if (!selectedChildAge || !selectedChildGender) return;
       unlockBrowserAudio();
-      playUiChime(784);
+      playMagicSound('finish');
       const overlay = document.getElementById('onboardingOverlay');
       if (overlay) overlay.classList.add('hidden');
       updateAgeBadge();
@@ -1607,6 +1807,8 @@
     }
 
     function reopenOnboarding() {
+      unlockBrowserAudio();
+      playMagicSound('open');
       const overlay = document.getElementById('onboardingOverlay');
       if (!overlay) return;
       document.querySelectorAll('.ob-age-card').forEach(c => {
@@ -1615,7 +1817,7 @@
       document.querySelectorAll('.ob-gender-card').forEach(c => {
         c.classList.toggle('selected', c.dataset.gender === selectedChildGender);
       });
-      goToSlide(0);
+      goToSlide(0, false);
       overlay.classList.remove('hidden');
     }
 
@@ -1683,7 +1885,9 @@
     }
 
     function clearHistoryConfirm() {
+      playMagicSound('tap');
       if (confirm("Hamma suhbat yozuvlarini tozalab yangidan boshlaymizmi?")) {
+        playMagicSound('select');
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem("child_name");
         localStorage.removeItem("child_grade");
@@ -1739,7 +1943,8 @@
           c.classList.toggle('selected', c.dataset.gender === selectedChildGender);
         });
       }
-      goToSlide(0);
+      goToSlide(0, false);
+      startFairyTextSwap();
     });
 
     // AI xabari yaratish va saqlash
@@ -1763,11 +1968,9 @@
       const row = document.createElement('div');
       row.className = 'msg-row';
       const id = 'trans_' + Math.random().toString(36).substr(2, 9);
-      const audioBtnId = 'audio_' + Math.random().toString(36).substr(2, 9);
       const barBtnId = 'vbar_' + Math.random().toString(36).substr(2, 9);
 
       if (audioDataUrl) {
-        bubbleAudioMap.set(audioBtnId, audioDataUrl);
         bubbleAudioMap.set(barBtnId, audioDataUrl);
       }
 
@@ -1775,27 +1978,21 @@
         <div class="ai-avatar"></div>
         <div class="bubble ai-bubble">
           <div class="ai-msg-text">${formatAiTextHtml(text)}</div>
-          <div>
-            <button class="voice-msg-bar" id="${barBtnId}" onclick="togglePlayAudio('${audioKey || 'tts'}', '${barBtnId}', this.closest('.ai-bubble').querySelector('.ai-msg-text').innerText)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button class="voice-msg-bar" style="margin-top:0;" id="${barBtnId}" onclick="playMagicSound('tap'); togglePlayAudio('${audioKey || 'tts'}', '${barBtnId}', this.closest('.ai-bubble').querySelector('.ai-msg-text').innerText)">
               <span>🔊</span> <span>Ovozli javobni tinglash</span>
             </button>
-          </div>
-          ${uzbekText ? `<div class="translation-box" id="${id}"><b>Izoh:</b><br>${escapeHtml(uzbekText)}</div>` : ''}
-          <div class="bubble-actions">
             ${uzbekText ? `
-              <button class="action-icon-btn" onclick="toggleTranslation('${id}')" title="Izoh">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+              <button class="action-icon-btn" style="width:30px;height:30px;" onclick="toggleTranslation('${id}')" title="Izoh">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
               </button>
             ` : ''}
-            <button class="action-icon-btn" id="${audioBtnId}" onclick="togglePlayAudio('${audioKey || 'tts'}', '${audioBtnId}', this.closest('.ai-bubble').querySelector('.ai-msg-text').innerText)" title="Ovoz chiqarish yoki to'xtatish">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              </svg>
-            </button>
           </div>
+          ${uzbekText ? `<div class="translation-box" id="${id}"><b>Izoh:</b><br>${escapeHtml(uzbekText)}</div>` : ''}
         </div>
       `;
       container.appendChild(row);
@@ -1847,6 +2044,8 @@
 
     // Tezkor savol yoki matn jo'natish
     function sendQuickMessage(text) {
+      unlockBrowserAudio();
+      playMagicSound('send');
       stopAllSpeech();
       addUserMessage(text);
     }
@@ -1855,7 +2054,11 @@
       unlockBrowserAudio();
       const input = document.getElementById('textInput');
       const val = input.value.trim();
-      if (!val) return;
+      if (!val) {
+        playMagicSound('tap');
+        return;
+      }
+      playMagicSound('send');
       input.value = '';
       addUserMessage(val);
     }
@@ -2576,6 +2779,7 @@
 
     function toggleVoiceInput() {
       unlockBrowserAudio();
+      playMagicSound('mic');
       if (isRecording) {
         stopRecording();
       } else {
@@ -2759,7 +2963,8 @@
     }
 
     // AI Ovozini boshqarish
-    function stopAllSpeech() {
+    function stopAllSpeech(withChime = false) {
+      if (withChime) playMagicSound('tap');
       if (activeAudioElement) {
         activeAudioElement.pause();
         activeAudioElement.currentTime = 0;
@@ -2907,6 +3112,7 @@
     }
 
     function toggleTranslation(id) {
+      playMagicSound('tap');
       const el = document.getElementById(id);
       if (el) el.classList.toggle('show');
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
@@ -2918,18 +3124,21 @@
 
     function openTranslatorModal() {
       unlockBrowserAudio();
+      playMagicSound('open');
       const m = document.getElementById('translateModal');
       if (m) m.classList.add('open');
       setTimeout(() => document.getElementById('trInputText')?.focus(), 120);
     }
 
     function closeTranslatorModal() {
+      playMagicSound('tap');
       const m = document.getElementById('translateModal');
       if (m) m.classList.remove('open');
     }
 
     async function runGoogleTranslate() {
       unlockBrowserAudio();
+      playMagicSound('send');
       const inputEl = document.getElementById('trInputText');
       const targetEl = document.getElementById('trTargetLang');
       const resBox = document.getElementById('trResultBox');
@@ -2994,12 +3203,14 @@
     }
 
     function replayTranslateAudio() {
+      playMagicSound('tap');
       if (lastTranslateAudio) playStudioAudio(lastTranslateAudio);
       else if (lastTranslateSummary?.translated) speakWithWebSpeech(lastTranslateSummary.translated);
     }
 
     function sendTranslationToChat() {
       if (!lastTranslateSummary) return;
+      playMagicSound('send');
       closeTranslatorModal();
       renderUserBubble(`🌐 Tarjima: ${lastTranslateSummary.orig}`);
       const msg = `🌐 Google Tarjimon (${lastTranslateSummary.langName}):\n"${lastTranslateSummary.orig}" → "${lastTranslateSummary.translated}"`;
