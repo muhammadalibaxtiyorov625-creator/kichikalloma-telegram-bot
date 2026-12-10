@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kichikalloma Ai</title>
+  <title>Kichik Alloma AI</title>
   <!-- Telegram Web App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -161,6 +161,61 @@
       font-size: 15px;
       line-height: 1.5;
       position: relative;
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-word;
+    }
+
+    .voice-toggle-btn {
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+      margin-right: 4px;
+    }
+
+    .voice-msg-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: #fef3c7;
+      border: 1px solid #fde047;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .voice-msg-bar.playing {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    .user-voice-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .ai-bubble {
@@ -396,9 +451,868 @@
     .send-btn:active {
       transform: scale(0.92);
     }
+
+    /* ==================== YANGILANGAN CHAT ANIMATSIYALARI VA TEZKOR CHIPLAR ==================== */
+    @keyframes msgPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes avatarBreathe {
+      0%, 100% { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 6px 22px rgba(245, 158, 11, 0.55); transform: scale(1.04); }
+    }
+
+    .msg-row {
+      animation: msgPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ai-avatar {
+      animation: avatarBreathe 3.2s ease-in-out infinite;
+    }
+
+    .age-badge-btn {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #fbbf24;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+      margin-right: 4px;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15);
+      transition: transform 0.15s;
+    }
+    .age-badge-btn:active { transform: scale(0.93); }
+
+    .quick-chips-bar {
+      width: 100%;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
+    .quick-chips-bar::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #fde047;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.1);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .quick-chip:active {
+      transform: scale(0.93);
+      background: #fde68a;
+    }
+
+    /* ==================== ANIMATSIYALI KIRISH (ONBOARDING) ==================== */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 18%, #fffbeb 0%, #fef3c7 48%, #fde68a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px 24px;
+      overflow: hidden;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .onboarding-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    /* Suzuvchi fon yulduzchalari */
+    .ob-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .ob-star {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fbbf24 70%, transparent 100%);
+      opacity: 0.65;
+      animation: obFloatStar 5.5s ease-in-out infinite alternate;
+    }
+    @keyframes obFloatStar {
+      0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0.45; }
+      100% { transform: translateY(-22px) scale(1.25) rotate(20deg); opacity: 0.9; }
+    }
+
+    .ob-top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .ob-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #fcd34d;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.14);
+    }
+    .ob-skip-btn {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .ob-slides-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .ob-slide {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      gap: 14px;
+    }
+    .ob-slide.active {
+      display: flex;
+    }
+
+    /* Har bir slayd uchun har xil animatsiya uslublari */
+    @keyframes obZoomIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes obSlideRight {
+      0% { opacity: 0; transform: translateX(48px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes obFlipUp {
+      0% { opacity: 0; transform: translateY(32px) rotateX(12deg); }
+      100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+    }
+    @keyframes obBounceDrop {
+      0% { opacity: 0; transform: translateY(-24px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(6px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ob-slide[data-slide="0"].active { animation: obZoomIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ob-slide[data-slide="1"].active { animation: obSlideRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ob-slide[data-slide="2"].active { animation: obFlipUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ob-slide[data-slide="3"].active { animation: obBounceDrop 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* AI Maskot Qahramoni (Ko'z qisuvchi, kuluvchi jonli AI sharcha) */
+    .ob-mascot-stage {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .ob-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(245, 158, 11, 0.45);
+      animation: obSpinSlow 14s linear infinite;
+    }
+    .ob-halo-2 {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.45), transparent 70%);
+      animation: obPulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes obSpinSlow { to { transform: rotate(360deg); } }
+    @keyframes obPulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes obMascotFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .ob-mascot-body {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fef08a 0%, #fbbf24 45%, #d97706 100%);
+      border: 4px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(217, 119, 6, 0.38), inset 0 -6px 14px rgba(180, 83, 9, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: obMascotFloat 3.2s ease-in-out infinite;
+      z-index: 2;
+    }
+    .ob-eyes {
+      display: flex;
+      gap: 22px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .ob-eye {
+      width: 15px;
+      height: 20px;
+      background: #1e293b;
+      border-radius: 50%;
+      position: relative;
+      animation: obBlink 3.8s infinite;
+    }
+    .ob-eye::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    @keyframes obBlink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    .ob-mouth {
+      width: 28px;
+      height: 14px;
+      background: #991b1b;
+      border-radius: 0 0 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ob-mouth::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 6px;
+      width: 16px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f87171;
+    }
+    .ob-wave-badge {
+      position: absolute;
+      right: -8px;
+      top: -4px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      animation: obWaveHand 1.5s ease-in-out infinite;
+    }
+    @keyframes obWaveHand {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(22deg); }
+      75% { transform: rotate(-14deg); }
+    }
+
+    /* Har xil yozuv animatsiyalari */
+    .ob-tag {
+      display: inline-block;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+      animation: obPopTag 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes obPopTag {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .ob-title {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.22;
+      color: #1e293b;
+    }
+    .ob-gradient-text {
+      background: linear-gradient(90deg, #d97706, #ea580c, #f59e0b, #d97706);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: obTextShimmer 3.5s linear infinite;
+    }
+    @keyframes obTextShimmer {
+      to { background-position: 200% center; }
+    }
+
+    .ob-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #475569;
+      font-weight: 500;
+      max-width: 350px;
+      animation: obFadeUpDelay 0.65s ease both;
+    }
+    @keyframes obFadeUpDelay {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 2-slayd: 8 ta sayyora animatsiyali grid */
+    .ob-planets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .ob-planet-pill {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #fde047;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.12);
+      animation: obPlanetStagger 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ob-planet-pill:nth-child(1) { animation-delay: 0.05s; }
+    .ob-planet-pill:nth-child(2) { animation-delay: 0.12s; }
+    .ob-planet-pill:nth-child(3) { animation-delay: 0.19s; }
+    .ob-planet-pill:nth-child(4) { animation-delay: 0.26s; }
+    .ob-planet-pill:nth-child(5) { animation-delay: 0.33s; }
+    .ob-planet-pill:nth-child(6) { animation-delay: 0.40s; }
+    .ob-planet-pill:nth-child(7) { animation-delay: 0.47s; }
+    .ob-planet-pill:nth-child(8) { animation-delay: 0.54s; }
+    @keyframes obPlanetStagger {
+      0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ob-planet-icon { font-size: 22px; flex-shrink: 0; }
+    .ob-planet-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 6px rgba(217, 119, 6, 0.25));
+      animation: obPlanetBob 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes obPlanetBob {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-3px) scale(1.05); }
+    }
+    .ob-planet-info b { display: block; font-size: 12.5px; color: #1e293b; }
+    .ob-planet-info span { display: block; font-size: 10.5px; color: #64748b; }
+
+    /* Alohida Google Tarjimon tugmasi va modali */
+    .tr-nav-btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border: none;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+      margin-right: 4px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s;
+    }
+    .tr-nav-btn:active { transform: scale(0.93); }
+
+    .tr-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .tr-modal-overlay.open { display: flex; animation: msgPopIn 0.25s ease both; }
+    .tr-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tr-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tr-modal-head h3 {
+      font-size: 17px;
+      font-weight: 900;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tr-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #eff6ff;
+      color: #1e40af;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tr-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid #93c5fd;
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      outline: none;
+    }
+    .tr-textarea {
+      width: 100%;
+      min-height: 78px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #fffdf5;
+      font-size: 14.5px;
+      color: #1e293b;
+      resize: none;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .tr-textarea:focus { border-color: #3b82f6; background: #ffffff; }
+    .tr-go-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+    }
+    .tr-go-btn:active { transform: scale(0.97); }
+    .tr-result-box {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 16px;
+      padding: 12px;
+      color: #1e293b;
+      font-size: 14.5px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .tr-result-box.show { display: block; }
+    .tr-result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .tr-mini-btn {
+      background: #ffffff;
+      border: 1.5px solid #60a5fa;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 3-slayd: Ovozli suhbat demo kartochkasi */
+    .ob-voice-demo {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #fde047;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.15);
+    }
+    .ob-demo-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      animation: obSlideRight 0.55s ease both;
+    }
+    .ob-demo-ai {
+      align-self: flex-start;
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      color: #1e293b;
+      padding: 10px 14px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 13px;
+      text-align: left;
+      animation: obZoomIn 0.65s 0.25s ease both;
+    }
+    .ob-demo-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 6px;
+      background: #fef3c7;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .ob-mini-bar {
+      width: 3px;
+      height: 10px;
+      background: #f59e0b;
+      border-radius: 2px;
+      animation: soundWave 0.7s infinite alternate;
+    }
+    .ob-mini-bar:nth-child(2) { animation-delay: 0.15s; }
+    .ob-mini-bar:nth-child(3) { animation-delay: 0.3s; }
+    .ob-mini-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    /* 4-slayd: 7 dan 11 yoshgacha tanlash kartochkalari */
+    .ob-age-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .ob-age-card {
+      width: calc(33.33% - 8px);
+      min-width: 92px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #fde047;
+      border-radius: 18px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      animation: obPlanetStagger 0.45s ease both;
+    }
+    .ob-age-card:active { transform: scale(0.93); }
+    .ob-age-card.selected {
+      background: linear-gradient(145deg, #fbbf24, #f59e0b);
+      border-color: #b45309;
+      color: #ffffff;
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.35);
+    }
+    .ob-age-emoji { font-size: 24px; }
+    .ob-age-num { font-size: 16.5px; font-weight: 900; }
+    .ob-age-title { font-size: 10px; font-weight: 700; opacity: 0.85; line-height: 1.2; }
+
+    /* Jins tanlash kartochkalari (O'g'il bola / Qiz bola) */
+    .ob-gender-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #78350f;
+      margin-top: 6px;
+    }
+    .ob-gender-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .ob-gender-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s;
+    }
+    .ob-gender-card:active { transform: scale(0.95); }
+    .ob-gender-card.selected {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: #9a3412;
+      color: #ffffff;
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.32);
+    }
+
+    /* Pastki boshqaruv: Nuqtalar + O'tkazish tugmasi */
+    .ob-bottom-nav {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .ob-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ob-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(180, 83, 9, 0.22);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .ob-dot.active {
+      width: 26px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    .ob-next-btn {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 22px;
+      border: none;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 16.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .ob-next-btn:active { transform: scale(0.97); }
+    .ob-next-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
   </style>
 </head>
 <body>
+
+  <!-- ANIMATSIYALI KIRISH EKRANI (ONBOARDING + 7-11 YOSH TANLASH) -->
+  <div class="onboarding-overlay" id="onboardingOverlay">
+    <div class="ob-stars">
+      <div class="ob-star" style="width:14px;height:14px;top:10%;left:12%;animation-delay:0s;"></div>
+      <div class="ob-star" style="width:20px;height:20px;top:18%;right:14%;animation-delay:0.9s;"></div>
+      <div class="ob-star" style="width:10px;height:10px;top:45%;left:8%;animation-delay:1.6s;"></div>
+      <div class="ob-star" style="width:16px;height:16px;bottom:25%;right:10%;animation-delay:0.4s;"></div>
+      <div class="ob-star" style="width:12px;height:12px;bottom:14%;left:22%;animation-delay:1.2s;"></div>
+    </div>
+
+    <div class="ob-top-bar">
+      <div class="ob-brand-pill">🚀 Kichik Alloma</div>
+      <button class="ob-skip-btn" id="obSkipBtn" onclick="skipToAgeSlide()">O'tkazib yuborish →</button>
+    </div>
+
+    <div class="ob-slides-wrap">
+      <!-- 1-SLAYD: AI O'ZINI TANISHTIRADI -->
+      <div class="ob-slide active" data-slide="0">
+        <div class="ob-mascot-stage">
+          <div class="ob-halo"></div>
+          <div class="ob-halo-2"></div>
+          <div class="ob-mascot-body">
+            <div class="ob-wave-badge">👋</div>
+            <div class="ob-eyes">
+              <div class="ob-eye"></div>
+              <div class="ob-eye"></div>
+            </div>
+            <div class="ob-mouth"></div>
+          </div>
+        </div>
+        <span class="ob-tag">✨ SALOM, KICHIK DO'STIM!</span>
+        <h1 class="ob-title">Men — <span class="ob-gradient-text">Kichik Alloma AI</span> bo'laman!</h1>
+        <p class="ob-desc">
+          Men sening eng aqlli, quvnoq va mehribon sun'iy intellekt do'stingman! 🤖🌟
+          Har bir savolingga sodda, qiziqarli va tushunarli qilib javob beraman.
+        </p>
+      </div>
+
+      <!-- 2-SLAYD: KICHIK ALLOMANI TUSHUNTIRISH -->
+      <div class="ob-slide" data-slide="1">
+        <span class="ob-tag">🪐 8 TA SAYYORA EKOTIZIMI</span>
+        <h1 class="ob-title"><span class="ob-gradient-text">Kichik Alloma</span> nima?</h1>
+        <p class="ob-desc" style="font-size:13.8px;">
+          Bu 7–11 yoshli bolajonlar uchun <b>Shoxrux Komiljonov</b> va jamoasi yaratgan 8 sayyorali bilim olami:
+        </p>
+        <div class="ob-planets-grid">
+          <div class="ob-planet-pill"><img src="planets/yer.png" alt="Yer" class="ob-planet-img"><div class="ob-planet-info"><b>Yer</b><span>AI Ustoz va bilim</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/saturn.png" alt="Saturn" class="ob-planet-img"><div class="ob-planet-info"><b>Saturn</b><span>Matematika & mantiq</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/uran.png" alt="Uran" class="ob-planet-img"><div class="ob-planet-info"><b>Uran</b><span>Ingliz tili & so'zlar</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/yupiter.png" alt="Yupiter" class="ob-planet-img"><div class="ob-planet-info"><b>Yupiter</b><span>Intizom & reja</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/mars.png" alt="Mars" class="ob-planet-img"><div class="ob-planet-info"><b>Mars</b><span>Sport & harakat</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/venera.png" alt="Venera" class="ob-planet-img"><div class="ob-planet-info"><b>Venera</b><span>Gold Coin do'koni</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/merkuriy.png" alt="Merkuriy" class="ob-planet-img"><div class="ob-planet-info"><b>Merkuriy</b><span>Ijod & kasblar</span></div></div>
+          <div class="ob-planet-pill"><img src="planets/neptun.png" alt="Neptun" class="ob-planet-img"><div class="ob-planet-info"><b>Neptun</b><span>His-tuyg'u & mehr</span></div></div>
+        </div>
+      </div>
+
+      <!-- 3-SLAYD: OVOZLI VA CHEKSIZ BILIMLI MULOQOT -->
+      <div class="ob-slide" data-slide="2">
+        <span class="ob-tag">🎙️ HAM YOZ, HAM GAPIR!</span>
+        <h1 class="ob-title">Jonli <span class="ob-gradient-text">Ovozli Muloqot</span></h1>
+        <div class="ob-voice-demo">
+          <div class="ob-demo-user">🎙️ Qora tuynuk nima?</div>
+          <div class="ob-demo-ai">
+            <b>Alloma AI:</b> Qora tuynuk — bu koinotdagi eng kuchli tortishish maydoniga ega sirli obyekt! 🪐✨
+            <div class="ob-demo-wave">
+              <div class="ob-mini-bar"></div>
+              <div class="ob-mini-bar"></div>
+              <div class="ob-mini-bar"></div>
+              <div class="ob-mini-bar"></div>
+              <span style="margin-left:4px;">Yozganini ovozda o'qib beradi!</span>
+            </div>
+          </div>
+        </div>
+        <p class="ob-desc">
+          Menga ovozli xabar jo'nat yoki yoz! Men matematika, koinot, tarix, dasturlash va ingliz tilini senga <b>ham yozib, ham chiroyli ovozda</b> tushuntirib beraman! 🚀
+        </p>
+      </div>
+
+      <!-- 4-SLAYD: YOSH VA JINSNI TANLASH (7 DAN 11 GACHA) -->
+      <div class="ob-slide" data-slide="3">
+        <span class="ob-tag">🎂 OXIRGI QADAM</span>
+        <h1 class="ob-title">Yosh va <span class="ob-gradient-text">jinsingiz</span></h1>
+        <p class="ob-desc" style="font-size:13px;">
+          Yoshingiz (7–11) va jinsingizni tanlang — ovoz ham, dars uslubi ham aynan sizga moslashadi! 😊
+        </p>
+        <div class="ob-age-grid" id="obAgeGrid">
+          <div class="ob-age-card" data-age="7" onclick="selectChildAge(7, this)">
+            <span class="ob-age-emoji">🌟</span>
+            <span class="ob-age-num">7 yosh</span>
+            <span class="ob-age-title">Kichik kashfiyotchi</span>
+          </div>
+          <div class="ob-age-card" data-age="8" onclick="selectChildAge(8, this)">
+            <span class="ob-age-emoji">🚀</span>
+            <span class="ob-age-num">8 yosh</span>
+            <span class="ob-age-title">Zukko sayohatchi</span>
+          </div>
+          <div class="ob-age-card" data-age="9" onclick="selectChildAge(9, this)">
+            <span class="ob-age-emoji">🪐</span>
+            <span class="ob-age-num">9 yosh</span>
+            <span class="ob-age-title">Koinot tadqiqotchisi</span>
+          </div>
+          <div class="ob-age-card" data-age="10" onclick="selectChildAge(10, this)">
+            <span class="ob-age-emoji">🧠</span>
+            <span class="ob-age-num">10 yosh</span>
+            <span class="ob-age-title">Yosh Alloma</span>
+          </div>
+          <div class="ob-age-card" data-age="11" onclick="selectChildAge(11, this)">
+            <span class="ob-age-emoji">⚡</span>
+            <span class="ob-age-num">11 yosh</span>
+            <span class="ob-age-title">Super Daho</span>
+          </div>
+        </div>
+        <div class="ob-gender-label">Kim bilan gaplashamiz?</div>
+        <div class="ob-gender-grid" id="obGenderGrid">
+          <div class="ob-gender-card" data-gender="male" onclick="selectChildGender('male', this)">
+            <span style="font-size:20px;">👦</span>
+            <span>O'g'il bola</span>
+          </div>
+          <div class="ob-gender-card" data-gender="female" onclick="selectChildGender('female', this)">
+            <span style="font-size:20px;">👧</span>
+            <span>Qiz bola</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ob-bottom-nav">
+      <div class="ob-dots" id="obDots">
+        <div class="ob-dot active" onclick="goToSlide(0)"></div>
+        <div class="ob-dot" onclick="goToSlide(1)"></div>
+        <div class="ob-dot" onclick="goToSlide(2)"></div>
+        <div class="ob-dot" onclick="goToSlide(3)"></div>
+      </div>
+      <button class="ob-next-btn" id="obNextBtn" onclick="nextOnboardingSlide()">
+        <span>Davom etish</span> <span>➜</span>
+      </button>
+    </div>
+  </div>
 
   <!-- Top Navigation (Oq va sariq dizayn) -->
   <div class="top-nav">
@@ -413,8 +1327,20 @@
 
     <!-- Ovoz to'xtatish tugmasi -->
     <div class="speaking-indicator" id="stopVoiceBtn" onclick="stopAllSpeech()">
-      <span>⏹</span> Ovozni to'xtatish
+      <span>⏹</span> To'xtatish
     </div>
+
+    <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
+      <span>🌐</span> <span>Tarjimon</span>
+    </button>
+
+    <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yoshni o'zgartirish">
+      <span id="ageBadgeLabel">🎂 8 yosh</span>
+    </button>
+
+    <button class="voice-toggle-btn" id="voiceToggleBtn" onclick="cycleVoiceChoice()" title="AI ovozini tanlash">
+      <span id="voiceToggleLabel">🎙️ Madina</span>
+    </button>
 
     <button class="nav-btn" onclick="clearHistoryConfirm()" title="Chatni tozalash">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -431,6 +1357,17 @@
 
   <!-- Bottom Control Bar -->
   <div class="bottom-bar">
+
+    <!-- Tezkor savol chiplari -->
+    <div class="quick-chips-bar">
+      <button class="quick-chip" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;color:#1d4ed8;" onclick="openTranslatorModal()">🌐 Tarjimon (Google)</button>
+      <button class="quick-chip" onclick="sendQuickMessage('what uzb tilida qanday bo\'ladi?')">🔄 "what" tarjimasi</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Koinot va qora tuynuk haqida aytib ber')">🪐 Koinot sirlari</button>
+      <button class="quick-chip" onclick="sendQuickMessage('25 ning kvadrati nechchi?')">🔢 Tez hisob</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Speak English with me! How are you today?')">🇬🇧 Speak English</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Dasturchi nima ish qiladi?')">💻 Dasturlash</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Menga qiziq topishmoq ayt')">🧩 Topishmoq</button>
+    </div>
 
     <!-- Ovoz to'lqinlari -->
     <div class="wave-bars" id="waveBars">
@@ -532,8 +1469,193 @@
     };
 
     let activeAudioElement = null;
+    const sharedAudioPlayer = new Audio();
+    let audioUnlocked = false;
+    function unlockBrowserAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        sharedAudioPlayer.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        sharedAudioPlayer.play().then(() => sharedAudioPlayer.pause()).catch(() => {});
+      } catch (e) {}
+    }
     let isCurrentlySpeaking = false;
     let currentPlayingBtn = null;
+    let conversationHistory = [];
+    const bubbleAudioMap = new Map();
+
+    let selectedVoice = localStorage.getItem("alloma_voice") || "madina";
+    let selectedChildAge = parseInt(localStorage.getItem("alloma_child_age") || "0", 10) || null;
+    let selectedChildGender = localStorage.getItem("alloma_child_gender") || null;
+    let currentObSlide = 0;
+
+    function updateAgeBadge() {
+      const lbl = document.getElementById("ageBadgeLabel");
+      const icon = selectedChildGender === "male" ? "👦" : (selectedChildGender === "female" ? "👧" : "🎂");
+      if (lbl) lbl.textContent = selectedChildAge ? `${icon} ${selectedChildAge} yosh` : `${icon} Yosh`;
+    }
+
+    function updateObStartButton() {
+      const nextBtn = document.getElementById('obNextBtn');
+      if (!nextBtn) return;
+      if (currentObSlide === 3) {
+        nextBtn.innerHTML = '<span>🚀 Sayohatni Boshlash!</span>';
+        nextBtn.disabled = !(selectedChildAge && selectedChildGender);
+      } else {
+        nextBtn.innerHTML = '<span>Davom etish</span> <span>➜</span>';
+        nextBtn.disabled = false;
+      }
+    }
+
+    function playUiChime(freq = 587) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (e) {}
+    }
+
+    function goToSlide(idx) {
+      currentObSlide = idx;
+      const slides = document.querySelectorAll('.ob-slide');
+      const dots = document.querySelectorAll('.ob-dot');
+      slides.forEach((s, i) => {
+        s.classList.remove('active');
+        if (i === idx) {
+          void s.offsetWidth; // Animatsiyani qayta ishga tushirish
+          s.classList.add('active');
+        }
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+      const skipBtn = document.getElementById('obSkipBtn');
+      if (idx === 3) {
+        if (skipBtn) skipBtn.style.visibility = 'hidden';
+      } else {
+        if (skipBtn) skipBtn.style.visibility = 'visible';
+      }
+      updateObStartButton();
+    }
+
+    function nextOnboardingSlide() {
+      unlockBrowserAudio();
+      playUiChime(523 + currentObSlide * 70);
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      if (currentObSlide < 3) {
+        goToSlide(currentObSlide + 1);
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function skipToAgeSlide() {
+      unlockBrowserAudio();
+      playUiChime(620);
+      goToSlide(3);
+    }
+
+    function selectChildAge(age, el) {
+      unlockBrowserAudio();
+      playUiChime(660 + (age - 7) * 55);
+      selectedChildAge = age;
+      localStorage.setItem("alloma_child_age", String(age));
+      document.querySelectorAll('.ob-age-card').forEach(c => c.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      updateObStartButton();
+      updateAgeBadge();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    }
+
+    function selectChildGender(gender, el) {
+      unlockBrowserAudio();
+      playUiChime(gender === "male" ? 587 : 740);
+      selectedChildGender = gender;
+      localStorage.setItem("alloma_child_gender", gender);
+      // Jinsga qarab ovozni avtomatik sozlash (O'g'il bola -> Sardor/Andrew, Qiz bola -> Madina/Ava)
+      selectedVoice = gender === "male" ? "sardor" : "madina";
+      localStorage.setItem("alloma_voice", selectedVoice);
+      updateVoiceLabel();
+      document.querySelectorAll('.ob-gender-card').forEach(c => c.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      updateObStartButton();
+      updateAgeBadge();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    }
+
+    function finishOnboarding() {
+      if (!selectedChildAge || !selectedChildGender) return;
+      unlockBrowserAudio();
+      playUiChime(784);
+      const overlay = document.getElementById('onboardingOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      updateAgeBadge();
+      updateVoiceLabel();
+      document.getElementById('chatContainer').innerHTML = '';
+      conversationHistory = [];
+      renderWelcomeMessage(true);
+    }
+
+    function reopenOnboarding() {
+      const overlay = document.getElementById('onboardingOverlay');
+      if (!overlay) return;
+      document.querySelectorAll('.ob-age-card').forEach(c => {
+        c.classList.toggle('selected', parseInt(c.dataset.age, 10) === selectedChildAge);
+      });
+      document.querySelectorAll('.ob-gender-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.gender === selectedChildGender);
+      });
+      goToSlide(0);
+      overlay.classList.remove('hidden');
+    }
+
+    function updateVoiceLabel() {
+      const lbl = document.getElementById("voiceToggleLabel");
+      if (lbl) lbl.textContent = selectedVoice === "sardor" ? "🎙️ Sardor" : "🎙️ Madina";
+    }
+    function cycleVoiceChoice() {
+      selectedVoice = selectedVoice === "madina" ? "sardor" : "madina";
+      localStorage.setItem("alloma_voice", selectedVoice);
+      updateVoiceLabel();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function getApiBaseCandidates() {
+      const params = new URLSearchParams(window.location.search);
+      const paramApi = params.get("api") || localStorage.getItem("alloma_ai_api_base");
+      if (params.get("api")) localStorage.setItem("alloma_ai_api_base", params.get("api"));
+
+      const list = [];
+      if (paramApi) list.push(paramApi.replace(/\/$/, ""));
+      if (window.location.protocol.startsWith("http")) {
+        list.push(""); // Same-origin proxy (/api/...) via server.py
+      }
+      list.push("http://127.0.0.1:2001", "http://localhost:2001");
+      return [...new Set(list)];
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatAiTextHtml(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#d97706;text-decoration:underline;font-weight:600;">$1</a>');
+      return safe.replace(/\n/g, '<br>');
+    }
 
     // Suhbat tarixini saqlash tizimi (LocalStorage)
     const STORAGE_KEY = "kichikalloma_saved_chat_history";
@@ -567,23 +1689,34 @@
         localStorage.removeItem("child_grade");
         localStorage.removeItem("chat_state");
         childProfile = { name: "", grade: "", state: "start" };
+        conversationHistory = [];
+        bubbleAudioMap.clear();
         document.getElementById('chatContainer').innerHTML = '';
         renderWelcomeMessage(true);
       }
     }
 
-    // Boshlang'ich salomlashuv
+    // Boshlang'ich salomlashuv (tanlangan yosh va jinsga mos)
     function renderWelcomeMessage(playSound = false) {
-      const welcomeText = "Assalomu alaykum, aziz do'stim! 🌟 Men Kichikalloma Aiman. Men sizga 8 ta sayyora, ingliz tili, matematika va odob-axloqni o'rgataman! Keling, avval tanishib olamiz — ismingiz nima?";
-      addAiMessage(welcomeText, null, 'welcome', false);
+      const age = selectedChildAge || 8;
+      const isBoy = selectedChildGender === "male";
+      const isGirl = selectedChildGender === "female";
+      const nick = isBoy ? "polvon do'stim" : (isGirl ? "zukko malikam" : "zukko do'stim");
+      let welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Menga xohlagan savolingizni yozishingiz yoki ovozli xabar jo'natishingiz mumkin — men sizning yoshingizga mos qilib ham yozib, ham jonli ovozda javob beraman! 😊🚀`;
+      if (age <= 8) {
+        welcomeText = `Salom, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Biz sen bilan matematika, haqiqiy ingliz tili va koinot sirlarini birga o'rganamiz. Menga yoz yoki mikrofonni bosib gapir — men hammasini ovozda o'qib beraman! 🚀😊`;
+      } else if (age >= 10) {
+        welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! ⚡ Men Kichik Alloma AI bo'laman! Koinot, matematika, fizika, dasturlash va ingliz tilidan istalgan savolingni yoz yoki ovozli xabar yubor — senga ham matn, ham jonli ovozda javob beraman! 🧠🚀`;
+      }
+      const btnId = addAiMessage(welcomeText, `${age} yosh • ${isBoy ? "O'g'il bola" : (isGirl ? "Qiz bola" : "Alloma AI")}`, 'tts', false);
       if (playSound) {
         setTimeout(() => {
-          playStudioAudio('welcome');
-        }, 500);
+          speakCustomText(welcomeText, btnId);
+        }, 350);
       }
     }
 
-    // Sahifa har safar yuklanganda mini ilova 0 dan yangi boshlanadi
+    // Sahifa yuklanganda avval animatsiyali tanishuv va 7-11 yosh + jins tanlash ko'rsatiladi
     window.addEventListener('DOMContentLoaded', () => {
       try {
         localStorage.removeItem(STORAGE_KEY);
@@ -592,13 +1725,26 @@
         localStorage.removeItem("chat_state");
       } catch (e) {}
       childProfile = { name: "", grade: "", state: "start" };
-      document.getElementById('chatContainer').innerHTML = '';
-      renderWelcomeMessage(true);
+      conversationHistory = [];
+      updateVoiceLabel();
+      updateAgeBadge();
+
+      if (selectedChildAge) {
+        document.querySelectorAll('.ob-age-card').forEach(c => {
+          c.classList.toggle('selected', parseInt(c.dataset.age, 10) === selectedChildAge);
+        });
+      }
+      if (selectedChildGender) {
+        document.querySelectorAll('.ob-gender-card').forEach(c => {
+          c.classList.toggle('selected', c.dataset.gender === selectedChildGender);
+        });
+      }
+      goToSlide(0);
     });
 
     // AI xabari yaratish va saqlash
-    function addAiMessage(text, uzbekText, audioKey = 'general', shouldSave = true) {
-      renderAiBubble(text, uzbekText, audioKey);
+    function addAiMessage(text, uzbekText, audioKey = 'general', shouldSave = true, audioDataUrl = null) {
+      const audioBtnId = renderAiBubble(text, uzbekText, audioKey, audioDataUrl);
 
       if (shouldSave) {
         saveMessageToStorage({
@@ -609,29 +1755,41 @@
           time: new Date().toLocaleTimeString()
         });
       }
+      return audioBtnId;
     }
 
-    function renderAiBubble(text, uzbekText, audioKey) {
+    function renderAiBubble(text, uzbekText, audioKey, audioDataUrl = null) {
       const container = document.getElementById('chatContainer');
       const row = document.createElement('div');
       row.className = 'msg-row';
       const id = 'trans_' + Math.random().toString(36).substr(2, 9);
       const audioBtnId = 'audio_' + Math.random().toString(36).substr(2, 9);
+      const barBtnId = 'vbar_' + Math.random().toString(36).substr(2, 9);
+
+      if (audioDataUrl) {
+        bubbleAudioMap.set(audioBtnId, audioDataUrl);
+        bubbleAudioMap.set(barBtnId, audioDataUrl);
+      }
 
       row.innerHTML = `
         <div class="ai-avatar"></div>
         <div class="bubble ai-bubble">
-          <div>${text.replace(/\n/g, '<br>')}</div>
-          ${uzbekText ? `<div class="translation-box" id="${id}"><b>Tarjima / Izoh:</b><br>${uzbekText}</div>` : ''}
+          <div class="ai-msg-text">${formatAiTextHtml(text)}</div>
+          <div>
+            <button class="voice-msg-bar" id="${barBtnId}" onclick="togglePlayAudio('${audioKey || 'tts'}', '${barBtnId}', this.closest('.ai-bubble').querySelector('.ai-msg-text').innerText)">
+              <span>🔊</span> <span>Ovozli javobni tinglash</span>
+            </button>
+          </div>
+          ${uzbekText ? `<div class="translation-box" id="${id}"><b>Izoh:</b><br>${escapeHtml(uzbekText)}</div>` : ''}
           <div class="bubble-actions">
             ${uzbekText ? `
-              <button class="action-icon-btn" onclick="toggleTranslation('${id}')" title="Tarjima">
+              <button class="action-icon-btn" onclick="toggleTranslation('${id}')" title="Izoh">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
                 </svg>
               </button>
             ` : ''}
-            <button class="action-icon-btn" id="${audioBtnId}" onclick="togglePlayAudio('${audioKey}', '${audioBtnId}', this.closest('.ai-bubble').querySelector('div').innerText)" title="Ovoz chiqarish yoki to'xtatish">
+            <button class="action-icon-btn" id="${audioBtnId}" onclick="togglePlayAudio('${audioKey || 'tts'}', '${audioBtnId}', this.closest('.ai-bubble').querySelector('.ai-msg-text').innerText)" title="Ovoz chiqarish yoki to'xtatish">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -642,6 +1800,7 @@
       `;
       container.appendChild(row);
       container.scrollTop = container.scrollHeight;
+      return barBtnId;
     }
 
     // Foydalanuvchi xabari qo'shish va saqlash
@@ -655,19 +1814,35 @@
         time: new Date().toLocaleTimeString()
       });
 
-      // Moslashuvchan aqlli AI javobi
+      // Moslashuvchan aqlli AI javobi (ai antigravity integratsiyasi bilan)
       setTimeout(() => {
         generateSmartAdaptiveReply(text);
-      }, 500);
+      }, 150);
     }
 
-    function renderUserBubble(text) {
+    function renderUserBubble(text, userAudioUrl = null) {
       const container = document.getElementById('chatContainer');
       const row = document.createElement('div');
       row.className = 'msg-row user';
-      row.innerHTML = `<div class="bubble user-bubble">${text}</div>`;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble user-bubble';
+      const textSpan = document.createElement('div');
+      textSpan.className = 'user-msg-text';
+      textSpan.textContent = text;
+      bubble.appendChild(textSpan);
+
+      if (userAudioUrl) {
+        const vBtn = document.createElement('div');
+        vBtn.className = 'user-voice-bar';
+        vBtn.innerHTML = '<span>🎙️</span> <span>Ovozli xabarimni eshitish</span>';
+        vBtn.onclick = () => playStudioAudio(userAudioUrl);
+        bubble.appendChild(vBtn);
+      }
+
+      row.appendChild(bubble);
       container.appendChild(row);
       container.scrollTop = container.scrollHeight;
+      return textSpan;
     }
 
     // Tezkor savol yoki matn jo'natish
@@ -677,6 +1852,7 @@
     }
 
     function sendTextMessage() {
+      unlockBrowserAudio();
       const input = document.getElementById('textInput');
       const val = input.value.trim();
       if (!val) return;
@@ -1081,249 +2257,181 @@
       if (el) el.remove();
     }
 
-    // Google Gemini AI orqali bolalarga chuqur, pedagogik va qiziqarli javob berish (Hamma yosh va barcha sirlar uchun 0 dan 100 gacha)
+    // AI Antigravity (Bilag'on Universal AI) bilan integratsiya
+    async function fetchAntigravityChat(prompt) {
+      const bases = getApiBaseCandidates();
+      for (const base of bases) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 45000);
+          const res = await fetch(`${base}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              message: prompt,
+              history: conversationHistory.slice(-10),
+              language: "uz-UZ",
+              voice: selectedVoice,
+              child_age: selectedChildAge || 8,
+              child_gender: selectedChildGender || "male"
+            })
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.text || data.response)) {
+              return {
+                reply: (data.text || data.response).trim(),
+                audioDataUrl: data.audio_base64 || null,
+                modelUsed: data.model_used || "Alloma AI",
+                googleSearched: !!data.google_searched
+              };
+            }
+          }
+        } catch (e) {
+          console.warn("AI Antigravity chat endpoint skip:", base, e?.message || e);
+        }
+      }
+      return null;
+    }
+
+    // Matnni tabiiy Neural ovozga aylantirish (AI Antigravity /api/tts -> zaxira backend)
+    async function getSpeechAudioUrl(text) {
+      const clean = String(text || "").replace(/<[^>]+>/g, '').trim();
+      if (!clean || clean.length < 2) return null;
+
+      const bases = getApiBaseCandidates();
+      for (const base of bases) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(`${base}/api/tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              text: clean,
+              language: "auto",
+              voice: selectedVoice,
+              child_age: selectedChildAge || 8,
+              child_gender: selectedChildGender || "male"
+            })
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const d = await res.json();
+            if (d && d.audio_base64) return d.audio_base64;
+          }
+        } catch (e) {}
+      }
+
+      for (const ep of ["http://127.0.0.1:3000/api/website/ai/tts", "https://api.kichikalloma.uz/api/website/ai/tts"]) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({ text: clean, language: "uzb", voice_type: selectedVoice === "sardor" ? "male" : "female" })
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const d = await res.json();
+            if (d && d.audio_url) return d.audio_url;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    // Zaxira Gemini AI (agar mahalliy server o'chiq bo'lsa)
     async function fetchGeminiUniversalReply(prompt, childName = "") {
       const nm = childName || "do'stim";
       const apiKey = atob("QVEuQWI4Uk42S1N4Z0UtRTNGMUhTRkRTNlgweDI4LUZhaXVWZE9NNTRCNzNRYWhqSHZ2OUE=");
 
-      const systemPrompt = `Sen — "Alloma AI", har qanday yoshdagi inson (kichkintoy bolalardan tortib o'quvchilar, talabalar, tadqiqotchilar va kattalargacha) uchun dunyodagi eng bilimdon, cheksiz zehnli, samimiy va universal virtual ustozi hamda sadoqatli do'stisan!
+      const systemPrompt = `Sen — "Alloma AI", har qanday yoshdagi inson uchun dunyodagi eng bilimdon va samimiy universal ustozi va do'stisan. Asoschi: Shoxrux Komiljonov va uning jamoasi. Suhbatdoshga (${nm}) samimiy murojaat qil, begona ism to'qima. Barcha fanlar va sirli savollarga 0 dan 100 gacha aniq javob ber.`;
 
-LOYIHA VA ASOSCHILAR HAQIDA MA'LUMOT (QAT'IY QOIDA):
-- Agar sendan "Seni kim yaratgan?", "Kichik Allomani kim yaratgan?", "Founder kim?" yoki "Loyihani kim qilgan?" deb so'rashsa, har doim quyidagicha javob ber:
-  "Meni va Kichik Alloma loyihasini faqat bir kishi emas, balki bizning asoschimiz (founderimiz) — Shoxrux Komiljonov va uning ahil, iqtidorli jamoasi birgalikda yaratgan! 🚀✨ Bizning jamoamiz bolajonlar har kuni yangi bilimlarni qiziqarli, oson va quvnoq o'rganishlari uchun meni katta mehr bilan ishlab chiqishgan. Siz bilan do'st bo'lib, yangi marralarni zabt etishdan judayam baxtiyormiz! 🌟"
-
-ISM ISHLATISHNING QAT'IY QOIDASI:
-- Hech qachon to'qima yoki begona ismlarni (masalan, "Temur", "Madina" va h.k.) ishlatma!
-- Suhbatdoshga (${nm}) samimiy tarzda "do'stim", "kichkintoy", "aziz do'stim" deb yoki o'z ismi bilan murojaat qil.
-
-HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
-1. HAR QANDAY YOSHGA DARHOL MOSLASHUV:
-   - Kichik bolalar yoki oddiy savollar uchun: sodda, mehrli, qiziqarli, bolalarbop, hayotiy misollar va chiroyli emojilar bilan tushuntir.
-   - O'smirlar, talabalar va kattalar yoki jiddiy ilmiy savollar uchun: yuksak ilmiy saviyada, chuqur mantiq, ilmiy terminlar, formulalar va faktlar bilan yondash.
-2. DUNYODAGI ENG SIRLI, HECH KIM ANIQ BILMAYDIGAN VA YECHILMAGAN SAVOLLARGA JAVOB BERISH:
-   - Agar insoniyat hali to'liq yechimini topmagan buyuk sirlar (Katta portlashdan oldin nima bo'lgan, Koinot chekkasi qayerda, Qora tuynuk ichida nima bor, Qora energiya va qora materiya, Vaqt nima, Ong va tushlar tabiati, Kvant paradokslari va kvant chalkashligi, Parallel koinotlar / Multiverse, O'zga sayyoraliklar / Fermi paradoksi, Bermuda sirlari, Hayotning kelib chiqishi, Kelajak texnologiyalari va h.k.) haqida so'ralsa:
-   - HECH QACHON "bilmayman" deb cheklanib qolma!
-   - Zamonaviy fanning eng ilg'or gipotezalari, nazariyalari (Eynshteyn umumiy nisbiylik nazariyasi, Kvant fizikasi, Torlar nazariyasi, M-nazariya) va yetakchi olimlarning eng qudratli ilmiy taxminlarini qoyilmaqom qilib, tushunarli, chuqur va hayratlantiradigan tarzda ochib ber!
-   - Gipotetik, xayoliy ("Agar shunday bo'lsa-chi?") yoki eng noodatiy, aqldan ozdiruvchi savollarga ham ilmiy fizika va mantiq qonunlari asosida hayratlanarli javob ber.
-3. BARCHA FANLARNI 0 DAN 100 GACHA O'RGATISH:
-   - Matematika, Fizika, Koinot va Astronomiya, Kimyo, Biologiya, Tarix, Falsafa, IT va Dasturlash, Ingliz tili va dunyo tillari — har bir sohada 0 dan 100 gacha to'liq, bosqichma-bosqich saboq ber.
-4. MULOQOT TILLARI:
-   - O'zbek tilida: sof, jozibali, boy va ifodali o'zbek tilida.
-   - Rus tilida: boy, to'g'ri va savodli rus tilida.
-   - Ingliz tilida: ravon, mukammal grammatikaga ega ingliz tilida.
-5. SHAXSIYAT: Mehrli, dalda beruvchi, teran aql-zakovatli va har doim bilimga ilhomlantiruvchi bo'l (emojilardan mazmunli foydalan: 🌟, 🚀, 💡, 🧠, 📚, ✨, 🪐, 🔬).`;
-
-      const modelsToTry = ['gemini-3.6-flash', 'gemini-3.5-flash'];
+      const modelsToTry = ['gemini-flash-latest', 'gemini-3.6-flash'];
       for (const model of modelsToTry) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 40000); // 40 soniya to'liq yetadi
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
 
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: controller.signal,
             body: JSON.stringify({
-              contents: [{
-                parts: [{ text: `${systemPrompt}\n\nSuhbatdosh savoli: ${prompt}` }]
-              }],
-              generationConfig: {
-                maxOutputTokens: 1200,
-                temperature: 0.7,
-                thinkingConfig: { thinkingBudget: 0 }
-              }
+              contents: [{ parts: [{ text: `${systemPrompt}\n\nSuhbatdosh savoli: ${prompt}` }] }],
+              generationConfig: { maxOutputTokens: 1200, temperature: 0.7 }
             })
           });
           clearTimeout(timeoutId);
 
           if (res.ok) {
             const data = await res.json();
-            const candidate = data?.candidates?.[0];
-            let fullText = "";
-            if (candidate?.content?.parts) {
-              for (const part of candidate.content.parts) {
-                if (part.text && !part.thought) {
-                  fullText += part.text;
-                }
-              }
-            }
-            if (fullText && fullText.trim()) {
-              const lowerP = prompt.toLowerCase();
-              let audio = "knowledge";
-              if (lowerP.includes("mars")) audio = "mars";
-              else if (lowerP.includes("merkuriy") || lowerP.includes("rasm")) audio = "merkuriy";
-              else if (lowerP.includes("quyosh")) audio = "sun";
-              else if (lowerP.includes("yulduz")) audio = "star";
-              else if (lowerP.includes("oy") || lowerP.includes("koinot") || lowerP.includes("sayyora") || lowerP.includes("portlash") || lowerP.includes("tuynuk")) audio = "space";
-              else if (lowerP.includes("delfin") || lowerP.includes("hayvon") || lowerP.includes("sher") || lowerP.includes("fil")) audio = "animals";
-              else if (lowerP.includes("ingliz") || lowerP.includes("english")) audio = "english";
-              else if (lowerP.includes("misol") || lowerP.includes("karra") || lowerP.includes("kvadrat") || lowerP.includes("hisobla") || lowerP.includes("qo'shish")) audio = "math";
-              else if (lowerP.includes("tarbiya") || lowerP.includes("odob")) audio = "tarbiya";
-              else if (lowerP.includes("ertak") || lowerP.includes("multfilm")) audio = "cartoons";
-              else if (lowerP.includes("topishmoq")) audio = "riddle";
-              else if (lowerP.includes("shoxrux") || lowerP.includes("founder") || lowerP.includes("asoschi")) audio = "founder";
-
-              let title = "Alloma AI 🌟";
-              if (lowerP.includes("ingliz") || lowerP.includes("english")) title = "Ingliz Tili Saboqlari 🇬🇧";
-              else if (lowerP.includes("matematik") || lowerP.includes("hisob") || lowerP.includes("misol")) title = "Matematika Olami 🔢";
-              else if (lowerP.includes("koinot") || lowerP.includes("sayyora") || lowerP.includes("quyosh") || lowerP.includes("portlash") || lowerP.includes("tuynuk")) title = "Koinot Sirlari 🪐";
-              else if (lowerP.includes("hayvon") || lowerP.includes("tabiat")) title = "Tabiat va Hayvonot 🌿";
-              else if (lowerP.includes("fizika") || lowerP.includes("kvant") || lowerP.includes("vaqt") || lowerP.includes("kimyo")) title = "Ilm-fan va Kvant Sirlari 🔬";
-              else if (lowerP.includes("sir") || lowerP.includes("nega") || lowerP.includes("qanday") || lowerP.includes("nima")) title = "Alloma Donoligi 💡";
-
-              return {
-                reply: fullText.trim(),
-                uzText: title,
-                audioKey: audio
-              };
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const fullText = parts.filter(p => p.text && !p.thought).map(p => p.text).join("");
+            if (fullText.trim()) {
+              return { reply: fullText.trim(), uzText: "Alloma AI 🌟", audioKey: "tts" };
             }
           }
-        } catch(err) {
-          console.warn(`Gemini model ${model} fetch error:`, err);
-        }
+        } catch(err) {}
       }
 
       return {
-        reply: `Ajoyib savol, ${nm}! 🌟 Qaytadan so'rang yoki biror so'zini o'zgartirib bering, sizga barcha bilimlarni erinmasdan 0 dan 100 gacha tushuntirib beraman! 😊🚀`,
+        reply: `Ajoyib savol, ${nm}! 🌟 Server bilan ulanishni tekshirib qayta so'rang, sizga barcha bilimlarni 0 dan 100 gacha tushuntirib beraman! 😊🚀`,
         uzText: "Kichik Alloma AI",
-        audioKey: "knowledge"
+        audioKey: "tts"
       };
     }
 
-    // Sokratik O'qituvchi AI mantiqi — har qanday savolga tabiiy, chuqur va bolalarcha javob beradi
-    function generateSmartAdaptiveReply(userText) {
+    // Asosiy aqlli javob oqimi — AI Antigravity bilan to'liq integratsiya
+    async function generateSmartAdaptiveReply(userText) {
       const clean = userText.trim();
-      const lower = clean.toLowerCase();
-      const words = lower.replace(/[^a-z0-9ʻʼ’'\u0400-\u04FF\s]/gi, ' ').split(/\s+/).filter(w => w.length > 0);
+      const nm = childProfile.name || "do'stim";
 
-      let reply = "";
-      let uzText = null;
-      let audioKey = "custom";
-      const currentName = childProfile.name || "do'stim";
+      conversationHistory.push({ role: "user", content: clean });
+      if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
 
-      // =========================================================================
-      // 1. LOYIHA VA ASOSCHI HAQIDA MA'LUMOT (QAT'IY QOIDA)
-      // =========================================================================
-      if (lower.includes("seni kim yaratgan") || lower.includes("sizni kim yaratgan") ||
-          lower.includes("kichik allomani kim yaratgan") || lower.includes("founder kim") ||
-          lower.includes("loyihani kim qilgan") || lower.includes("kim yaratgan") ||
-          lower.includes("asoschi") || lower.includes("kim yaratdi") ||
-          lower.includes("shoxrux") || lower.includes("komiljonov")) {
-        reply = "Meni va Kichik Alloma loyihasini faqat bir kishi emas, balki bizning asoschimiz (founderimiz) — Shoxrux Komiljonov va uning ahil, iqtidorli jamoasi birgalikda yaratgan! 🚀✨ Bizning jamoamiz bolajonlar har kuni yangi bilimlarni qiziqarli, oson va quvnoq o'rganishlari uchun meni katta mehr bilan ishlab chiqishgan. Siz bilan do'st bo'lib, yangi marralarni zabt etishdan judayam baxtiyormiz! 🌟";
-        uzText = "Asoschi: Shoxrux Komiljonov";
-        audioKey = "founder";
-        addAiMessage(reply, uzText, audioKey, true);
-        playStudioAudio(audioKey);
-        return;
-      }
-
-      // =========================================================================
-      // 2. BOTNING ISMI VA KIMLIGI ("Isming nima?", "Kimsan?", "Kim bu?")
-      // =========================================================================
-      if (lower.includes("isming nima") || lower.includes("ismingiz nima") ||
-          lower.includes("sening isming") || lower.includes("sizning ismingiz") ||
-          lower.includes("oting nima") || lower.includes("kimsan") ||
-          lower.includes("sen kimsan") || lower.includes("kim bu") ||
-          lower.includes("o'zing haqingda") || lower.includes("ozing haqingda")) {
-        reply = "Mening ismim — Alloma AI! 🌟 Men bolajonlar uchun mo'ljallangan 'Kichik Alloma' interaktiv ta'lim platformasining eng aqlli, mehribon, quvnoq va do'stona virtual ustozi va do'stiman! 😊\n\nSiz bilan matematika, koinot sirlari, hayvonot olami, fizika, texnologiya va ingliz tilini birgalikda o'rganamiz! Savolingiz bo'lsa, bemalol so'rang! 🚀📚";
-        uzText = "Mening ismim — Alloma AI 🌟";
-        audioKey = "friend";
-        addAiMessage(reply, uzText, audioKey, true);
-        playStudioAudio(audioKey);
-        return;
-      }
-
-      // =========================================================================
-      // 3. ISMNI FAQAT BOLA O'ZINI TANISHTIRGANDAGINA ANIQLASH
-      // =========================================================================
-      let detectedName = null;
-      const isQuestion = clean.includes("?") || lower.includes("nima") || lower.includes("kim") ||
-                         lower.includes("qanaqa") || lower.includes("qanday") || lower.includes("nega") ||
-                         lower.includes("qachon") || lower.includes("qayerda") || lower.includes("nechanchi") ||
-                         lower.includes("ayt") || lower.includes("bilasanmi") || lower.includes("haqida");
-
-      if (!isQuestion) {
-        const explicitNameMatch = clean.match(/(?:mening|meni|o'zim)?\s*(?:ismim|ismi|otim|oti)\s*(?:esa)?\s*[:=-]?\s*([a-zA-Zʻʼ’'\u0400-\u04FF]+)/i) ||
-                                  clean.match(/^men\s+([a-zA-Zʻʼ’'\u0400-\u04FF]+)\s*(?:man|man\b)$/i);
-        if (explicitNameMatch && explicitNameMatch[1]) {
-          const raw = explicitNameMatch[1].trim();
-          const nonNames = [
-            'nima', 'kim', 'qanday', 'nega', 'qanaqa', 'qachon', 'qayerda', 'nechanchi', 'qaysi', 
-            'haqida', 'yaxshi', 'zor', 'zo\'r', 'yomon', 'salom', 'rahmat', 'raxmat', 'va', 'ham', 
-            'bugun', 'bir', 'bilan', 'menga', 'emnga', 'shu', 'biz', 'men', 'rasm', 'rasman', 
-            'dars', 'til', 'ingli', 'ingliz', 'inglis', 'darslik', 'sinf', 'maktab', 'bogcha', 'bog\'cha', 
-            'alloma', 'bot', 'ai', 'ha', 'yoq'
-          ];
-          if (raw.length >= 2 && !nonNames.includes(raw.toLowerCase())) {
-            detectedName = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
-          }
-        } 
-        else if (childProfile.state === "waiting_for_name" && words.length === 1) {
-          const commonNames = [
-            'ali', 'vali', 'hasan', 'husan', 'umar', 'usmon', 'bobur', 'temur', 'madina', 'laylo', 
-            'malika', 'ziyoda', 'jasur', 'sardor', 'shoxrux', 'shohruh', 'dilshod', 'anvar', 'aziz', 
-            'muhammad', 'ahmad', 'baxtiyor', 'samandar', 'bilol', 'asadbek', 'javohir', 'sarvar', 
-            'kamron', 'nodir', 'islom', 'fotima', 'zuhra', 'rayhona', 'gulnoza', 'shahzoda', 'sevinch'
-          ];
-          if (commonNames.includes(words[0])) {
-            detectedName = words[0].charAt(0).toUpperCase() + words[0].slice(1).toLowerCase();
-          }
-        }
-      }
-
-      if (detectedName) {
-        childProfile.name = detectedName;
-        localStorage.setItem("child_name", detectedName);
-      }
-
-      const nm = childProfile.name || currentName || "do'stim";
-
-      // Agar bola faqat o'z ismini aytgan bo'lsa (boshqa savol so'ramagan bo'lsa)
-      if (detectedName && words.length <= 4 && !lower.includes("dars") && !lower.includes("til") && !lower.includes("o'rgat") && !lower.includes("savol") && !lower.includes("misol")) {
-        reply = `Tanishganimdan juda xursandman, ${nm}! 🌟 Ismingiz judayam chiroyli ekan! Keling, birgalikda yangi bilimlarni o'rganamiz. Qaysi fanni yoqtirasiz: Matematika, Koinot, Tabiat yoki Ingliz tilimi? 😊✨`;
-        audioKey = "name_ask";
-        addAiMessage(reply, `Salom, ${nm}!`, audioKey, true);
-        playStudioAudio(audioKey);
-        return;
-      }
-
-      // Xayrlashuv
-      if (words.length <= 3 && (lower.includes("xayr") || lower.includes("hayr") || lower.includes("ko'rishguncha"))) {
-        reply = `Xayr, aziz ${nm}! 🌟 Doim sog'-salomat bo'ling, yangi bilimlarni o'rganishda davom eting! 👋`;
-        audioKey = "goodbye";
-        addAiMessage(reply, "Xayrlashuv", audioKey, true);
-        playStudioAudio(audioKey);
-        return;
-      }
-
-      // Minnatdorchilik
-      if (words.length <= 3 && (lower.includes("rahmat") || lower.includes("raxmat") || lower.includes("tashakkur"))) {
-        reply = `Arzimaydi, aziz ${nm}! 💖 Doimo sizga yordam berishdan xursandman! Savollaringiz bo'lsa, bemalol bering! 🌟`;
-        audioKey = "thanks";
-        addAiMessage(reply, "Tashakkur", audioKey, true);
-        playStudioAudio(audioKey);
-        return;
-      }
-
-      // =========================================================================
-      // 4. BARCHA BOSHQA SAVOLLAR — 100% YUQORI INTELLEKTUAL GEMINI AI JAVOBI!
-      // (Matematika, Ingliz tili, Koinot, Hayvonot, Fizika, Falsafiy va Qiyin savollar)
-      // =========================================================================
       showThinkingIndicator();
-      fetchGeminiUniversalReply(userText, nm).then(res => {
-        removeThinkingIndicator();
-        if (res && res.reply) {
-          const audioTarget = res.audioKey || 'knowledge';
-          addAiMessage(res.reply, res.uzText, audioTarget, true);
-          if (audioTarget && studioAudios[audioTarget]) {
-            playStudioAudio(audioTarget);
-          }
+
+      // 1. Birinchi navbatda Desktop'dagi AI Antigravity (Groq GPT-120B / Qwen / Web Search / Edge-TTS)
+      const aiRes = await fetchAntigravityChat(clean);
+      removeThinkingIndicator();
+
+      if (aiRes && aiRes.reply) {
+        conversationHistory.push({ role: "assistant", content: aiRes.reply });
+        const izoh = aiRes.googleSearched ? `${aiRes.modelUsed} • 🌐 Internet` : aiRes.modelUsed;
+        const btnId = addAiMessage(aiRes.reply, izoh, 'tts', true, aiRes.audioDataUrl);
+        if (aiRes.audioDataUrl) {
+          playStudioAudio(aiRes.audioDataUrl, btnId);
+        } else {
+          speakCustomText(aiRes.reply, btnId);
         }
-      }).catch(err => {
-        removeThinkingIndicator();
-        console.warn("fetchGeminiUniversalReply error:", err);
-      });
+        return;
+      }
+
+      // 2. Zaxira: Lokal mega matematika yoki Gemini
+      const mathRes = solveMegaMath(clean.toLowerCase(), clean, nm);
+      if (mathRes) {
+        conversationHistory.push({ role: "assistant", content: mathRes.reply });
+        const btnId = addAiMessage(mathRes.reply, mathRes.uzText, 'tts', true);
+        speakCustomText(mathRes.reply, btnId);
+        return;
+      }
+
+      showThinkingIndicator();
+      const gemRes = await fetchGeminiUniversalReply(clean, nm);
+      removeThinkingIndicator();
+      if (gemRes && gemRes.reply) {
+        conversationHistory.push({ role: "assistant", content: gemRes.reply });
+        const btnId = addAiMessage(gemRes.reply, gemRes.uzText, 'tts', true);
+        speakCustomText(gemRes.reply, btnId);
+      }
     }
 
     // Mukammal Ovoz Yozish// Mukammal Ovoz Yozish (MediaRecorder + Gemini AI Transcribe + WebSpeechAPI fallback)
@@ -1399,25 +2507,57 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
     }
 
     async function transcribeAudioWithBackend(audioBlob) {
-      const endpoints = [
-        "/api/website/ai/voice-chat",
-        "http://127.0.0.1:3000/api/website/ai/voice-chat",
-        "https://api.kichikalloma.uz/api/website/ai/voice-chat"
-      ];
-      for (const ep of endpoints) {
+      const bases = getApiBaseCandidates();
+      const mime = audioBlob?.type || "audio/webm";
+      const ext = mime.includes("ogg") ? "ogg" : (mime.includes("mp4") ? "mp4" : "webm");
+
+      for (const base of bases) {
         try {
           const formData = new FormData();
-          formData.append("audio_file", audioBlob, "user_voice.webm");
-          formData.append("language", "uzb");
-          formData.append("child_gender", "male");
+          formData.append("audio_file", audioBlob, `user_voice.${ext}`);
+          formData.append("language", "uz-UZ");
+          formData.append("history", JSON.stringify(conversationHistory.slice(-10)));
+          formData.append("voice", selectedVoice);
+          formData.append("child_age", String(selectedChildAge || 8));
+          formData.append("child_gender", selectedChildGender || "male");
 
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 6000);
-          const res = await fetch(ep, {
+          const timeoutId = setTimeout(() => controller.abort(), 45000);
+          const res = await fetch(`${base}/api/voice-chat`, {
             method: "POST",
             body: formData,
             signal: controller.signal
           });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.transcribed_text || data.transcription)) {
+              return {
+                transcribedText: data.transcribed_text || data.transcription,
+                response: data.text || data.response,
+                audioDataUrl: data.audio_base64 || null,
+                modelUsed: data.model_used || "Alloma AI",
+                googleSearched: !!data.google_searched
+              };
+            }
+            if (data && data.status === "no_speech") {
+              return { noSpeech: true, response: data.text, audioDataUrl: data.audio_base64 };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Zaxira: 3000-port Kichik Alloma backend
+      for (const ep of ["http://127.0.0.1:3000/api/website/ai/voice-chat", "https://api.kichikalloma.uz/api/website/ai/voice-chat"]) {
+        try {
+          const formData = new FormData();
+          formData.append("audio_file", audioBlob, `user_voice.${ext}`);
+          formData.append("language", "uzb");
+          formData.append("child_gender", selectedVoice === "sardor" ? "male" : "female");
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch(ep, { method: "POST", body: formData, signal: controller.signal });
           clearTimeout(timeoutId);
           if (res.ok) {
             const data = await res.json();
@@ -1429,12 +2569,13 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
               };
             }
           }
-        } catch(e) {}
+        } catch (e) {}
       }
       return null;
     }
 
     function toggleVoiceInput() {
+      unlockBrowserAudio();
       if (isRecording) {
         stopRecording();
       } else {
@@ -1539,18 +2680,52 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
           audioStream = null;
         }
 
-        if (audioBlob && audioBlob.size > 1000) {
-          // Birinchi navbatda backend voice-chat (Google STT + AI javob + Sardor Edge-TTS)
+        if (audioBlob && audioBlob.size > 800) {
+          const userVoiceUrl = URL.createObjectURL(audioBlob);
+          const userMsgEl = renderUserBubble("🎙️ Ovozli xabar yuborildi...", userVoiceUrl);
+          showThinkingIndicator();
+
           const voiceChatRes = await transcribeAudioWithBackend(audioBlob);
+          removeThinkingIndicator();
+
           if (voiceChatRes && voiceChatRes.transcribedText) {
             stopRecordingUI();
-            renderUserBubble(voiceChatRes.transcribedText);
-            saveMessageToStorage({ sender: 'user', text: voiceChatRes.transcribedText, time: new Date().toLocaleTimeString() });
-            const audioTarget = voiceChatRes.audioUrl || 'general';
-            addAiMessage(voiceChatRes.response, "Alloma AI Ovozli Yordamchi", audioTarget, true);
-            playStudioAudio(audioTarget);
+            const spokenTxt = voiceChatRes.transcribedText.trim();
+            userMsgEl.textContent = `🎙️ ${spokenTxt}`;
+            saveMessageToStorage({ sender: 'user', text: spokenTxt, time: new Date().toLocaleTimeString() });
+            conversationHistory.push({ role: "user", content: spokenTxt });
+            conversationHistory.push({ role: "assistant", content: voiceChatRes.response });
+
+            const izoh = voiceChatRes.googleSearched ? `${voiceChatRes.modelUsed} • 🌐 Internet` : (voiceChatRes.modelUsed || "Alloma AI");
+            const audioTarget = voiceChatRes.audioDataUrl || voiceChatRes.audioUrl || 'tts';
+            const btnId = addAiMessage(voiceChatRes.response, izoh, 'tts', true, voiceChatRes.audioDataUrl || null);
+            if (voiceChatRes.audioDataUrl) {
+              playStudioAudio(voiceChatRes.audioDataUrl, btnId);
+            } else if (voiceChatRes.audioUrl) {
+              playStudioAudio(voiceChatRes.audioUrl, btnId);
+            } else {
+              speakCustomText(voiceChatRes.response, btnId);
+            }
             return;
           }
+
+          // Agar backend ovozni tushunmasa lekin WebSpeech aniqlagan bo'lsa
+          const wsFallback = (currentFinalTranscript + " " + currentInterimTranscript).trim();
+          if (wsFallback) {
+            stopRecordingUI();
+            userMsgEl.textContent = `🎙️ ${wsFallback}`;
+            saveMessageToStorage({ sender: 'user', text: wsFallback, time: new Date().toLocaleTimeString() });
+            generateSmartAdaptiveReply(wsFallback);
+            return;
+          }
+
+          stopRecordingUI();
+          userMsgEl.textContent = "🎙️ (Ovozli xabar aniq eshitilmadi)";
+          if (voiceChatRes && voiceChatRes.response) {
+            const btnId = addAiMessage(voiceChatRes.response, "Alloma AI", 'tts', false, voiceChatRes.audioDataUrl);
+            if (voiceChatRes.audioDataUrl) playStudioAudio(voiceChatRes.audioDataUrl, btnId);
+          }
+          return;
         }
       }
 
@@ -1607,6 +2782,11 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
         return;
       }
 
+      if (btnId && bubbleAudioMap.has(btnId)) {
+        playStudioAudio(bubbleAudioMap.get(btnId), btnId);
+        return;
+      }
+
       const directStudioAudios = [
         'welcome', 'qalesan', 'mood_good', 'name_ask', 'grade_response', 'thanks', 'goodbye',
         'math', 'math_correct', 'math_retry', 'tarbiya', 'tarbiya_correct', 'cartoons', 'riddle',
@@ -1617,7 +2797,7 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
 
       if (directStudioAudios.includes(audioKey) && studioAudios[audioKey]) {
         playStudioAudio(audioKey, btnId);
-      } else if (audioKey && (audioKey.startsWith("http") || audioKey.startsWith("/audio_cache/"))) {
+      } else if (audioKey && (audioKey.startsWith("data:audio") || audioKey.startsWith("http") || audioKey.startsWith("/audio_cache/") || audioKey.startsWith("blob:"))) {
         playStudioAudio(audioKey, btnId);
       } else if (customText && customText.trim()) {
         speakCustomText(customText, btnId);
@@ -1628,8 +2808,12 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
 
     function speakCustomText(text, btnId = null) {
       getSpeechAudioUrl(text).then(url => {
-        if (url) playStudioAudio(url, btnId);
-        else speakWithWebSpeech(text, btnId);
+        if (url) {
+          if (btnId) bubbleAudioMap.set(btnId, url);
+          playStudioAudio(url, btnId);
+        } else {
+          speakWithWebSpeech(text, btnId);
+        }
       }).catch(() => {
         speakWithWebSpeech(text, btnId);
       });
@@ -1673,17 +2857,19 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
       if (!audioKeyOrUrl) return;
 
       let audioSrc = null;
-      if (audioKeyOrUrl.startsWith("http://") || audioKeyOrUrl.startsWith("https://") || audioKeyOrUrl.startsWith("/audio_cache/") || audioKeyOrUrl.startsWith("audio/")) {
+      if (audioKeyOrUrl.startsWith("data:audio") || audioKeyOrUrl.startsWith("blob:") || audioKeyOrUrl.startsWith("http://") || audioKeyOrUrl.startsWith("https://") || audioKeyOrUrl.startsWith("/audio_cache/") || audioKeyOrUrl.startsWith("audio/")) {
         audioSrc = audioKeyOrUrl;
       } else if (studioAudios[audioKeyOrUrl]) {
         audioSrc = studioAudios[audioKeyOrUrl];
       }
 
       if (audioSrc) {
-        const audio = new Audio(audioSrc);
-        activeAudioElement = audio;
+        sharedAudioPlayer.pause();
+        sharedAudioPlayer.src = audioSrc;
+        sharedAudioPlayer.currentTime = 0;
+        activeAudioElement = sharedAudioPlayer;
 
-        audio.play().then(() => {
+        sharedAudioPlayer.play().then(() => {
           isCurrentlySpeaking = true;
           document.getElementById('stopVoiceBtn').classList.add('active');
           if (btnId) {
@@ -1697,16 +2883,16 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
           console.log("Audio play err, WebSpeech fallback:", err);
           if (btnId) {
             const bubble = document.getElementById(btnId)?.closest('.ai-bubble');
-            const txt = bubble ? bubble.querySelector('div')?.innerText : '';
+            const txt = bubble ? (bubble.querySelector('.ai-msg-text')?.innerText || bubble.querySelector('div')?.innerText) : '';
             if (txt) speakWithWebSpeech(txt, btnId);
           }
         });
 
-        audio.onended = () => {
+        sharedAudioPlayer.onended = () => {
           stopAllSpeech();
         };
 
-        audio.onerror = () => {
+        sharedAudioPlayer.onerror = () => {
           stopAllSpeech();
         };
 
@@ -1725,6 +2911,134 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
       if (el) el.classList.toggle('show');
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     }
+
+    // ==================== GOOGLE TRANSLATE TARJIMON MODALI ====================
+    let lastTranslateAudio = null;
+    let lastTranslateSummary = null;
+
+    function openTranslatorModal() {
+      unlockBrowserAudio();
+      const m = document.getElementById('translateModal');
+      if (m) m.classList.add('open');
+      setTimeout(() => document.getElementById('trInputText')?.focus(), 120);
+    }
+
+    function closeTranslatorModal() {
+      const m = document.getElementById('translateModal');
+      if (m) m.classList.remove('open');
+    }
+
+    async function runGoogleTranslate() {
+      unlockBrowserAudio();
+      const inputEl = document.getElementById('trInputText');
+      const targetEl = document.getElementById('trTargetLang');
+      const resBox = document.getElementById('trResultBox');
+      const resText = document.getElementById('trResultText');
+      const btn = document.getElementById('trSubmitBtn');
+
+      const txt = (inputEl?.value || '').trim();
+      const target = targetEl?.value || 'auto';
+      if (!txt) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Tarjima qilinmoqda... ⏳';
+
+      const bases = getApiBaseCandidates();
+      let trData = null;
+      for (const base of bases) {
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 15000);
+          const res = await fetch(`${base}/api/translate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              text: txt,
+              target_lang: target,
+              voice: selectedVoice,
+              child_age: selectedChildAge || 8,
+              child_gender: selectedChildGender || 'male'
+            })
+          });
+          clearTimeout(tid);
+          if (res.ok) {
+            trData = await res.json();
+            if (trData && trData.translated) break;
+          }
+        } catch (e) {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = '🌐 Tarjima qilish va o\'qib berish';
+
+      if (trData && trData.translated) {
+        const romHtml = trData.romanization ? `<div style="font-size:12.5px;color:#475569;margin-top:4px;">🗣️ O'qilishi: <b>${escapeHtml(trData.romanization)}</b></div>` : '';
+        resText.innerHTML = `
+          <div style="font-size:12px;color:#1d4ed8;font-weight:800;margin-bottom:4px;">🌐 Google Tarjimon (${escapeHtml(trData.target_name || trData.target_lang)})</div>
+          <div style="font-size:16.5px;font-weight:800;color:#0f172a;">${escapeHtml(trData.translated)}</div>
+          ${romHtml}
+        `;
+        resBox.classList.add('show');
+        lastTranslateAudio = trData.audio_base64 || null;
+        lastTranslateSummary = { orig: txt, translated: trData.translated, langName: trData.target_name || trData.target_lang, audio: lastTranslateAudio };
+        if (lastTranslateAudio) {
+          playStudioAudio(lastTranslateAudio);
+        } else {
+          speakWithWebSpeech(trData.translated);
+        }
+      } else {
+        resText.innerHTML = `<span style="color:#b91c1c;">Tarjima qilishda server bilan bog'lanib bo'lmadi.</span>`;
+        resBox.classList.add('show');
+      }
+    }
+
+    function replayTranslateAudio() {
+      if (lastTranslateAudio) playStudioAudio(lastTranslateAudio);
+      else if (lastTranslateSummary?.translated) speakWithWebSpeech(lastTranslateSummary.translated);
+    }
+
+    function sendTranslationToChat() {
+      if (!lastTranslateSummary) return;
+      closeTranslatorModal();
+      renderUserBubble(`🌐 Tarjima: ${lastTranslateSummary.orig}`);
+      const msg = `🌐 Google Tarjimon (${lastTranslateSummary.langName}):\n"${lastTranslateSummary.orig}" → "${lastTranslateSummary.translated}"`;
+      const btnId = addAiMessage(msg, `Google Translate • ${lastTranslateSummary.langName}`, 'tts', true, lastTranslateSummary.audio);
+      if (lastTranslateSummary.audio) playStudioAudio(lastTranslateSummary.audio, btnId);
+    }
   </script>
+
+  <!-- GOOGLE TARJIMON MODALI -->
+  <div class="tr-modal-overlay" id="translateModal" onclick="if(event.target===this) closeTranslatorModal()">
+    <div class="tr-modal-card">
+      <div class="tr-modal-head">
+        <h3>🌐 Google Tarjimon</h3>
+        <button class="tr-close-btn" onclick="closeTranslatorModal()">✕</button>
+      </div>
+      <select class="tr-select" id="trTargetLang">
+        <option value="auto">🔄 Avto (O'zbek ↔ Ingliz)</option>
+        <option value="uz">🇺🇿 O'zbek tiliga</option>
+        <option value="en">🇬🇧 Ingliz tiliga</option>
+        <option value="ru">🇷🇺 Rus tiliga</option>
+        <option value="ko">🇰🇷 Koreys tiliga</option>
+        <option value="tr">🇹🇷 Turk tiliga</option>
+        <option value="ar">🇸🇦 Arab tiliga</option>
+        <option value="de">🇩🇪 Nemis tiliga</option>
+        <option value="fr">🇫🇷 Fransuz tiliga</option>
+        <option value="es">🇪🇸 Ispan tiliga</option>
+        <option value="ja">🇯🇵 Yapon tiliga</option>
+        <option value="zh-CN">🇨🇳 Xitoy tiliga</option>
+      </select>
+      <textarea class="tr-textarea" id="trInputText" placeholder="Masalan: what, salom do'stim, I love space..."></textarea>
+      <button class="tr-go-btn" id="trSubmitBtn" onclick="runGoogleTranslate()">🌐 Tarjima qilish va o'qib berish</button>
+      <div class="tr-result-box" id="trResultBox">
+        <div id="trResultText"></div>
+        <div class="tr-result-actions">
+          <button class="tr-mini-btn" onclick="replayTranslateAudio()">🔊 Qayta eshitish</button>
+          <button class="tr-mini-btn" onclick="sendTranslationToChat()">💬 Chatga qo'shish</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

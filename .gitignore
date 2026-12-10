@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 *.mp3
 .env
+user_settings.json

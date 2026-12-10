@@ -2,6 +2,8 @@ import asyncio
 import logging
 import os
 import sys
+import subprocess
+import aiohttp
 from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.enums import ParseMode
@@ -13,32 +15,117 @@ from aiogram.types import (
     WebAppInfo
 )
 
-from config import BOT_TOKEN
+from config import BOT_TOKEN, AI_ANTIGRAVITY_DIR, AI_ANTIGRAVITY_URL
 from handlers import router
 from keyboards import DEFAULT_WEBAPP_URL
 
-# Logging sozlamalari
+# Logging sozlamari
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(name)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
+WEBAPP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "webapp")
+_ai_subproc = None
+
+
+async def ensure_ai_antigravity_running() -> None:
+    """Agar AI Antigravity (port 2001) ishlamayotgan bo'lsa, avtomatik fon rejimida ishga tushirish."""
+    global _ai_subproc
+    if not ("127.0.0.1" in AI_ANTIGRAVITY_URL or "localhost" in AI_ANTIGRAVITY_URL):
+        return
+
+    status_url = f"{AI_ANTIGRAVITY_URL}/api/status"
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1.5)) as session:
+            async with session.get(status_url) as resp:
+                if resp.status == 200:
+                    logger.info(f"AI Antigravity allaqachon ishlab turibdi: {AI_ANTIGRAVITY_URL}")
+                    return
+    except Exception:
+        pass
+
+    app_py = os.path.join(AI_ANTIGRAVITY_DIR, "app.py")
+    if not os.path.exists(app_py):
+        logger.warning(f"AI Antigravity topilmadi ({app_py}), zaxira AI rejimi ishlaydi.")
+        return
+
+    try:
+        from urllib.parse import urlparse
+        parsed = urlparse(AI_ANTIGRAVITY_URL)
+        ai_port = str(parsed.port or 2001)
+        env = os.environ.copy()
+        env["PORT"] = ai_port
+        env["UVICORN_RELOAD"] = "0"
+        _ai_subproc = subprocess.Popen(
+            [sys.executable, app_py],
+            cwd=AI_ANTIGRAVITY_DIR,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT,
+        )
+        for _ in range(20):
+            await asyncio.sleep(0.5)
+            try:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1.0)) as session:
+                    async with session.get(status_url) as resp:
+                        if resp.status == 200:
+                            logger.info(f"AI Antigravity avtomatik ishga tushirildi: {AI_ANTIGRAVITY_URL}")
+                            return
+            except Exception:
+                continue
+        logger.warning("AI Antigravity ishga tushishi kutilganidan uzoqroq davom etmoqda, fon rejimida davom etadi.")
+    except Exception as e:
+        logger.warning(f"AI Antigravity ni avtomatik ishga tushirishda xatolik: {e}")
+
+
 async def health_check(request):
     return web.Response(text="Kichik Alloma AI Bot 24/7 is Running! 🚀")
 
-async def start_web_server():
-    """Render.com Web Service uchun bepul port eshitish serveri"""
+
+async def serve_webapp_index(request):
+    index_path = os.path.join(WEBAPP_DIR, "index.html")
+    if os.path.exists(index_path):
+        return web.FileResponse(index_path, headers={"Cache-Control": "no-store"})
+    return web.Response(text="Kichik Alloma AI Bot 24/7 is Running! 🚀")
+
+
+async def proxy_api(request):
+    target_url = f"{AI_ANTIGRAVITY_URL}{request.path_qs}"
+    body = await request.read()
+    headers = {}
+    if request.headers.get("Content-Type"):
+        headers["Content-Type"] = request.headers["Content-Type"]
     try:
-        app = web.Application()
-        app.router.add_get("/", health_check)
+        timeout = aiohttp.ClientTimeout(total=45.0)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.request(request.method, target_url, data=body, headers=headers) as resp:
+                resp_bytes = await resp.read()
+                return web.Response(
+                    body=resp_bytes,
+                    status=resp.status,
+                    content_type=resp.content_type or "application/json"
+                )
+    except Exception as e:
+        return web.json_response({"status": "error", "detail": str(e)}, status=502)
+
+
+async def start_web_server():
+    """Mini App statik fayllari, AI Antigravity proxy va Render health check serveri"""
+    try:
+        app = web.Application(client_max_size=25 * 1024 * 1024)
         app.router.add_get("/health", health_check)
+        app.router.add_route("*", "/api/{tail:.*}", proxy_api)
+        app.router.add_get("/", serve_webapp_index)
+        if os.path.isdir(WEBAPP_DIR):
+            app.router.add_static("/", WEBAPP_DIR, show_index=False)
         runner = web.AppRunner(app)
         await runner.setup()
         port = int(os.environ.get("PORT", 8080))
         site = web.TCPSite(runner, "0.0.0.0", port)
         await site.start()
-        logger.info(f"Render Web Service uchun {port}-portda web server ishga tushdi.")
+        logger.info(f"Web server va Mini App {port}-portda ishga tushdi (AI proxy: {AI_ANTIGRAVITY_URL}).")
     except Exception as e:
         logger.warning(f"Web serverni ishga tushirishda ogohlantirish: {e}")
 
@@ -64,7 +151,8 @@ async def main() -> None:
         logger.error("BOT_TOKEN ko'rsatilmagan! Iltimos, .env faylga token kiriting.")
         sys.exit(1)
 
-    # Render.com da 24/7 port ochish
+    # AI Antigravity (port 2001) va Mini App veb-serverini (port 8080) ishga tushirish
+    await ensure_ai_antigravity_running()
     await start_web_server()
 
     while True:
@@ -98,3 +186,9 @@ if __name__ == "__main__":
         asyncio.run(main())
     except (KeyboardInterrupt, SystemExit):
         logger.info("Bot yakunlandi.")
+    finally:
+        if _ai_subproc and _ai_subproc.poll() is None:
+            try:
+                _ai_subproc.terminate()
+            except Exception:
+                pass

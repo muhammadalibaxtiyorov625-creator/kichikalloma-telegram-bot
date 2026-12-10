@@ -1,21 +1,25 @@
 import os
 import json
+import html
+import base64
 import asyncio
 import logging
+import aiohttp
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
-from aiogram.types import Message, CallbackQuery, FSInputFile, URLInputFile, InputMediaPhoto
+from aiogram.types import Message, CallbackQuery, FSInputFile, URLInputFile, InputMediaPhoto, BufferedInputFile
 from aiogram.enums import ChatAction
 from aiogram.fsm.context import FSMContext
 
-from states import SupportState
-from locales import TEXTS, get_user_lang, set_user_setting
+from states import SupportState, TranslatorState
+from locales import TEXTS, get_user_lang, get_user_age_num, get_user_gender, set_user_setting
 from keyboards import (
     get_main_keyboard,
     get_settings_keyboard,
     get_cancel_keyboard,
     get_planets_keyboard,
-    get_single_planet_keyboard
+    get_single_planet_keyboard,
+    get_translator_inline_keyboard
 )
 from planets_service import (
     get_all_planets,
@@ -28,14 +32,16 @@ logger = logging.getLogger(__name__)
 router = Router()
 
 async def _async_send_voice_note(message: Message, text: str, user_id: int, lang: str = None) -> None:
-    """Fon rejimida tanlangan tildagi o'g'il bola ovozini yaratib yuborish"""
+    """Fon rejimida tanlangan til, yosh va jinsga mos tabiiy ovozni yaratib yuborish"""
     try:
         if not lang:
             lang = get_user_lang(user_id)
+        child_age = get_user_age_num(user_id)
+        child_gender = get_user_gender(user_id)
         from elevenlabs_service import generate_voice
         await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
         audio_path = f"ai_voice_{user_id}_{message.message_id}.mp3"
-        audio_file = await asyncio.to_thread(generate_voice, text, audio_path, lang)
+        audio_file = await asyncio.to_thread(generate_voice, text, audio_path, lang, child_age, child_gender)
         if audio_file and os.path.exists(audio_file):
             caption = "🎙️ <i>Kichik Alloma AI ovozi</i>" if lang == "uz" else ("🎙️ <i>Голос Kichik Alloma AI</i>" if lang == "ru" else "🎙️ <i>Kichik Alloma AI Voice</i>")
             await message.answer_voice(
@@ -67,11 +73,30 @@ async def command_start_handler(message: Message, state: FSMContext) -> None:
     user_name = message.from_user.first_name or "Do'stim"
 
     welcome_text = t["welcome"].format(name=user_name)
-    await message.answer(
-        welcome_text,
-        reply_markup=get_main_keyboard(lang),
-        parse_mode="HTML"
-    )
+    overview_img = get_overview_image(lang)
+    sent_photo = False
+    if overview_img:
+        try:
+            photo = FSInputFile(overview_img) if os.path.exists(overview_img) else URLInputFile(overview_img)
+            if len(welcome_text) <= 1024:
+                await message.answer_photo(
+                    photo=photo,
+                    caption=welcome_text,
+                    reply_markup=get_main_keyboard(lang),
+                    parse_mode="HTML"
+                )
+                sent_photo = True
+            else:
+                await message.answer_photo(photo=photo)
+        except Exception as e:
+            logger.warning(f"Start rasmini yuborishda xato: {e}")
+
+    if not sent_photo:
+        await message.answer(
+            welcome_text,
+            reply_markup=get_main_keyboard(lang),
+            parse_mode="HTML"
+        )
     voice_greeting = "Assalomu alaykum, do'stim! Kichik Alloma koinotiga xush kelibsiz!" if lang == "uz" else ("Привет, мой юный друг! Добро пожаловать во вселенную Kichik Alloma!" if lang == "ru" else "Hello my friend! Welcome to the Kichik Alloma universe!")
     asyncio.create_task(_async_send_voice_note(message, voice_greeting, user_id, lang=lang))
 
@@ -181,6 +206,51 @@ async def change_lang_callback(callback: CallbackQuery) -> None:
     )
     asyncio.create_task(_async_send_voice_note(callback.message, t["lang_changed_msg"], user_id, lang=new_lang))
 
+
+# Yoshni o'zgartirish callback (7-11)
+@router.callback_query(F.data.startswith("set_age:"))
+async def change_age_callback(callback: CallbackQuery) -> None:
+    age_val = callback.data.split(":")[1]
+    user_id = callback.from_user.id
+    lang = get_user_lang(user_id)
+    set_user_setting(user_id, "age", age_val)
+    msg = f"Yoshingiz tanlandi: {age_val} ✅" if lang == "uz" else (f"Возраст выбран: {age_val} ✅" if lang == "ru" else f"Age selected: {age_val} ✅")
+    await callback.answer(msg)
+    t = TEXTS.get(lang, TEXTS["uz"])
+    try:
+        await callback.message.edit_text(
+            t["settings_title"],
+            reply_markup=get_settings_keyboard(user_id),
+            parse_mode="HTML"
+        )
+    except Exception:
+        pass
+
+
+# Jinsni o'zgartirish callback (O'g'il / Qiz)
+@router.callback_query(F.data.startswith("set_gender:"))
+async def change_gender_callback(callback: CallbackQuery) -> None:
+    gender_val = callback.data.split(":")[1]
+    user_id = callback.from_user.id
+    lang = get_user_lang(user_id)
+    set_user_setting(user_id, "gender", gender_val)
+    if lang == "uz":
+        label = "O'g'il bola (Sardor ovozi) ✅" if gender_val == "male" else "Qiz bola (Madina ovozi) ✅"
+    elif lang == "ru":
+        label = "Мальчик ✅" if gender_val == "male" else "Девочка ✅"
+    else:
+        label = "Boy voice ✅" if gender_val == "male" else "Girl voice ✅"
+    await callback.answer(label)
+    t = TEXTS.get(lang, TEXTS["uz"])
+    try:
+        await callback.message.edit_text(
+            t["settings_title"],
+            reply_markup=get_settings_keyboard(user_id),
+            parse_mode="HTML"
+        )
+    except Exception:
+        pass
+
 # Sozlamalarni yopish
 @router.callback_query(F.data == "close_settings")
 async def close_settings_callback(callback: CallbackQuery) -> None:
@@ -273,94 +343,187 @@ async def startup_info_handler(message: Message) -> None:
 
     await message.answer(info_text, reply_markup=get_main_keyboard(lang), parse_mode="HTML")
 
-# 🔢 Matematika Olami tugmasi (ko'p tilli)
+# 🌐 Google Translate Tarjimon tugmasi va oqimi
+async def _run_google_translate_api(text: str, target_lang: str = "auto", child_age: int = None, child_gender: str = ""):
+    """AI Antigravity /api/translate orqali Google Translate + haqiqiy til ovozini olish."""
+    base_url = os.getenv("AI_ANTIGRAVITY_URL", "http://127.0.0.1:2001").rstrip("/")
+    try:
+        req_body = {"text": text, "target_lang": target_lang}
+        if child_age is not None:
+            req_body["child_age"] = int(child_age)
+        if child_gender:
+            req_body["child_gender"] = child_gender
+        timeout = aiohttp.ClientTimeout(total=20.0)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(f"{base_url}/api/translate", json=req_body) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    b64 = data.get("audio_base64") or ""
+                    aud_bytes = base64.b64decode(b64.split(",", 1)[1]) if b64.startswith("data:audio") and "," in b64 else None
+                    return data, aud_bytes
+    except Exception as e:
+        logger.debug(f"AI Antigravity translate xato: {e}")
+
+    # Zaxira: to'g'ridan-to'g'ri Google Translate HTTP so'rovi
+    try:
+        import urllib.parse
+        tl = "en" if target_lang == "auto" else target_lang
+        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={urllib.parse.quote(tl)}&dt=t&q={urllib.parse.quote(text)}"
+        timeout = aiohttp.ClientTimeout(total=8.0)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                if resp.status == 200:
+                    raw = await resp.json()
+                    tr_txt = "".join(item[0] for item in raw[0] if item and item[0])
+                    return {"translated": tr_txt, "target_lang": tl, "target_name": tl.upper(), "romanization": ""}, None
+    except Exception:
+        pass
+    return None, None
+
+
+@router.message(Command("translate"))
+@router.message(Command("tarjimon"))
 @router.message(F.text.in_([
-    "🔢 Matematika Olami", "🔢 Мир Математики", "🔢 World of Math",
-    "Matematika", "Математика", "Math", "matematika"
+    "🌐 Tarjimon (Google Translate)",
+    "🌐 Переводчик (Google Translate)",
+    "🌐 Translator (Google Translate)",
+    "Tarjimon", "tarjimon", "tarjima"
 ]))
-async def math_menu_handler(message: Message) -> None:
+async def translator_menu_handler(message: Message, state: FSMContext) -> None:
+    await state.set_state(TranslatorState.waiting_for_translation)
+    await state.update_data(target_lang="auto")
+    intro = (
+        "🌐 <b>Google Tarjimon (Kichik Alloma)</b> ✨\n\n"
+        "Xohlagan so'z yoki gapingizni <b>yozing</b> yoki <b>ovozli xabar</b> qilib yuboring — "
+        "men Google Translate orqali tarjima qilib, o'sha tilning haqiqiy ovozida o'qib beraman! 🎙️\n\n"
+        "Masalan:\n"
+        "• <i>what</i> → <i>nima</i>\n"
+        "• <i>salom do'stim</i> → <i>Hello my friend</i>\n"
+        "• Yoki quyidan kerakli tilni tanlang 👇"
+    )
+    await message.answer(intro, reply_markup=get_translator_inline_keyboard("auto"), parse_mode="HTML")
+
+
+@router.callback_query(F.data.startswith("tr_lang:"))
+async def translator_lang_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    target = callback.data.split(":")[1]
+    await state.set_state(TranslatorState.waiting_for_translation)
+    await state.update_data(target_lang=target)
+    await callback.answer(f"Til tanlandi: {target.upper()} ✅")
+    try:
+        await callback.message.edit_reply_markup(reply_markup=get_translator_inline_keyboard(target))
+    except Exception:
+        pass
+
+
+@router.callback_query(F.data == "tr_close")
+async def translator_close_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.clear()
+    user_id = callback.from_user.id
+    lang = get_user_lang(user_id)
+    await callback.answer("Asosiy menyuga qaytildi")
+    try:
+        await callback.message.delete()
+    except Exception:
+        pass
+    await callback.message.answer("🏠 <b>Asosiy menyudasiz!</b>", reply_markup=get_main_keyboard(lang), parse_mode="HTML")
+
+
+@router.message(TranslatorState.waiting_for_translation, F.text)
+async def translator_text_handler(message: Message, state: FSMContext) -> None:
+    txt = message.text.strip()
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
-    
-    if lang == "ru":
-        text = (
-            "🔢 <b>Мир Математики — Добро пожаловать на планету Сатурн!</b> 🪐\n\n"
-            "Здесь мы решаем любые примеры и изучаем математику от 0 до 100%:\n"
-            "• Сложение и вычитание: <code>25 + 35</code>, <code>17 - 5</code>\n"
-            "• Умножение и деление: <code>12 * 8</code>, <code>100 / 4</code>\n"
-            "• Квадраты, кубы и корни: <code>25 kvadrati</code>, <code>ildiz 144</code>\n"
-            "• Секреты быстрого счета: <i>'Умножение на 11'</i>\n\n"
-            "Напишите любой пример или отправьте голосовое сообщение! Я всё решу и объясню! 🚀✨"
+
+    # Agar boshqa menyu tugmasi bosilsa tarjimondan chiqish
+    if txt in ["🪐 8 ta Sayyora", "🪐 8 Планет", "🪐 8 Planets", "⚙️ Sozlamalar", "⚙️ Настройки", "⚙️ Settings", "🆘 Yordam (/help)", "🆘 Помощь (/help)", "🆘 Help (/help)", "❌ Bekor qilish", "❌ Отмена", "❌ Cancel"]:
+        await state.clear()
+        if "Sayyora" in txt or "Планет" in txt or "Planets" in txt:
+            await planets_menu_handler(message, state)
+        elif "Sozlamalar" in txt or "Настройки" in txt or "Settings" in txt:
+            await settings_button_handler(message, state)
+        elif "Yordam" in txt or "Помощь" in txt or "Help" in txt:
+            await help_button_handler(message, state)
+        else:
+            await message.answer("🏠 Asosiy menyu", reply_markup=get_main_keyboard(lang))
+        return
+
+    await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+    data_state = await state.get_data()
+    target_lang = data_state.get("target_lang", "auto")
+
+    # Agar foydalanuvchi tabiiy gap ko'rinishida ("what uzb tilida qanday bo'ladi?") yozgan bo'lsa
+    from gemini_ai import ask_ai_with_voice
+    child_age = get_user_age_num(user_id)
+    child_gender = get_user_gender(user_id)
+    if any(k in txt.lower() for k in ["tilida", "qanday bo'ladi", "qanday boladi", "nima degani", "inglizcha nima", "koreyscha nima", "ruscha nima"]):
+        reply_txt, aud_bytes = await asyncio.to_thread(ask_ai_with_voice, txt, lang, user_id, child_age, child_gender)
+        await message.answer(html.escape(reply_txt), reply_markup=get_translator_inline_keyboard(target_lang), parse_mode="HTML")
+        if aud_bytes:
+            await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
+            await message.answer_voice(voice=BufferedInputFile(aud_bytes, filename="translate_voice.mp3"), caption="🎙️ Tarjima ovozi ✨")
+        return
+
+    tr_data, aud_bytes = await _run_google_translate_api(txt, target_lang=target_lang, child_age=child_age, child_gender=child_gender)
+    if tr_data and tr_data.get("translated"):
+        rom = f"\n🗣️ <i>Talaffuz:</i> <code>{html.escape(tr_data['romanization'])}</code>" if tr_data.get("romanization") else ""
+        res_msg = (
+            f"🌐 <b>Google Tarjimon</b> ({html.escape(tr_data.get('target_name', tr_data.get('target_lang', '')))})\n\n"
+            f"📝 <b>Asl matn:</b> {html.escape(txt)}\n"
+            f"✅ <b>Tarjimasi:</b> <b>{html.escape(tr_data['translated'])}</b>{rom}"
         )
-        voice_text = "Добро пожаловать в мир математики! Задай мне любой пример или попроси провести урок — я решу и объясню!"
-    elif lang == "en":
-        text = (
-            "🔢 <b>World of Math — Welcome to Planet Saturn!</b> 🪐\n\n"
-            "Here you can solve any math problems and learn from 0 to 100%:\n"
-            "• Addition & Subtraction: <code>25 + 35</code>, <code>17 - 5</code>\n"
-            "• Multiplication & Division: <code>12 * 8</code>, <code>100 / 4</code>\n"
-            "• Squares, cubes, and roots: <code>square 25</code>, <code>sqrt 144</code>\n"
-            "• Mental math tricks: <i>'Multiply by 11'</i>\n\n"
-            "Send me any equation or voice message, and I'll solve it step-by-step! 🚀✨"
-        )
-        voice_text = "Welcome to the world of math! Ask me any problem or ask for a lesson, and I will solve it right away!"
+        await message.answer(res_msg, reply_markup=get_translator_inline_keyboard(target_lang), parse_mode="HTML")
+        if aud_bytes:
+            await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
+            await message.answer_voice(voice=BufferedInputFile(aud_bytes, filename="translate_voice.mp3"), caption="🎙️ Haqiqiy talaffuz ✨")
+        else:
+            asyncio.create_task(_async_send_voice_note(message, tr_data["translated"], user_id, lang=tr_data.get("target_lang", "en")))
     else:
-        text = (
-            "🔢 <b>Matematika Olami — Saturn Sayyorasiga Xush Kelibsiz!</b> 🪐\n\n"
-            "Bu yerda siz har qanday misollarni yechishingiz va 0 dan 100 gacha dars olishingiz mumkin:\n"
-            "• Qo'shish va ayirish: <code>25 + 35</code>, <code>17 - 5</code>\n"
-            "• Ko'paytirish va bo'lish: <code>12 * 8</code>, <code>100 / 4</code>\n"
-            "• Kvadrat, kub va ildizlar: <code>25 kvadrati</code>, <code>ildiz 144</code>\n"
-            "• Tez hisoblash sirlari: <i>'11 ga tez ko'paytirish'</i>\n\n"
-            "Menga istalgan misolingizni yozing yoki ovozli xabar qilib yuboring! Qadamma-qadam tushuntirib beraman! 🚀✨"
-        )
-        voice_text = "Matematika olamiga xush kelibsiz! Menga istalgan misolingizni ayting yoki dars o'tishimni so'rang, darhol tushuntirib beraman!"
+        await message.answer("Tarjima qilishda xatolik yuz berdi. Qaytadan urinib ko'ring!")
 
-    await message.answer(text, reply_markup=get_main_keyboard(lang), parse_mode="HTML")
-    asyncio.create_task(_async_send_voice_note(message, voice_text, user_id, lang=lang))
 
-# 🇬🇧 Ingliz Tili tugmasi (ko'p tilli)
-@router.message(F.text.in_([
-    "🇬🇧 Ingliz Tili", "🇬🇧 Английский Язык", "🇬🇧 English Language",
-    "Ingliz tili", "Английский", "English", "ingliz tili"
-]))
-async def english_menu_handler(message: Message) -> None:
+@router.message(TranslatorState.waiting_for_translation, F.voice)
+async def translator_voice_handler(message: Message, state: FSMContext) -> None:
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
-    
-    if lang == "ru":
-        text = (
-            "🇬🇧 <b>Английский Язык — Добро пожаловать на планету Уран!</b> 🔵\n\n"
-            "Изучаем английский весело и с правильным произношением:\n"
-            "• <b>Числа:</b> от 0 до 100 (например: <code>100 на английском</code>)\n"
-            "• <b>Слова:</b> <code>яблоко на английском</code>, <code>книга</code>, <code>школа</code>\n"
-            "• <b>Произношение:</b> Голосовое прослушивание и тренировка речи!\n\n"
-            "Напишите слово или нажмите <b>'🎙️ Детский Чат (Mini App)'</b> для интерактивной практики! 🌟"
-        )
-        voice_text = "Добро пожаловать на уроки английского! Спроси любое слово, и я научу правильному произношению!"
-    elif lang == "en":
-        text = (
-            "🇬🇧 <b>English Language — Welcome to Planet Uranus!</b> 🔵\n\n"
-            "Here we master English speaking, vocabulary, and correct pronunciation:\n"
-            "• <b>Numbers:</b> from 0 to 100 (e.g. <code>Count to 10</code>)\n"
-            "• <b>Vocabulary:</b> <code>apple</code>, <code>book</code>, <code>galaxy</code>\n"
-            "• <b>Speaking:</b> Voice practice and conversations!\n\n"
-            "Ask any question or tap <b>'🎙️ Kids Chat (Mini App)'</b> for live voice conversation! 🌟"
-        )
-        voice_text = "Welcome to our English learning world! Let's talk, learn new words, and have fun!"
-    else:
-        text = (
-            "🇬🇧 <b>Ingliz Tili — Uran Sayyorasiga Xush Kelibsiz!</b> 🔵\n\n"
-            "Bu yerda ingliz tilini qiziqarli o'rganamiz:\n"
-            "• <b>Sonlar:</b> 0 dan 100 gacha (Masalan: <code>100 inglizcha</code>)\n"
-            "• <b>So'zlar:</b> <code>olma inglizcha nima</code>, <code>kitob</code>, <code>maktab</code>\n"
-            "• <b>Talaffuz:</b> Sof Amerika talaffuzida eshitish va mashq qilish!\n\n"
-            "Jonli suhbatlashish uchun pastdagi <b>'🎙️ Kichikalloma Suhbat'</b> tugmasini bosing! 🌟"
-        )
-        voice_text = "Ingliz tili saboqlariga xush kelibsiz! Xohlagan so'zingizni so'rang, Amerika talaffuzi bilan o'rgataman!"
+    local_ogg = f"tr_voice_{user_id}_{message.message_id}.ogg"
+    try:
+        await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+        file_info = await message.bot.get_file(message.voice.file_id)
+        await message.bot.download_file(file_info.file_path, local_ogg)
+        from elevenlabs_service import transcribe_voice
+        spoken = await asyncio.to_thread(transcribe_voice, local_ogg, lang)
+        if spoken:
+            data_state = await state.get_data()
+            target_lang = data_state.get("target_lang", "auto")
+            tr_data, aud_bytes = await _run_google_translate_api(
+                spoken,
+                target_lang=target_lang,
+                child_age=get_user_age_num(user_id),
+                child_gender=get_user_gender(user_id)
+            )
+            if tr_data and tr_data.get("translated"):
+                rom = f"\n🗣️ <i>Talaffuz:</i> <code>{html.escape(tr_data['romanization'])}</code>" if tr_data.get("romanization") else ""
+                res_msg = (
+                    f"👂 <b>Eshitildi:</b> <i>\"{html.escape(spoken)}\"</i>\n\n"
+                    f"🌐 <b>Google Tarjimon ({html.escape(tr_data.get('target_name', ''))}):</b>\n"
+                    f"✅ <b>{html.escape(tr_data['translated'])}</b>{rom}"
+                )
+                await message.answer(res_msg, reply_markup=get_translator_inline_keyboard(target_lang), parse_mode="HTML")
+                if aud_bytes:
+                    await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
+                    await message.answer_voice(voice=BufferedInputFile(aud_bytes, filename="translate_voice.mp3"), caption="🎙️ Haqiqiy talaffuz ✨")
+                return
+        await message.reply("Ovozingizni aniq eshita olmadim, qaytadan ayting yoki yozib yuboring! 🎙️")
+    finally:
+        if os.path.exists(local_ogg):
+            try:
+                os.remove(local_ogg)
+            except Exception:
+                pass
 
-    await message.answer(text, reply_markup=get_main_keyboard(lang), parse_mode="HTML")
-    asyncio.create_task(_async_send_voice_note(message, voice_text, user_id, lang=lang))
+
+# (Matematika va Ingliz tili endi to'g'ridan-to'g'ri aqlli AI orqali ishlaydi)
 
 # 🪐 8 ta Sayyora tugmasi va buyruqlari
 def get_planets_buttons() -> InlineKeyboardMarkup:
@@ -419,7 +582,8 @@ def _get_planets_overview_text(lang: str = "uz") -> tuple[str, str]:
     "🪐 8 ta Sayyora", "🪐 8 Планет", "🪐 8 Planets",
     "sayyoralar", "планеты", "planets"
 ]))
-async def planets_menu_handler(message: Message) -> None:
+async def planets_menu_handler(message: Message, state: FSMContext) -> None:
+    await state.clear()
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
     text, voice_text = _get_planets_overview_text(lang)
@@ -564,7 +728,7 @@ async def planet_view_callback(callback: CallbackQuery) -> None:
 
     asyncio.create_task(_async_send_voice_note(callback.message, f"{title} sayyorasiga xush kelibsiz! {desc}", user_id, lang=lang))
 
-# Boshqa barcha erkin savol va xabarlar (AI orqali bir zumda javob va fon rejimida ovoz)
+# Boshqa barcha erkin savol va xabarlar (AI Antigravity integratsiyasi: matn + ovozli javob)
 @router.message(F.text)
 async def default_message_handler(message: Message) -> None:
     user_id = message.from_user.id
@@ -573,33 +737,80 @@ async def default_message_handler(message: Message) -> None:
     user_text = message.text.strip()
     user_text_lower = user_text.lower()
 
-    if any(k in user_text_lower for k in ["startup", "loyiha", "shoxrux", "asoschi", "vikipediya", "founder"]):
+    if any(k in user_text_lower for k in ["shoxrux komiljonov", "kichik alloma asoschisi", "kim yaratgan"]):
         await startup_info_handler(message)
         return
 
-    # Darhol "yozilmoqda..." ko'rsatish
     await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
 
-    # AI orqali javob olish (0 dan 100 gacha darslar, internet qidiruvi, matematika, koinot)
+    child_age = get_user_age_num(user_id)
+    child_gender = get_user_gender(user_id)
     ai_reply = None
+    audio_bytes = None
     try:
-        from gemini_ai import ask_gemini
-        ai_reply = ask_gemini(user_text, lang=lang)
+        from gemini_ai import ask_ai_with_voice
+        ai_reply, audio_bytes = await asyncio.to_thread(ask_ai_with_voice, user_text, lang, user_id, child_age, child_gender)
     except Exception as e:
         logger.warning(f"AI so'rovida xatolik: {e}")
 
     if not ai_reply:
-        ai_reply = f"Salom! <b>Kichik Alloma</b> ovozli Mini Appiga kirish uchun <b>'{t['btn_chat']}'</b> tugmasini bosing! 🎙️✨"
+        ai_reply = f"Salom! Kichik Alloma ovozli Mini Appiga kirish uchun '{t['btn_chat']}' tugmasini bosing! 🎙️✨"
 
-    # 1. Matnli javobni DARHOL yuborish!
+    # 1. Matnli javobni yuborish
     await message.answer(
-        ai_reply,
+        html.escape(ai_reply),
         reply_markup=get_main_keyboard(lang),
         parse_mode="HTML"
     )
 
-    # 2. Fon rejimida tilga mos o'g'il bola ovozini yuborish
+    # 2. Yozilgan matnni to'liq o'qib beruvchi ovozli xabar
+    if audio_bytes:
+        try:
+            await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
+            caption = "🎙️ <i>Kichik Alloma AI ovozi</i>" if lang == "uz" else ("🎙️ <i>Голос Kichik Alloma AI</i>" if lang == "ru" else "🎙️ <i>Kichik Alloma AI Voice</i>")
+            await message.answer_voice(
+                voice=BufferedInputFile(audio_bytes, filename="alloma_voice.mp3"),
+                caption=caption,
+                parse_mode="HTML"
+            )
+            return
+        except Exception as e:
+            logger.warning(f"Audio bytes yuborishda xato: {e}")
+
     asyncio.create_task(_async_send_voice_note(message, ai_reply, user_id, lang=lang))
+
+
+async def _voice_chat_via_antigravity(ogg_path: str, lang: str = "uz", child_age: int = None, child_gender: str = ""):
+    """Telegram ovozli xabarni AI Antigravity /api/voice-chat ga yuborish"""
+    try:
+        base_url = os.getenv("AI_ANTIGRAVITY_URL", "http://127.0.0.1:2001").rstrip("/")
+        req_lang = "ru-RU" if lang == "ru" else ("en-US" if lang == "en" else "uz-UZ")
+        timeout = aiohttp.ClientTimeout(total=28.0)
+        with open(ogg_path, "rb") as f:
+            audio_data = f.read()
+        form = aiohttp.FormData()
+        form.add_field("audio_file", audio_data, filename="voice.ogg", content_type="audio/ogg")
+        form.add_field("language", req_lang)
+        if child_age is not None:
+            form.add_field("child_age", str(int(child_age)))
+        if child_gender:
+            form.add_field("child_gender", child_gender)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(f"{base_url}/api/voice-chat", data=form) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    spoken = (data.get("transcribed_text") or data.get("transcription") or "").strip()
+                    reply_txt = (data.get("text") or data.get("response") or "").strip()
+                    b64 = data.get("audio_base64") or ""
+                    aud_bytes = None
+                    if b64.startswith("data:audio") and "," in b64:
+                        aud_bytes = base64.b64decode(b64.split(",", 1)[1])
+                    if spoken and reply_txt:
+                        return spoken, reply_txt, aud_bytes
+    except Exception as e:
+        logger.debug(f"AI Antigravity voice-chat skip: {e}")
+    return None, None, None
+
 
 # Ovozli xabarlar kelganda yoki /voice komandasi
 @router.message(Command("voice"))
@@ -608,50 +819,73 @@ async def default_message_handler(message: Message) -> None:
 async def default_voice_handler(message: Message) -> None:
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
+    child_age = get_user_age_num(user_id)
+    child_gender = get_user_gender(user_id)
     t = TEXTS.get(lang, TEXTS["uz"])
-    
-    # 1. Agar foydalanuvchi ovozli xabar yuborgan bo'lsa
+
     if message.voice:
         local_ogg = f"user_voice_{user_id}_{message.message_id}.ogg"
         try:
-            from elevenlabs_service import transcribe_voice
-            from gemini_ai import ask_gemini
-
             await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
 
-            # Telegramdan ovoz faylini yuklab olish
             file_info = await message.bot.get_file(message.voice.file_id)
             await message.bot.download_file(file_info.file_path, local_ogg)
 
-            # Tilga mos STT orqali tinglash
-            user_spoken_text = await asyncio.to_thread(transcribe_voice, local_ogg, lang)
+            # 1. AI Antigravity /api/voice-chat (STT + Universal AI + Edge-TTS)
+            user_spoken_text, ai_reply, audio_bytes = await _voice_chat_via_antigravity(
+                local_ogg, lang=lang, child_age=child_age, child_gender=child_gender
+            )
+
+            # 2. Zaxira: Lokal STT + ask_ai_with_voice
+            if not user_spoken_text:
+                from elevenlabs_service import transcribe_voice
+                from gemini_ai import ask_ai_with_voice
+                user_spoken_text = await asyncio.to_thread(transcribe_voice, local_ogg, lang)
+                if user_spoken_text and len(user_spoken_text.strip()) > 1:
+                    ai_reply, audio_bytes = await asyncio.to_thread(
+                        ask_ai_with_voice, user_spoken_text, lang, user_id, child_age, child_gender
+                    )
 
             if os.path.exists(local_ogg):
-                try: os.remove(local_ogg)
-                except Exception: pass
+                try:
+                    os.remove(local_ogg)
+                except Exception:
+                    pass
 
-            if user_spoken_text and len(user_spoken_text.strip()) > 1:
-                ai_reply = ask_gemini(user_spoken_text, lang=lang)
-
+            if user_spoken_text and len(user_spoken_text.strip()) > 1 and ai_reply:
                 heard_label = "👂 <b>Sizni eshitdim:</b>" if lang == "uz" else ("👂 <b>Я услышал:</b>" if lang == "ru" else "👂 <b>I heard:</b>")
-                reply_caption = f"{heard_label} <i>\"{user_spoken_text}\"</i>\n\n{ai_reply}"
+                reply_caption = f"{heard_label} <i>\"{html.escape(user_spoken_text)}\"</i>\n\n{html.escape(ai_reply)}"
 
                 await message.answer(
                     reply_caption,
                     reply_markup=get_main_keyboard(lang),
                     parse_mode="HTML"
                 )
+                if audio_bytes:
+                    try:
+                        await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
+                        caption = "🎙️ <i>Kichik Alloma AI ovozi</i>" if lang == "uz" else ("🎙️ <i>Голос Kichik Alloma AI</i>" if lang == "ru" else "🎙️ <i>Kichik Alloma AI Voice</i>")
+                        await message.answer_voice(
+                            voice=BufferedInputFile(audio_bytes, filename="alloma_voice.mp3"),
+                            caption=caption,
+                            parse_mode="HTML"
+                        )
+                        return
+                    except Exception as e:
+                        logger.warning(f"Voice answer xatosi: {e}")
+
                 asyncio.create_task(_async_send_voice_note(message, ai_reply, user_id, lang=lang))
                 return
 
         except Exception as err:
             logger.warning(f"Ovozli xabarni qayta ishlashda xatolik: {err}")
             if os.path.exists(local_ogg):
-                try: os.remove(local_ogg)
-                except Exception: pass
+                try:
+                    os.remove(local_ogg)
+                except Exception:
+                    pass
 
-    # 2. Agar /voice komandasi bo'lsa yoki ovoz eshitilmasa
-    voice_text = "Salom, kichik allomam! Menga xohlagan savolingizni ovozli xabar orqali yuboring, darhol o'g'il bola ovozida javob beraman!" if lang == "uz" else ("Привет, друг! Отправь мне голосовое сообщение, и я отвечу приятным голосом!" if lang == "ru" else "Hello friend! Send me a voice message and I'll reply with a friendly boy voice!")
+    voice_text = "Salom, kichik allomam! Menga xohlagan savolingizni ovozli xabar orqali yuboring, darhol ovozda va matnda javob beraman!" if lang == "uz" else ("Привет, друг! Отправь мне голосовое сообщение, и я отвечу голосом и текстом!" if lang == "ru" else "Hello friend! Send me a voice message and I'll reply with both text and voice!")
     await message.answer(
         f"🎙️ <b>Kichik Alloma AI:</b>\n\n{voice_text}\n\nMini App: <b>'{t['btn_chat']}'</b> 🌟",
         reply_markup=get_main_keyboard(lang),

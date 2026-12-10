@@ -37,9 +37,11 @@ except ImportError:
 # Telegram BotFather dan olingan bot tokeni:
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("BOT_TOKEN", "")
 
-# Kichik Alloma Backend manzili:
+# AI Antigravity & Kichik Alloma Backend manzillari:
+AI_ANTIGRAVITY_URL = os.environ.get("AI_ANTIGRAVITY_URL", "http://127.0.0.1:2001").rstrip("/")
 BACKEND_BASE_URL = os.environ.get("BACKEND_BASE_URL", "http://127.0.0.1:3000")
 BACKEND_CHAT_URL = f"{BACKEND_BASE_URL}/api/website/ai/chat"
+BOT_HISTORIES = {}
 
 # Google Gemini API kaliti:
 GEMINI_API_KEY = (
@@ -90,6 +92,41 @@ HAMMA YOSH VA CHEKSIZ BILIM — 100% UNIVERSAL QOIDALAR:
 # ======================================================================================
 # 3. BACKEND VA GEMINI BILAN BOG'LANISH
 # ======================================================================================
+async def fetch_from_ai_antigravity(user_text: str, chat_id: int = 0) -> Optional[dict]:
+    """Desktop'dagi AI Antigravity serveridan javob va ovoz olish"""
+    history = BOT_HISTORIES.get(chat_id, [])[-10:]
+    payload = {
+        "message": user_text,
+        "history": history,
+        "language": "uz-UZ"
+    }
+    timeout = aiohttp.ClientTimeout(total=22.0)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(f"{AI_ANTIGRAVITY_URL}/api/chat", json=payload) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    response_text = (data.get("text") or data.get("response") or "").strip()
+                    b64 = data.get("audio_base64") or ""
+                    audio_bytes = None
+                    if b64.startswith("data:audio") and "," in b64:
+                        audio_bytes = base64.b64decode(b64.split(",", 1)[1])
+                    if response_text:
+                        hist = BOT_HISTORIES.setdefault(chat_id, [])
+                        hist.append({"role": "user", "content": user_text})
+                        hist.append({"role": "assistant", "content": response_text})
+                        if len(hist) > 20:
+                            BOT_HISTORIES[chat_id] = hist[-20:]
+                        return {
+                            "text": response_text,
+                            "audio_bytes": audio_bytes,
+                            "model": data.get("model_used", "ai-antigravity")
+                        }
+    except Exception as e:
+        logging.info(f"AI Antigravity ulanmadi, zaxiraga o'tiladi: {e}")
+    return None
+
+
 async def fetch_from_kichikalloma_backend(user_text: str, lang: str = "uzb") -> Optional[dict]:
     """Kichik Alloma backendidan javob va audio olish"""
     payload = {
@@ -203,7 +240,7 @@ dp = Dispatcher()
 async def cmd_start(message: Message):
     welcome_text = (
         "<b>Salom, aziz do'stim!</b> 🚀✨\n\n"
-        "Men — <b>Alloma AI</b>man! Bolajonlar uchun mo'ljallangan "
+        "Men — <b>Alloma AI</b> bo'laman! Bolajonlar uchun mo'ljallangan "
         "<b>Kichik Alloma</b> intellektual ta'lim platformasining do'stona yordamchisiman.\n\n"
         "Men bilan:\n"
         "• 🧠 <b>Matematika</b> — misol va jumboqlarni yechishingiz mumkin\n"
@@ -241,17 +278,34 @@ async def handle_text_message(message: Message):
     ai_reply_text = None
     audio_bytes = None
 
-    # 1. Kichik Alloma backendiga so'rov (Ovozli javob va maxsus bilimlar bilan)
-    backend_result = await fetch_from_kichikalloma_backend(user_text)
-
-    if backend_result and backend_result.get("text"):
-        ai_reply_text = backend_result["text"]
-        audio_url = backend_result.get("audio_url")
-        if audio_url:
-            audio_bytes = await fetch_audio_bytes(audio_url)
+    # 1. AI Antigravity (port 2001 — asosiy aqlli AI + Edge-TTS)
+    ant_result = await fetch_from_ai_antigravity(user_text, chat_id=message.chat.id)
+    if ant_result and ant_result.get("text"):
+        ai_reply_text = ant_result["text"]
+        audio_bytes = ant_result.get("audio_bytes")
     else:
-        # 2. Backend ishlamasa, to'g'ridan-to'g'ri Gemini AI ga murojaat
-        ai_reply_text = await fetch_from_direct_gemini(user_text)
+        # 2. Kichik Alloma backendiga so'rov
+        backend_result = await fetch_from_kichikalloma_backend(user_text)
+        if backend_result and backend_result.get("text"):
+            ai_reply_text = backend_result["text"]
+            audio_url = backend_result.get("audio_url")
+            if audio_url:
+                audio_bytes = await fetch_audio_bytes(audio_url)
+        else:
+            # 3. Backend ishlamasa, to'g'ridan-to'g'ri Gemini AI ga murojaat
+            ai_reply_text = await fetch_from_direct_gemini(user_text)
+
+    if ai_reply_text and not audio_bytes:
+        try:
+            from elevenlabs_service import generate_voice
+            tmp_mp3 = f"bot_tts_{message.chat.id}_{message.message_id}.mp3"
+            gen_path = await asyncio.to_thread(generate_voice, ai_reply_text, tmp_mp3, "uz")
+            if gen_path and os.path.exists(gen_path):
+                with open(gen_path, "rb") as af:
+                    audio_bytes = af.read()
+                os.remove(gen_path)
+        except Exception:
+            pass
 
     # 3. Matnli javobni yuborish
     if ai_reply_text:
@@ -269,10 +323,67 @@ async def handle_text_message(message: Message):
 
 @dp.message(F.voice)
 async def handle_voice_message(message: Message):
-    await message.reply(
-        "Ajoyib ovozli xabar! 🎙️ Hozircha savolingizni matn ko'rinishida yozsangiz, "
-        "men sizga ham matnda, ham chiroyli ovozda javob qaytaraman! 😊✨"
-    )
+    await bot.send_chat_action(chat_id=message.chat.id, action="typing")
+    local_ogg = f"voice_{message.chat.id}_{message.message_id}.ogg"
+    try:
+        file_info = await bot.get_file(message.voice.file_id)
+        await bot.download_file(file_info.file_path, local_ogg)
+
+        with open(local_ogg, "rb") as f:
+            ogg_bytes = f.read()
+
+        spoken_text = None
+        reply_text = None
+        audio_bytes = None
+
+        try:
+            form = aiohttp.FormData()
+            form.add_field("audio_file", ogg_bytes, filename="voice.ogg", content_type="audio/ogg")
+            form.add_field("language", "uz-UZ")
+            timeout = aiohttp.ClientTimeout(total=28.0)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(f"{AI_ANTIGRAVITY_URL}/api/voice-chat", data=form) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        spoken_text = (data.get("transcribed_text") or "").strip()
+                        reply_text = (data.get("text") or data.get("response") or "").strip()
+                        b64 = data.get("audio_base64") or ""
+                        if b64.startswith("data:audio") and "," in b64:
+                            audio_bytes = base64.b64decode(b64.split(",", 1)[1])
+        except Exception as e:
+            logging.info(f"AI Antigravity voice-chat xatosi: {e}")
+
+        if not spoken_text:
+            from elevenlabs_service import transcribe_voice
+            spoken_text = await asyncio.to_thread(transcribe_voice, local_ogg, "uz")
+            if spoken_text:
+                ant_res = await fetch_from_ai_antigravity(spoken_text, chat_id=message.chat.id)
+                if ant_res:
+                    reply_text = ant_res["text"]
+                    audio_bytes = ant_res.get("audio_bytes")
+                else:
+                    reply_text = await fetch_from_direct_gemini(spoken_text)
+
+        if spoken_text and reply_text:
+            await message.answer(f"👂 Sizni eshitdim: \"{spoken_text}\"\n\n{reply_text}", parse_mode=None)
+            if audio_bytes:
+                await bot.send_chat_action(chat_id=message.chat.id, action="record_voice")
+                await message.answer_voice(
+                    voice=BufferedInputFile(audio_bytes, filename="alloma_voice.mp3"),
+                    caption="🎙️ Alloma AI ovozi ✨"
+                )
+            return
+
+        await message.reply("Kechirasiz, ovozingizni aniq eshita olmadim. Qaytadan gapiring yoki yozib yuboring! 🎙️")
+    except Exception as e:
+        logging.warning(f"Voice handler xatosi: {e}")
+        await message.reply("Ovozli xabarni qayta ishlashda xatolik yuz berdi. Qayta urinib ko'ring! 🎙️")
+    finally:
+        if os.path.exists(local_ogg):
+            try:
+                os.remove(local_ogg)
+            except Exception:
+                pass
 
 
 # ======================================================================================

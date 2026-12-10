@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilag'on - Bolalar uchun Ovozli AI Do'st</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --primary-light: #A29BFE;
+      --accent-pink: #FD79A8;
+      --accent-yellow: #FDCB6E;
+      --accent-green: #00B894;
+      --accent-blue: #0984E3;
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text-dark: #2D3436;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-dark);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fon bezaklari */
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .bg-1 { width: 350px; height: 350px; background: #ffeaa7; top: -50px; left: -100px; }
+    .bg-2 { width: 400px; height: 400px; background: #fab1a0; bottom: -80px; right: -100px; }
+    .bg-3 { width: 300px; height: 300px; background: #81ecec; top: 40%; right: 10%; }
+
+    /* Yuqori panel */
+    header {
+      width: 100%;
+      max-width: 900px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 18px;
+      border-radius: 50px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .brand-icon {
+      font-size: 28px;
+      animation: spin-slow 10s linear infinite;
+    }
+    .brand-text h1 {
+      font-size: 22px;
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: #636e72;
+      font-weight: 600;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, .btn-icon {
+      background: white;
+      border: none;
+      outline: none;
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    select:hover, .btn-icon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    /* Asosiy arena */
+    main {
+      width: 100%;
+      max-width: 750px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+      padding: 10px 20px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Qahramon (Bilag'on) Avatar */
+    .avatar-container {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      margin: 10px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(0.9);
+      transition: all 0.3s ease;
+      z-index: 1;
+    }
+
+    .avatar-card {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffd32a 0%, #ff9f1a 100%);
+      box-shadow: 0 20px 45px rgba(255, 159, 26, 0.45), inset 0 -10px 20px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 6px solid #fff;
+    }
+
+    /* Ko'zlar */
+    .eyes-wrap {
+      display: flex;
+      gap: 38px;
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+    .eye {
+      width: 28px;
+      height: 38px;
+      background: #2c3e50;
+      border-radius: 50%;
+      position: relative;
+      animation: blink 4s infinite;
+      transition: all 0.2s ease;
+    }
+    .eye::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+    }
+    .eye::before {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    /* Qoshlar */
+    .eyebrow {
+      position: absolute;
+      top: -12px;
+      width: 26px;
+      height: 5px;
+      background: #c0392b;
+      border-radius: 5px;
+      opacity: 0.7;
+    }
+
+    /* Yonoqlar */
+    .cheeks {
+      position: absolute;
+      width: 160px;
+      display: flex;
+      justify-content: space-between;
+      top: 110px;
+    }
+    .cheek {
+      width: 28px;
+      height: 16px;
+      background: rgba(235, 77, 75, 0.4);
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+
+    /* Og'iz */
+    .mouth {
+      width: 44px;
+      height: 22px;
+      background: #c0392b;
+      border-radius: 0 0 44px 44px;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .mouth::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 10px;
+      width: 24px;
+      height: 14px;
+      background: #ff7675;
+      border-radius: 50%;
+    }
+
+    /* Quloqlar/Quloqchin */
+    .headphone {
+      position: absolute;
+      width: 250px;
+      display: flex;
+      justify-content: space-between;
+      top: 90px;
+      z-index: 1;
+    }
+    .cup {
+      width: 32px;
+      height: 54px;
+      background: var(--primary);
+      border-radius: 16px;
+      border: 4px solid white;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+
+    /* Holat animatsiyalari */
+    /* 1. Tinglayotgan payt */
+    .state-listening .avatar-card {
+      background: radial-gradient(circle at 35% 35%, #55efc4 0%, #00b894 100%);
+      box-shadow: 0 20px 45px rgba(0, 184, 148, 0.45);
+      transform: scale(1.05);
+    }
+    .state-listening .pulse-ring {
+      animation: pulse-ring 1.3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      background: rgba(85, 239, 196, 0.5);
+    }
+    .state-listening .eye {
+      height: 32px;
+      transform: scale(1.1);
+    }
+
+    /* 2. O'ylayotgan payt */
+    .state-thinking .avatar-card {
+      background: radial-gradient(circle at 35% 35%, #a29bfe 0%, #6c5ce7 100%);
+      box-shadow: 0 20px 45px rgba(108, 92, 231, 0.45);
+      animation: wobble 2s infinite ease-in-out;
+    }
+    .state-thinking .eye {
+      transform: translateY(-8px);
+    }
+    .state-thinking .mouth {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+
+    /* 3. Gapirayotgan payt */
+    .state-speaking .avatar-card {
+      animation: bounce 0.5s infinite alternate ease-in-out;
+      background: radial-gradient(circle at 35% 35%, #fd79a8 0%, #e84393 100%);
+      box-shadow: 0 20px 45px rgba(232, 67, 147, 0.45);
+    }
+    .state-speaking .mouth {
+      animation: talk 0.22s infinite alternate ease-in-out;
+    }
+    .state-speaking .pulse-ring {
+      animation: pulse-ring 0.8s infinite;
+      background: rgba(253, 121, 168, 0.4);
+    }
+
+    /* Holat matni */
+    .status-badge {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00b894;
+    }
+
+    /* Chat Tarixi Konteyneri */
+    .chat-history-container {
+      width: 100%;
+      max-height: 480px;
+      min-height: 140px;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      scroll-behavior: smooth;
+    }
+    .chat-history-container::-webkit-scrollbar {
+      width: 7px;
+    }
+    .chat-history-container::-webkit-scrollbar-thumb {
+      background: rgba(108, 92, 231, 0.35);
+      border-radius: 10px;
+    }
+
+    .chat-msg {
+      padding: 14px 18px;
+      border-radius: 22px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+      max-width: 95%;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      animation: pop 0.25s ease;
+      position: relative;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #6C5CE7 0%, #8257e6 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.95);
+      color: #2d3436;
+      border-bottom-left-radius: 4px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+    }
+    .chat-msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .chat-msg.user .chat-msg-header {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .chat-msg.assistant .chat-msg-header {
+      color: #6c5ce7;
+    }
+    .google-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px 16px;
+      border-radius: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(66, 133, 244, 0.25);
+    }
+    .google-live-badge .g-dot {
+      width: 8px;
+      height: 8px;
+      background: #00b894;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00b894;
+      display: inline-block;
+    }
+    .google-live-badge .g-logo {
+      color: #1a73e8;
+      font-weight: 800;
+    }
+    .google-live-badge .g-status {
+      color: #00b894;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .google-badge-msg {
+      background: rgba(66, 133, 244, 0.12);
+      color: #1a73e8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-left: auto;
+      margin-right: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(66, 133, 244, 0.25);
+    }
+    .msg-replay-btn {
+      background: #f1f2f6;
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 8px;
+      transition: all 0.2s;
+    }
+    .msg-replay-btn:hover {
+      background: #6c5ce7;
+      color: white;
+      transform: scale(1.15);
+    }
+
+    /* Chat Matnlari va Xabarlari */
+    .chat-msg-text {
+      word-break: break-word;
+      line-height: 1.55;
+    }
+    .chat-text-para {
+      margin: 0 0 10px 0;
+      line-height: 1.55;
+      font-size: 15.5px;
+    }
+    .chat-text-para:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Tavsiya va Qidiruv Kartochkalari (Tartiblangan bloklar) */
+    .chat-rec-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(246, 248, 255, 0.95));
+      border: 1.5px solid rgba(108, 92, 231, 0.2);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .chat-rec-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(108, 92, 231, 0.45);
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.16);
+    }
+    .chat-rec-card.standalone {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(240, 244, 255, 0.92));
+      border-color: rgba(79, 70, 229, 0.25);
+    }
+    .chat-rec-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .chat-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+      color: #ffffff;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(108, 92, 231, 0.35);
+      margin-top: 1px;
+    }
+    .chat-rec-badge.bullet-badge {
+      background: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+      font-size: 14px;
+      box-shadow: 0 3px 10px rgba(0, 184, 148, 0.35);
+    }
+    .chat-rec-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-rec-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #2d3436;
+      line-height: 1.35;
+    }
+    .chat-rec-desc {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #636e72;
+      line-height: 1.4;
+    }
+    .chat-rec-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Katta Bosiladigan Tugmalar (USTIGA BOSMA) */
+    .chat-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      text-decoration: none !important;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      user-select: none;
+      border: 1.5px solid transparent;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .chat-action-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      text-decoration: none !important;
+    }
+    .chat-action-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* YouTube Tugmasi (Yorqin qizil, video piktogramma) */
+    .chat-action-btn.yt-btn {
+      background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 15px rgba(255, 0, 0, 0.35);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .chat-action-btn.yt-btn:hover {
+      box-shadow: 0 6px 22px rgba(255, 0, 0, 0.55);
+      filter: brightness(1.08);
+    }
+
+    /* Vikipediya Tugmasi */
+    .chat-action-btn.wiki-btn {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 15px rgba(30, 41, 59, 0.35);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .chat-action-btn.wiki-btn:hover {
+      box-shadow: 0 6px 22px rgba(30, 41, 59, 0.5);
+      filter: brightness(1.1);
+    }
+
+    /* Google va Veb-sayt Tugmasi */
+    .chat-action-btn.web-btn {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .chat-action-btn.web-btn:hover {
+      box-shadow: 0 6px 22px rgba(79, 70, 229, 0.55);
+      filter: brightness(1.08);
+    }
+
+    .btn-left-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-media-icon {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .btn-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      min-width: 0;
+    }
+    .btn-action-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-action-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-arrow-icon {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      opacity: 0.95;
+      flex-shrink: 0;
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      transition: transform 0.2s ease;
+    }
+    .chat-action-btn:hover .btn-arrow-icon {
+      transform: translate(2px, -2px);
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .chat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108, 92, 231, 0.12);
+      color: #6c5ce7;
+      padding: 5px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      margin: 6px 2px;
+      border: 1.5px solid rgba(108, 92, 231, 0.3);
+      word-break: break-all;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .chat-link:hover {
+      background: #6c5ce7;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35);
+    }
+
+    /* Boshqaruv tugmalari */
+    .controls-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .mic-button {
+      background: linear-gradient(135deg, #FD79A8 0%, #e84393 100%);
+      color: white;
+      border: none;
+      outline: none;
+      padding: 18px 46px;
+      border-radius: 50px;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(232, 67, 147, 0.45);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .mic-button:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 18px 38px rgba(232, 67, 147, 0.6);
+    }
+    .mic-button:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    .mic-button.active {
+      background: linear-gradient(135deg, #00B894 0%, #00cec9 100%);
+      box-shadow: 0 12px 30px rgba(0, 184, 148, 0.5);
+      animation: pulse-btn 1.2s infinite;
+    }
+
+    .stop-button {
+      background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+      color: white;
+      border: none;
+      outline: none;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 19px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 71, 87, 0.45);
+      transition: all 0.25s ease;
+      animation: pop 0.3s ease;
+    }
+    .stop-button:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(255, 71, 87, 0.6);
+    }
+    .stop-button:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .speaking-mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b6584;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .speaking-mode-toggle input {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Qo'shimcha yozish paneli */
+    .text-input-wrap {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      opacity: 0.9;
+    }
+    .text-input-wrap input {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 30px;
+      border: 2px solid white;
+      outline: none;
+      font-size: 15px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .text-input-wrap button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      padding: 0 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .text-input-wrap button:hover {
+      background: #5644d6;
+    }
+
+    /* Sozlamalar modali */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-card {
+      background: white;
+      border-radius: 28px;
+      padding: 30px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: pop 0.3s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h2 {
+      font-size: 20px;
+      color: var(--primary);
+    }
+    .close-btn {
+      background: #f1f2f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #636e72;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #dfe6e9;
+      font-size: 14px;
+      outline: none;
+    }
+    .btn-save {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+    }
+
+    /* Animatsiyalar */
+    @keyframes blink {
+      0%, 96%, 100% { transform: scaleY(1); }
+      98% { transform: scaleY(0.1); }
+    }
+    @keyframes talk {
+      0% { height: 12px; border-radius: 0 0 30px 30px; }
+      100% { height: 32px; border-radius: 50%; }
+    }
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-12px); }
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    @keyframes pulse-btn {
+      0% { box-shadow: 0 0 0 0 rgba(0, 184, 148, 0.7); }
+      70% { box-shadow: 0 0 0 20px rgba(0, 184, 148, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 184, 148, 0); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-circle bg-1"></div>
+  <div class="bg-circle bg-2"></div>
+  <div class="bg-circle bg-3"></div>
+
+  <!-- Yuqori qism (Sodda va qulay) -->
+  <header style="justify-content: center; flex-direction: column; gap: 8px;">
+    <div class="brand">
+      <div class="brand-icon">🌟</div>
+      <div class="brand-text">
+        <h1>Bilag'on</h1>
+        <span>OVOZLI AI DO'ST VA USTOZ</span>
+      </div>
+    </div>
+    <div class="google-live-badge" title="Bilag'on internet va Google orqali eng so'nggi ma'lumotlarni biladi">
+      <span class="g-dot"></span>
+      <span class="g-logo">🌐 Google Qidiruv</span>
+      <span class="g-status">Ulangan va Faol</span>
+    </div>
+  </header>
+
+  <!-- Asosiy qism -->
+  <main>
+    <!-- Avatar / Bilag'on xarakteri -->
+    <div class="avatar-container state-idle" id="avatarBox" onclick="handleAvatarClick()" title="Ovozni to'xtatish yoki gapirish uchun bosing">
+      <div class="pulse-ring"></div>
+      
+      <div class="headphone">
+        <div class="cup"></div>
+        <div class="cup"></div>
+      </div>
+
+      <div class="avatar-card">
+        <div class="eyebrow" style="left: 45px;"></div>
+        <div class="eyebrow" style="right: 45px;"></div>
+
+        <div class="eyes-wrap">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+
+        <div class="cheeks">
+          <div class="cheek"></div>
+          <div class="cheek"></div>
+        </div>
+
+        <div class="mouth" id="mouth"></div>
+      </div>
+    </div>
+
+    <!-- Holat ko'rsatkichi -->
+    <div class="status-badge" id="statusBadge">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Meni bosing va gapiring!</span>
+    </div>
+
+    <!-- Chat Tarixi (Barcha savol-javoblar ko'rinib turadi) -->
+    <div class="chat-history-container" id="chatHistoryBox">
+      <div class="chat-msg assistant">
+        <div class="chat-msg-header">
+          <span>Bilag'on 🌟</span>
+          <button class="msg-replay-btn" onclick="replaySpecificText(this)" title="Ovozni qayta eshitish">🔊</button>
+        </div>
+        <div class="chat-msg-text">
+          Salom bolajon! Men Bilag'onman. Bugun matematika, ingliz tili yoki qiziq tabiat sirlarini birga o'rganamiz! Mikrofonni bosib bemalol so'ra!
+        </div>
+      </div>
+    </div>
+
+    <!-- Boshqaruv tugmalari -->
+    <div class="controls-wrap">
+      <!-- Ovozni darhol to'xtatish tugmasi -->
+      <button class="stop-button" id="stopVoiceBtn" onclick="stopVoice()">
+        <span>⏹️</span>
+        <span>Ovozni to'xtatish</span>
+      </button>
+
+      <button class="mic-button" id="micBtn" onclick="toggleListening()">
+        <span id="micIcon">🎙️</span>
+        <span id="micBtnText">Gapirish uchun bosing</span>
+      </button>
+
+      <!-- Klaviaturada yozish varianti -->
+      <div class="text-input-wrap">
+        <input type="text" id="textInput" placeholder="Yoki savolingizni shu yerga yozing..." onkeypress="if(event.key === 'Enter') sendTextMessage()">
+        <button onclick="sendTextMessage()">Yuborish 🚀</button>
+      </div>
+    </div>
+  </main>
+
+  <audio id="audioPlayer" style="display: none;"></audio>
+
+  <script>
+    // Holat o'zgaruvchilari
+    let isListening = false;
+    let recognition = null;
+    let chatHistory = [];
+    let lastAudioBase64 = null;
+    let lastSpokenText = "";
+    let selectedLang = "uz-UZ";
+    let capturedSpeech = "";
+    let silenceTimer = null;
+    let audioUnlocked = false;
+
+    const avatarBox = document.getElementById('avatarBox');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const micBtn = document.getElementById('micBtn');
+    const micBtnText = document.getElementById('micBtnText');
+    const micIcon = document.getElementById('micIcon');
+    const continuousMode = document.getElementById('continuousMode');
+    const audioPlayer = document.getElementById('audioPlayer');
+
+    // Foydalanuvchi birinchi bosgandayoq brauzer audiosini faollashtirish (Autoplay unlock)
+    function unlockAudio() {
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+      }
+      if (audioPlayer) {
+        audioPlayer.play().then(() => audioPlayer.pause()).catch(() => {});
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.resume();
+      }
+    }
+
+    // 1. Tizim holatini tekshirish
+    async function checkStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+      } catch (err) {
+        console.error("Status check xatosi:", err);
+      }
+    }
+
+    // 2. Nutqni tanish (SpeechRecognition) sozlash
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Brauzeringiz ovozli nutqni aniqlashni qo'llab-quvvatlamaydi. Iltimos Google Chrome yoki Microsoft Edge brauzeridan foydalaning!");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = selectedLang;
+
+      recognition.onstart = () => {
+        isListening = true;
+        capturedSpeech = "";
+        setAvatarState("listening");
+        micBtn.classList.add('active');
+        micIcon.innerText = "🟢";
+        micBtnText.innerText = "Seni eshityapman...";
+        statusText.innerText = "Seni tinglayapman, gapir... 👂";
+        statusDot.style.background = "#00b894";
+      };
+
+      recognition.onresult = (event) => {
+        let fullTranscript = '';
+        for (let i = 0; i < event.results.length; ++i) {
+          fullTranscript += event.results[i][0].transcript + ' ';
+        }
+
+        const currentText = fullTranscript.trim();
+        if (currentText) {
+          capturedSpeech = currentText;
+          statusText.innerText = '"' + (currentText.length > 35 ? currentText.substring(0, 32) + '...' : currentText) + '" 👂';
+
+          // Suxbatda 1.2 soniya jimlik bo'lsa, AVTOMATIK JO'NATILADI!
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => {
+            if (capturedSpeech && isListening) {
+              submitCapturedSpeech();
+            }
+          }, 1200);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.warn("Nutq aniqlash:", event.error);
+        if (event.error === 'not-allowed') {
+          alert("Iltimos, brauzerda mikrofon ruxsatini yoqing!");
+          stopListening();
+        }
+      };
+
+      recognition.onend = () => {
+        if (capturedSpeech && isListening) {
+          submitCapturedSpeech();
+        } else {
+          stopListening();
+        }
+      };
+    }
+
+    // Matn, havolalar va qidiruv natijalarini tartibli kartochkalar va bosiladigan tugmalarga aylantirish
+    function createActionButton(url, titleText = "") {
+      let cleanUrl = url.trim().replace(/[.,!?)]+$/, '');
+      let btnClass = 'web-btn';
+      let icon = '🌐';
+      let actionTitle = titleText ? titleText.trim() : "";
+      let subtitle = 'Havola ustiga bosing';
+
+      try {
+        const parsed = new URL(cleanUrl);
+        subtitle = parsed.hostname.replace(/^www\./, '');
+      } catch(e) {}
+
+      const isGeneric = !actionTitle || 
+        /^(bu yerni bos|bosing|link|havola|shu yerda|bu yerda|ko'rish|batafsil|bu yer|bosish)$/i.test(actionTitle);
+
+      if (cleanUrl.includes('youtube.com') || cleanUrl.includes('youtu.be')) {
+        btnClass = 'yt-btn';
+        icon = '▶️';
+        subtitle = 'YouTube Video / Kanal';
+        if (isGeneric) {
+          if (cleanUrl.includes('playlist?list=')) {
+            actionTitle = "YouTube Pleylistni tinglash";
+            subtitle = "Pleylist • YouTube ↗";
+          } else if (cleanUrl.includes('/watch') || cleanUrl.includes('youtu.be/')) {
+            actionTitle = "YouTube'da tomosha qilish";
+            subtitle = "Video rolik • YouTube ↗";
+          } else if (cleanUrl.includes('/@') || cleanUrl.includes('/channel/')) {
+            actionTitle = "YouTube kanaliga o'tish";
+            subtitle = "Kanal • YouTube ↗";
+          } else if (cleanUrl.includes('/results')) {
+            actionTitle = "YouTube'da qidirish";
+            subtitle = "Qidiruv natijalari • YouTube ↗";
+          } else {
+            actionTitle = "YouTube'da ko'rish";
+            subtitle = "YouTube ↗";
+          }
+        }
+      } else if (cleanUrl.includes('wikipedia.org')) {
+        btnClass = 'wiki-btn';
+        icon = '📖';
+        subtitle = 'Vikipediya Ensiklopediyasi ↗';
+        if (isGeneric) {
+          actionTitle = "Vikipediyada to'liq o'qish";
+        }
+      } else if (cleanUrl.includes('google.com/search')) {
+        btnClass = 'web-btn';
+        icon = '🔍';
+        subtitle = 'Google Qidiruv ↗';
+        if (isGeneric) {
+          actionTitle = "Google'da ko'rish";
+        }
+      } else {
+        if (isGeneric) {
+          actionTitle = subtitle + " saytini ochish";
+          subtitle = "Rasmiy veb-sahifa ↗";
+        }
+      }
+
+      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" onclick="window.open('${cleanUrl}', '_blank'); return true;" class="chat-action-btn ${btnClass}">
+        <span class="btn-left-content">
+          <span class="btn-media-icon">${icon}</span>
+          <span class="btn-text-wrap">
+            <span class="btn-action-title">${actionTitle}</span>
+            <span class="btn-action-sub">${subtitle}</span>
+          </span>
+        </span>
+        <span class="btn-arrow-icon">↗</span>
+      </a>`;
+    }
+
+    function formatChatMessage(text) {
+      if (!text) return "";
+
+      let normalized = text.replace(/([^\n])\s+(\d+)\.\s+/g, '$1\n\n$2. ');
+      const rawLines = normalized.split(/\r?\n/);
+      let blocks = [];
+      let currentCard = null;
+      let textAccumulator = [];
+
+      function flushText() {
+        if (textAccumulator.length > 0) {
+          let combined = textAccumulator.join('<br>').trim();
+          if (combined) {
+            blocks.push('<p class="chat-text-para">' + combined + '</p>');
+          }
+          textAccumulator = [];
+        }
+      }
+
+      function flushCard() {
+        if (currentCard) {
+          let actionsHtml = currentCard.buttons.length > 0
+            ? `<div class="chat-rec-actions">${currentCard.buttons.join('')}</div>`
+            : '';
+          let badgeHtml = currentCard.num 
+            ? `<span class="chat-rec-badge">${currentCard.num}</span>`
+            : `<span class="chat-rec-badge bullet-badge">✨</span>`;
+          let descHtml = currentCard.desc 
+            ? `<div class="chat-rec-desc">${currentCard.desc}</div>`
+            : '';
+
+          let cardHtml = `
+          <div class="chat-rec-card ${currentCard.isStandalone ? 'standalone' : ''}">
+            <div class="chat-rec-header">
+              ${badgeHtml}
+              <div class="chat-rec-title-wrap">
+                <span class="chat-rec-title">${currentCard.title}</span>
+                ${descHtml}
+              </div>
+            </div>
+            ${actionsHtml}
+          </div>`;
+          blocks.push(cardHtml);
+          currentCard = null;
+        }
+      }
+
+      const listItemRegex = /^(\d+)[.)]\s+(.*)$/;
+      const bulletItemRegex = /^[-*•]\s+(.*)$/;
+      const mdLinkRegex = /(?:📺\s*)?(?:🔗\s*)?(?:Havola:\s*)?\[([^\]]*)\]\((https?:\/\/[^\s\)]+)\)/gi;
+      const rawUrlRegex = /(?:📺\s*)?(?:🔗\s*)?(?:Havola:\s*)?(https?:\/\/[^\s<)\]]+)/gi;
+
+      for (let line of rawLines) {
+        let trimmed = line.trim();
+        if (!trimmed) {
+          flushCard();
+          flushText();
+          continue;
+        }
+
+        let listMatch = trimmed.match(listItemRegex);
+        let bulletMatch = trimmed.match(bulletItemRegex);
+
+        if (listMatch || bulletMatch) {
+          flushCard();
+          flushText();
+
+          let num = listMatch ? listMatch[1] : null;
+          let rawContent = listMatch ? listMatch[2] : bulletMatch[1];
+          let buttons = [];
+
+          rawContent = rawContent.replace(mdLinkRegex, (m, label, url) => {
+            buttons.push(createActionButton(url, label));
+            return '';
+          });
+
+          rawContent = rawContent.replace(rawUrlRegex, (m, url) => {
+            buttons.push(createActionButton(url));
+            return '';
+          });
+
+          rawContent = rawContent.replace(/\[(?:Bu yerni bos|havola|link|bosing|shu yerda)\]/gi, '');
+          rawContent = rawContent.replace(/(?:📺\s*)?(?:🔗\s*)?(?:Havola:\s*)/gi, '');
+          rawContent = rawContent.replace(/\s*-\s*\(/g, ' (').replace(/\(\s*\)/g, '').replace(/\s*-\s*$/, '').trim();
+          rawContent = rawContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+          currentCard = {
+            num: num,
+            title: rawContent || 'Tavsiya',
+            desc: '',
+            buttons: buttons,
+            isStandalone: false
+          };
+          continue;
+        }
+
+        let lineButtons = [];
+        let cleanLine = trimmed.replace(mdLinkRegex, (m, label, url) => {
+          lineButtons.push(createActionButton(url, label));
+          return '';
+        }).replace(rawUrlRegex, (m, url) => {
+          lineButtons.push(createActionButton(url));
+          return '';
+        });
+
+        cleanLine = cleanLine.replace(/\[(?:Bu yerni bos|havola|link|bosing|shu yerda)\]/gi, '');
+        cleanLine = cleanLine.replace(/(?:📺\s*)?(?:🔗\s*)?(?:Havola:\s*)/gi, '');
+        cleanLine = cleanLine.replace(/\s*-\s*\(/g, ' (').replace(/\(\s*\)/g, '').replace(/\s*-\s*$/, '').trim();
+        cleanLine = cleanLine.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        if (currentCard && lineButtons.length > 0 && !cleanLine) {
+          currentCard.buttons.push(...lineButtons);
+          continue;
+        }
+
+        if (currentCard && lineButtons.length > 0 && cleanLine) {
+          if (!currentCard.buttons.length) {
+            currentCard.desc = cleanLine;
+            currentCard.buttons.push(...lineButtons);
+            continue;
+          }
+        }
+
+        if (lineButtons.length > 0) {
+          flushCard();
+          flushText();
+          blocks.push(`
+          <div class="chat-rec-card standalone">
+            <div class="chat-rec-header">
+              <span class="chat-rec-badge bullet-badge">🌐</span>
+              <span class="chat-rec-title">${cleanLine || 'Tavsiya qilingan havola'}</span>
+            </div>
+            <div class="chat-rec-actions">${lineButtons.join('')}</div>
+          </div>`);
+          continue;
+        }
+
+        if (currentCard) {
+          if (!currentCard.desc && cleanLine.length < 120 && !cleanLine.includes(':')) {
+            currentCard.desc = cleanLine;
+            continue;
+          }
+          flushCard();
+        }
+
+        textAccumulator.push(cleanLine);
+      }
+
+      flushCard();
+      flushText();
+
+      return blocks.join('\n');
+    }
+
+    function linkify(text) {
+      return formatChatMessage(text);
+    }
+
+    function addMessageToChat(role, text, audioBase64 = null, googleSearched = false) {
+      const box = document.getElementById('chatHistoryBox');
+      if (!box) return;
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `chat-msg ${role}`;
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'chat-msg-header';
+
+      if (role === 'user') {
+        headerDiv.innerHTML = `<span>Bola 👦</span>`;
+      } else {
+        headerDiv.innerHTML = `
+          <span>Bilag'on 🌟</span>
+          ${googleSearched ? '<span class="google-badge-msg">🌐 Google orqali topildi</span>' : ''}
+          <button class="msg-replay-btn" title="Ovozni qayta eshitish">🔊</button>
+        `;
+        const btn = headerDiv.querySelector('.msg-replay-btn');
+        btn.onclick = () => {
+          if (audioBase64) {
+            playAudio(audioBase64, text);
+          } else {
+            speakWithBrowser(text);
+          }
+        };
+      }
+
+      const textDiv = document.createElement('div');
+      textDiv.className = 'chat-msg-text';
+      textDiv.innerHTML = formatChatMessage(text);
+
+      msgDiv.appendChild(headerDiv);
+      msgDiv.appendChild(textDiv);
+      box.appendChild(msgDiv);
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function replaySpecificText(btn) {
+      const msgDiv = btn.closest('.chat-msg');
+      if (msgDiv) {
+        const textDiv = msgDiv.querySelector('.chat-msg-text');
+        if (textDiv) {
+          speakWithBrowser(textDiv.innerText);
+        }
+      }
+    }
+
+    function isNoiseOrJunk(text) {
+      if (!text) return true;
+      const clean = text.trim();
+      if (clean.length < 2) return true;
+      
+      // Faqat raqamlar yoki uzun tasodifiy raqamlar ketma-ketligi (masalan: "30224030224 030224")
+      const digitsOnly = clean.replace(/[\s\-_]/g, '');
+      if (/^\d+$/.test(digitsOnly) && digitsOnly.length > 4) {
+        return true;
+      }
+      if (/\b\d{5,}\b/.test(clean)) {
+        return true;
+      }
+
+      return false;
+    }
+
+    function submitCapturedSpeech() {
+      clearTimeout(silenceTimer);
+      const textToSend = capturedSpeech.trim();
+      capturedSpeech = "";
+
+      if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+      }
+      isListening = false;
+      micBtn.classList.remove('active');
+      micIcon.innerText = "🎙️";
+      micBtnText.innerText = "Gapirish uchun bosing";
+
+      // Shovqin yoki tasodifiy raqamlar bo'lsa, chatga qo'shilmaydi
+      if (!textToSend || isNoiseOrJunk(textToSend)) {
+        console.warn("Shovqin bekor qilindi:", textToSend);
+        stopListening();
+        return;
+      }
+
+      addMessageToChat('user', textToSend);
+      handleSendMessage(textToSend);
+    }
+
+    function stopVoice() {
+      clearTimeout(silenceTimer);
+      if (audioPlayer) {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      setAvatarState("idle");
+      statusText.innerText = "Meni bosing va gapiring!";
+      statusDot.style.background = "#00b894";
+
+      const stopBtn = document.getElementById('stopVoiceBtn');
+      if (stopBtn) stopBtn.style.display = 'none';
+    }
+
+    function handleAvatarClick() {
+      if (avatarBox.className.includes('state-speaking')) {
+        stopVoice();
+      } else if (!isListening) {
+        toggleListening();
+      }
+    }
+
+    function toggleListening() {
+      unlockAudio();
+
+      if (avatarBox.className.includes('state-speaking')) {
+        stopVoice();
+        return;
+      }
+
+      if (isListening) {
+        if (capturedSpeech) {
+          submitCapturedSpeech();
+        } else {
+          if (recognition) {
+            try { recognition.stop(); } catch(e) {}
+          }
+          stopListening();
+        }
+        return;
+      }
+
+      if (!recognition) initSpeechRecognition();
+      if (!recognition) return;
+
+      stopVoice();
+      try {
+        recognition.lang = selectedLang;
+        recognition.start();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function stopListening() {
+      clearTimeout(silenceTimer);
+      isListening = false;
+      micBtn.classList.remove('active');
+      micIcon.innerText = "🎙️";
+      micBtnText.innerText = "Gapirish uchun bosing";
+      if (avatarBox.className.includes("state-listening")) {
+        setAvatarState("idle");
+        statusText.innerText = "Meni bosing va gapiring!";
+      }
+    }
+
+    // 3. Bilag'onga xabar yuborish
+    async function handleSendMessage(messageText) {
+      if (!messageText.trim()) return;
+
+      unlockAudio();
+
+      setAvatarState("thinking");
+      statusText.innerText = "Google va ma'lumotlar o'rganilmoqda... 🔍";
+      statusDot.style.background = "#4285F4";
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: messageText,
+            history: chatHistory,
+            language: selectedLang
+          })
+        });
+
+        const data = await response.json();
+
+        chatHistory.push({ role: "user", content: messageText });
+        chatHistory.push({ role: "assistant", content: data.text });
+
+        addMessageToChat('assistant', data.text, data.audio_base64, data.google_searched);
+
+        // Ovoz chiqarish (Har qanday holatda ham: yozilganda ham, gapirilganda ham!)
+        playAudio(data.audio_base64, data.text);
+
+      } catch (err) {
+        console.error("Xatolik:", err);
+        setAvatarState("idle");
+        statusText.innerText = "Xatolik yuz berdi!";
+        addMessageToChat('assistant', "Uzr bolajon, qaytadan urinib ko'ramizmi?");
+      }
+    }
+
+    // 4. Ovozni ijro etish va animatsiya
+    function playAudio(audioBase64, textFallback) {
+      lastAudioBase64 = audioBase64;
+      lastSpokenText = textFallback;
+
+      setAvatarState("speaking");
+      statusText.innerText = "Bilag'on gapiryapti... 🔊";
+      statusDot.style.background = "#e84393";
+
+      const stopBtn = document.getElementById('stopVoiceBtn');
+      if (stopBtn) stopBtn.style.display = 'inline-flex';
+
+      let playedAudio = false;
+
+      if (audioBase64 && audioBase64.length > 100) {
+        audioPlayer.src = audioBase64;
+        const playPromise = audioPlayer.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            playedAudio = true;
+          }).catch(err => {
+            console.warn("Audio fayli bloklandi, brauzer ovoziga o'tilmoqda:", err);
+            speakWithBrowser(textFallback);
+          });
+        }
+      } else {
+        speakWithBrowser(textFallback);
+      }
+
+      audioPlayer.onended = () => {
+        stopVoice();
+      };
+
+      audioPlayer.onerror = () => {
+        if (!playedAudio) {
+          speakWithBrowser(textFallback);
+        }
+      };
+    }
+
+    function replayLastAudio() {
+      if (lastAudioBase64) {
+        playAudio(lastAudioBase64, lastSpokenText);
+      } else if (lastSpokenText) {
+        speakWithBrowser(lastSpokenText);
+      }
+    }
+
+    function cleanSpokenText(t) {
+      if (!t) return "";
+      return t
+        .replace(/https?:\/\/[^\s<)\]]+/gi, '')
+        .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+        .replace(/[*#_~]/g, '')
+        .replace(/🔗/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Brauzer SpeechSynthesis zaxirasi
+    function speakWithBrowser(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      const spokenContent = cleanSpokenText(text);
+      if (!spokenContent) return;
+
+      const utterance = new SpeechSynthesisUtterance(spokenContent);
+      utterance.lang = "uz-UZ";
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0; // Tabiiy va ravon ovoz ohangi
+
+      setAvatarState("speaking");
+      statusText.innerText = "Bilag'on gapiryapti... 🔊";
+      statusDot.style.background = "#e84393";
+
+      const stopBtn = document.getElementById('stopVoiceBtn');
+      if (stopBtn) stopBtn.style.display = 'inline-flex';
+
+      utterance.onend = () => {
+        stopVoice();
+      };
+
+      utterance.onerror = () => {
+        stopVoice();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 5. Avatar holatlarini boshqarish
+    function setAvatarState(state) {
+      avatarBox.className = "avatar-container state-" + state;
+    }
+
+    // 6. Matn orqali yuborish
+    function sendTextMessage() {
+      unlockAudio();
+      const input = document.getElementById('textInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      addMessageToChat('user', val);
+      handleSendMessage(val);
+    }
+
+    // Yuklanganda
+    window.onload = () => {
+      initSpeechRecognition();
+      checkStatus();
+
+      // Klaviaturada Escape bosilsa, ovozni to'xtatish
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          stopVoice();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

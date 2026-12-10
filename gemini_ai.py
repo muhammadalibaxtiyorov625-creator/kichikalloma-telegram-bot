@@ -41,6 +41,52 @@ SYSTEM_PROMPTS = {
 
 DEFAULT_CUSTOM_KEY = "sk_730428986b5e2df84bb1601f8031b460b3e147879b38be3c"
 
+USER_HISTORIES = {}
+
+
+def _call_ai_antigravity(prompt: str, lang: str = "uz", user_id: int = None, child_age: int = None, child_gender: str = "") -> tuple[str, bytes]:
+    """Desktop'dagi AI Antigravity serveridan (port 2001) universal javob va ovoz olish"""
+    try:
+        base_url = os.getenv("AI_ANTIGRAVITY_URL", "http://127.0.0.1:2001").rstrip("/")
+        chat_url = f"{base_url}/api/chat"
+        history = USER_HISTORIES.get(user_id, [])[-10:] if user_id is not None else []
+        req_lang = "ru-RU" if lang == "ru" else ("en-US" if lang == "en" else "uz-UZ")
+        req_body = {
+            "message": prompt,
+            "history": history,
+            "language": req_lang
+        }
+        if child_age is not None:
+            req_body["child_age"] = int(child_age)
+        if child_gender:
+            req_body["child_gender"] = child_gender
+        payload = json.dumps(req_body).encode("utf-8")
+        req = urllib.request.Request(chat_url, data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=40.0) as res:
+            if res.status == 200:
+                data = json.loads(res.read().decode("utf-8"))
+                text = (data.get("text") or data.get("response") or "").strip()
+                audio_b64 = data.get("audio_base64") or ""
+                audio_bytes = None
+                if audio_b64.startswith("data:audio") and "," in audio_b64:
+                    import base64 as _b64
+                    try:
+                        audio_bytes = _b64.b64decode(audio_b64.split(",", 1)[1])
+                    except Exception:
+                        audio_bytes = None
+                if text:
+                    if user_id is not None:
+                        hist = USER_HISTORIES.setdefault(user_id, [])
+                        hist.append({"role": "user", "content": prompt})
+                        hist.append({"role": "assistant", "content": text})
+                        if len(hist) > 20:
+                            USER_HISTORIES[user_id] = hist[-20:]
+                    return text, audio_bytes
+    except Exception as e:
+        logger.debug(f"AI Antigravity ulanishi: {e}")
+    return None, None
+
+
 def _call_backend(prompt: str, lang: str = "uz") -> str:
     """Kichik Alloma FastAPI Backend API (http://127.0.0.1:3000/api/website/ai/chat) dan jonli javob olish"""
     try:
@@ -361,45 +407,58 @@ def _call_openai_compatible(endpoint: str, api_key: str, model_name: str, prompt
     except Exception:
         return None
 
-def ask_ai(prompt: str, lang: str = "uz") -> str:
-    """Universal AI qidiruv, 0-100% darslar va javob berish funksiyasi"""
+def ask_ai_with_voice(prompt: str, lang: str = "uz", user_id: int = None, child_age: int = None, child_gender: str = "") -> tuple[str, bytes]:
+    """Universal AI javob + iloji bo'lsa tayyor ovoz baytlari (AI Antigravity integratsiyasi)"""
     if not prompt or not prompt.strip():
         if lang == "ru":
-            return "Привет, друг! Задай любой вопрос или выбери тему урока! 😊"
+            return "Привет, друг! Задай любой вопрос или отправь голосовое сообщение! 😊", None
         elif lang == "en":
-            return "Hello my friend! Ask any question or choose a lesson topic! 😊"
+            return "Hello my friend! Ask any question or send a voice message! 😊", None
         else:
-            return "Salom, do'stim! Savolingni bemalol yoz yoki ovoz orqali yubor! 😊"
+            return "Salom, do'stim! Savolingni bemalol yoz yoki ovozli xabar yubor! 😊", None
 
-    # 1. Agar foydalanuvchi dars so'ragan bo'lsa (0 dan 100 gacha tizimli dars)
-    lower = prompt.lower().strip()
-    is_lesson = any(k in lower for k in ["dars", "o't", "ot", "o'rgat", "orgat", "boshla", "urok", "урок", "lesson", "teach", "0 dan 100"])
-    if is_lesson:
-        lesson_res = _get_systematic_lesson(prompt, lang)
-        if lesson_res:
-            return lesson_res
+    # 1. AI Antigravity (port 2001 — Groq GPT-120B/Qwen + Google Search + Google Translate + Edge-TTS)
+    ant_text, ant_audio = _call_ai_antigravity(
+        prompt, lang, user_id=user_id, child_age=child_age, child_gender=child_gender
+    )
+    if ant_text:
+        return ant_text, ant_audio
 
-    # 2. Kichik Alloma Backend API orqali (FastAPI port 3000 — jonli baza va internet qidiruvi)
+    # 2. Kichik Alloma Backend API (port 3000)
     backend_reply = _call_backend(prompt, lang)
     if backend_reply:
-        return backend_reply
+        return backend_reply, None
 
-    # 3. Tezkor lokal mantiqiy tekshiruv (Asoschi, matematika, salomlashuv)
+    # 3. Groq LLM to'g'ridan-to'g'ri zaxira (agar port 2001 vaqtincha band bo'lsa)
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if groq_key:
+        for groq_model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            groq_res = _call_openai_compatible(
+                "https://api.groq.com/openai/v1/chat/completions",
+                groq_key,
+                groq_model,
+                prompt,
+                lang,
+            )
+            if groq_res:
+                return groq_res.replace("**", "").replace("##", "").strip(), None
+
+    # 4. Tezkor lokal mantiqiy tekshiruv (Asoschi, matematika, salomlashuv)
     fast_reply = _smart_local_solver(prompt, lang)
     if fast_reply:
-        return fast_reply
+        return fast_reply, None
 
-    # 4. Jonli Google / Vikipediya / Internet qidiruvi
+    # 5. Jonli Google / Vikipediya / Internet qidiruvi
     live_info = fetch_live_web_knowledge(prompt, lang)
     if live_info:
-        return live_info
+        return live_info, None
 
-    # 5. Google Gemini AI orqali
+    # 6. Google Gemini AI orqali
     gemini_reply = _call_gemini(prompt, lang)
     if gemini_reply:
-        return gemini_reply
+        return gemini_reply, None
 
-    # 6. Zaxira AI provayderlari (OpenRouter / DeepSeek)
+    # 7. Zaxira AI provayderlari (OpenRouter / DeepSeek)
     api_key = os.getenv("AI_API_KEY", os.getenv("OPENROUTER_API_KEY", DEFAULT_CUSTOM_KEY)).strip()
     for endpoint, model in [
         ("https://openrouter.ai/api/v1/chat/completions", "deepseek/deepseek-chat"),
@@ -407,15 +466,21 @@ def ask_ai(prompt: str, lang: str = "uz") -> str:
     ]:
         res = _call_openai_compatible(endpoint, api_key, model, prompt, lang)
         if res:
-            return res
+            return res, None
 
-    # 7. Standart do'stona javob
+    # 8. Standart do'stona javob
     if lang == "ru":
-        return "Я понял твой вопрос, друг! 🌟 Я готов решать примеры, учить английскому и раскрывать тайны космоса! Давай учиться вместе! 🚀"
+        return "Я понял твой вопрос, друг! 🌟 Я готов ответить на любые вопросы, помочь с переводом и рассказать о космосе! 🚀", None
     elif lang == "en":
-        return "I understood your question, friend! 🌟 I'm ready to solve math problems, teach English words, and explore space! Let's learn together! 🚀"
+        return "I understood your question, friend! 🌟 I'm ready to answer any question, translate words, and explore space with you! 🚀", None
     else:
-        return "Savolingizni tushundim, do'stim! 🌟 Men har qanday matematik misollarni yechishga, inglizcha so'zlarni o'rgatishga va qiziqarli savollarga javob berishga doim tayyorman! Keling, birgalikda mashq qilamiz! 🚀"
+        return "Savolingizni tushundim, do'stim! 🌟 Har qanday mavzuda suhbatlashishga, tarjima qilishga va qiziqarli bilimlarni o'rganishga tayyorman! 🚀", None
 
-def ask_gemini(prompt: str, lang: str = "uz") -> str:
-    return ask_ai(prompt, lang)
+
+def ask_ai(prompt: str, lang: str = "uz", user_id: int = None, child_age: int = None, child_gender: str = "") -> str:
+    text, _ = ask_ai_with_voice(prompt, lang=lang, user_id=user_id, child_age=child_age, child_gender=child_gender)
+    return text
+
+
+def ask_gemini(prompt: str, lang: str = "uz", user_id: int = None) -> str:
+    return ask_ai(prompt, lang=lang, user_id=user_id)

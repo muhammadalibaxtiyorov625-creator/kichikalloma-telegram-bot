@@ -1,3 +1,4 @@
+import os
 from aiogram.types import (
     InlineKeyboardMarkup,
     InlineKeyboardButton,
@@ -5,15 +6,24 @@ from aiogram.types import (
     KeyboardButton,
     WebAppInfo
 )
-from locales import TEXTS, get_user_lang
+from locales import TEXTS, get_user_lang, get_user_age_num, get_user_gender
 from planets_service import get_all_planets
 
-# Internetda jonli ishlayotgan Mini App HTTPS manzili
-DEFAULT_WEBAPP_URL = "https://kichikalloma-bot.surge.sh"
+# Internetda jonli ishlayotgan Mini App HTTPS manzili (yoki .env dagi WEBAPP_URL)
+DEFAULT_WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip() or "https://kichikalloma-bot.surge.sh"
+
+
+def get_webapp_url() -> str:
+    return (
+        os.getenv("ACTIVE_TUNNEL_URL", "").strip()
+        or os.getenv("WEBAPP_URL", "").strip()
+        or DEFAULT_WEBAPP_URL
+    )
+
 
 def get_main_keyboard(lang: str = "uz", webapp_url: str = None) -> ReplyKeyboardMarkup:
     t = TEXTS.get(lang, TEXTS["uz"])
-    url = webapp_url or DEFAULT_WEBAPP_URL
+    url = webapp_url or get_webapp_url()
 
     keyboard = [
         [
@@ -23,10 +33,7 @@ def get_main_keyboard(lang: str = "uz", webapp_url: str = None) -> ReplyKeyboard
             )
         ],
         [
-            KeyboardButton(text=t["btn_math"]),
-            KeyboardButton(text=t["btn_english"])
-        ],
-        [
+            KeyboardButton(text=t["btn_translate"]),
             KeyboardButton(text=t["btn_planets"])
         ],
         [
@@ -39,6 +46,33 @@ def get_main_keyboard(lang: str = "uz", webapp_url: str = None) -> ReplyKeyboard
         resize_keyboard=True,
         input_field_placeholder=t.get("input_placeholder", "Savol yozing yoki bo'limni tanlang...")
     )
+
+def get_translator_inline_keyboard(active_target: str = "auto") -> InlineKeyboardMarkup:
+    langs = [
+        ("🔄 Avto (Uz ↔ En)", "auto"),
+        ("🇺🇿 O'zbek", "uz"),
+        ("🇬🇧 Ingliz", "en"),
+        ("🇷🇺 Rus", "ru"),
+        ("🇰🇷 Koreys", "ko"),
+        ("🇹🇷 Turk", "tr"),
+        ("🇸🇦 Arab", "ar"),
+        ("🇩🇪 Nemis", "de"),
+        ("🇫🇷 Fransuz", "fr"),
+        ("🇯🇵 Yapon", "ja"),
+    ]
+    rows = []
+    row = []
+    for label, code in langs:
+        text = f"✅ {label}" if active_target == code else label
+        row.append(InlineKeyboardButton(text=text, callback_data=f"tr_lang:{code}"))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([InlineKeyboardButton(text="🔙 Asosiy menyu", callback_data="tr_close")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
 
 def get_cancel_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
     t = TEXTS.get(lang, TEXTS["uz"])
@@ -55,10 +89,16 @@ def get_cancel_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
 
 def get_settings_keyboard(user_id: int) -> InlineKeyboardMarkup:
     current_lang = get_user_lang(user_id)
+    current_age = get_user_age_num(user_id)
+    current_gender = get_user_gender(user_id)
     t = TEXTS.get(current_lang, TEXTS["uz"])
 
     def mark(cond: bool, label: str) -> str:
         return f"✅ {label}" if cond else label
+
+    boy_lbl = "👦 O'g'il bola" if current_lang == "uz" else ("👦 Мальчик" if current_lang == "ru" else "👦 Boy")
+    girl_lbl = "👧 Qiz bola" if current_lang == "uz" else ("👧 Девочка" if current_lang == "ru" else "👧 Girl")
+    age_suffix = "y" if current_lang == "uz" else ("л" if current_lang == "ru" else "y")
 
     keyboard = [
         [
@@ -73,6 +113,23 @@ def get_settings_keyboard(user_id: int) -> InlineKeyboardMarkup:
             InlineKeyboardButton(
                 text=mark(current_lang == "en", "🇬🇧 English"),
                 callback_data="set_lang:en"
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=mark(current_age == a, f"{a}{age_suffix}"),
+                callback_data=f"set_age:{a}"
+            )
+            for a in (7, 8, 9, 10, 11)
+        ],
+        [
+            InlineKeyboardButton(
+                text=mark(current_gender == "male", boy_lbl),
+                callback_data="set_gender:male"
+            ),
+            InlineKeyboardButton(
+                text=mark(current_gender == "female", girl_lbl),
+                callback_data="set_gender:female"
             ),
         ],
         [

@@ -1,39 +1,79 @@
-# Foydalanuvchi sozlamalari (vaqtinchalik xotira)
-user_settings = {}
+import os
+import json
+
+_SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_settings.json")
+
+
+def _load_settings() -> dict:
+    try:
+        if os.path.exists(_SETTINGS_FILE):
+            with open(_SETTINGS_FILE, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+                return {int(k): v for k, v in raw.items() if isinstance(v, dict)}
+    except Exception:
+        pass
+    return {}
+
+
+def _save_settings(data: dict) -> None:
+    try:
+        serializable = {str(k): v for k, v in data.items()}
+        with open(_SETTINGS_FILE, "w", encoding="utf-8") as f:
+            json.dump(serializable, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+# Foydalanuvchi sozlamalari (doimiy JSON xotira)
+user_settings = _load_settings()
+
 
 def get_user_lang(user_id: int) -> str:
     return user_settings.get(user_id, {}).get("lang", "uz")
 
+
 def get_user_age(user_id: int) -> str:
-    return user_settings.get(user_id, {}).get("age", "7-8")
+    return str(user_settings.get(user_id, {}).get("age", ""))
+
+
+def get_user_age_num(user_id: int):
+    raw = str(user_settings.get(user_id, {}).get("age", "")).strip()
+    if raw.isdigit():
+        val = int(raw)
+        if 5 <= val <= 16:
+            return val
+    return None
+
+
+def get_user_gender(user_id: int) -> str:
+    return str(user_settings.get(user_id, {}).get("gender", "")).strip().lower()
+
 
 def set_user_setting(user_id: int, key: str, value: str) -> None:
     if user_id not in user_settings:
-        user_settings[user_id] = {"lang": "uz", "age": "7-8"}
+        user_settings[user_id] = {"lang": "uz", "age": "", "gender": ""}
     user_settings[user_id][key] = value
+    _save_settings(user_settings)
 
 TEXTS = {
     "uz": {
         "welcome": (
             "Assalomu alaykum, <b>{name}</b>! 🌟\n\n"
-            "Men <b>Kichik Alloma</b> — 7–11 yoshdagi bolalar va ota-onalar uchun "
-            "AI asosidagi <b>8 Sayyorali Rivojlanish Ekotizimi</b>ning aqlli yordamchisiman! 🚀🪐\n\n"
+            "Men <b>Kichik Alloma AI</b> bo'laman — 7–11 yoshli bolalar uchun <b>8 Sayyorali Rivojlanish Ekotizimi</b>ning aqlli do'sti! 🚀🪐\n\n"
             "🪐 <b>8 Ta Sayyora Ekotizimi:</b>\n"
-            "• 🌍 <b>Yer:</b> Kognitiv ta’lim va AI Tutor (Sokratik usulda ta'lim)\n"
-            "• 🟠 <b>Yupiter:</b> O‘z-o‘zini boshqarish, rejalashtirish va intizom\n"
-            "• 🟡 <b>Venera:</b> Virtual Store (Gold Coin evaziga do'kon)\n"
-            "• 🪐 <b>Saturn:</b> Matematika va mantiqiy misollar\n"
-            "• 🟣 <b>Merkuriy:</b> Ijodkorlik va kasblar olami\n"
-            "• 🔵 <b>Uran:</b> English Vocabulary (Inglizcha so'z boyligi)\n"
-            "• 🔴 <b>Mars:</b> Jismoniy faollik va sport mashqlari\n"
-            "• 🌊 <b>Neptun:</b> Emotsional savodxonlik va his-tuyg'ular\n\n"
-            "🛡️ <b>Xavfsizlik:</b> Parent Dashboard, kunlik 20 daqiqa xavfsiz AI limiti\n"
-            "👨‍💻 <b>Asoschi:</b> Shoxrux Komiljonov va uning iqtidorli jamoasi\n"
-            "🌐 <b>Veb-sayt:</b> <a href='https://kichikalloma.uz'>kichikalloma.uz</a>\n"
-            "📖 <b>Vikipediya:</b> <a href='https://uz.wikipedia.org/w/index.php?title=Startup&oldid=6268714'>Loyiha maqolasi</a>\n\n"
-            "Pastdagi bo'limlardan birini tanlang yoki savolingizni yozing / ovozli yuboring! 👇"
+            "• 🌍 <b>Yer:</b> Kognitiv ta'lim va AI Tutor\n"
+            "• 🟠 <b>Yupiter:</b> Rejalashtirish va intizom\n"
+            "• 🟡 <b>Venera:</b> Gold Coin virtual do'koni\n"
+            "• 🪐 <b>Saturn:</b> Matematika va mantiq\n"
+            "• 🟣 <b>Merkuriy:</b> Ijodkorlik va kasblar\n"
+            "• 🔵 <b>Uran:</b> Ingliz tili va lug'at\n"
+            "• 🔴 <b>Mars:</b> Sport va jismoniy faollik\n"
+            "• 🌊 <b>Neptun:</b> Emotsional ong va mehr\n\n"
+            "👨‍💻 <b>Asoschi:</b> Shoxrux Komiljonov | 🌐 <a href='https://kichikalloma.uz'>kichikalloma.uz</a>\n"
+            "Pastdagi tugmalardan foydalaning yoki savolingizni yozing / ovozli yuboring! 👇"
         ),
         "btn_chat": "🎙️ Kichikalloma Suhbat (Mini App)",
+        "btn_translate": "🌐 Tarjimon (Google Translate)",
         "btn_math": "🔢 Matematika Olami",
         "btn_english": "🇬🇧 Ingliz Tili",
         "btn_planets": "🪐 8 ta Sayyora",
@@ -60,7 +100,7 @@ TEXTS = {
         ),
         "settings_title": (
             "⚙️ <b>Sozlamalar bo'limi:</b>\n\n"
-            "Quyidagi tugmalardan o'zingizga qulay <b>tilni tanlang</b>:"
+            "Til, <b>yoshingiz (7–11)</b> va <b>jinsingizni</b> tanlang — AI javoblari hamda ovozi shunga moslashadi! 🎙️✨"
         ),
         "cancel": "❌ Bekor qilish"
     },
@@ -79,6 +119,7 @@ TEXTS = {
             "Выберите раздел внизу или задайте вопрос голосом / текстом! 👇"
         ),
         "btn_chat": "🎙️ Детский Чат (Mini App)",
+        "btn_translate": "🌐 Переводчик (Google Translate)",
         "btn_math": "🔢 Мир Математики",
         "btn_english": "🇬🇧 Английский Язык",
         "btn_planets": "🪐 8 Планет",
@@ -104,8 +145,8 @@ TEXTS = {
             "Администратор <b>ответит вам в течение 24 часов</b>! ✨"
         ),
         "settings_title": (
-            "⚙️ <b>Настройки языка:</b>\n\n"
-            "Выберите удобный для вас <b>язык интерфейса</b>:"
+            "⚙️ <b>Настройки профиля:</b>\n\n"
+            "Выберите <b>язык</b>, <b>возраст (7–11)</b> и <b>пол</b> — голос и объяснения AI подстроятся под вас! 🎙️✨"
         ),
         "cancel": "❌ Отмена"
     },
@@ -124,6 +165,7 @@ TEXTS = {
             "Choose an option below or ask any question by voice or text! 👇"
         ),
         "btn_chat": "🎙️ Kids Chat (Mini App)",
+        "btn_translate": "🌐 Translator (Google Translate)",
         "btn_math": "🔢 World of Math",
         "btn_english": "🇬🇧 English Language",
         "btn_planets": "🪐 8 Planets",
@@ -149,8 +191,8 @@ TEXTS = {
             "Our admin <b>will reply to you within 24 hours</b>! ✨"
         ),
         "settings_title": (
-            "⚙️ <b>Language Settings:</b>\n\n"
-            "Select your preferred <b>interface language</b>:"
+            "⚙️ <b>Profile Settings:</b>\n\n"
+            "Choose your <b>language</b>, <b>age (7–11)</b>, and <b>gender</b> — the AI voice and tone will adapt! 🎙️✨"
         ),
         "cancel": "❌ Cancel"
     }

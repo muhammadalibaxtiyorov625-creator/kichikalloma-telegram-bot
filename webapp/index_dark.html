@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kichikalloma Ai</title>
+  <title>Kichik Alloma AI</title>
   <!-- Telegram Web App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -617,7 +617,7 @@
 
     // Boshlang'ich salomlashuv
     function renderWelcomeMessage(playSound = false) {
-      const welcomeText = "Assalomu alaykum, aziz do'stim! 🌟 Men Kichikalloma Aiman. Men sizga 8 ta sayyora, ingliz tili, matematika va odob-axloqni o'rgataman! Keling, avval tanishib olamiz — ismingiz nima?";
+      const welcomeText = "Assalomu alaykum, aziz do'stim! 🌟 Men Kichik Alloma AI bo'laman. Men sizga 8 ta sayyora, ingliz tili, matematika va odob-axloqni o'rgataman! Keling, avval tanishib olamiz — ismingiz nima?";
       addAiMessage(welcomeText, null, 'welcome', false);
       if (playSound) {
         setTimeout(() => {
@@ -1587,13 +1587,37 @@
       }
     }
 
-    // Matnni HD o'g'il bola audio ovoziga aylantirish (Edge-TTS Sardor boy voice)
+    // Matnni HD ovozga aylantirish (AI Antigravity /api/tts -> zaxira backend)
     async function getSpeechAudioUrl(text) {
-      const clean = text.replace(/<[^>]+>/g, '').replace(/[\u{1F300}-\u{1F9FF}]/gu, '').replace(/[*#_~]/g, '').trim();
+      const clean = text.replace(/<[^>]+>/g, '').trim();
       if (!clean || clean.length < 2) return null;
 
+      const params = new URLSearchParams(window.location.search);
+      const customApi = (params.get("api") || localStorage.getItem("alloma_ai_api_base") || "").replace(/\/$/, "");
+      const ttsBases = [];
+      if (customApi) ttsBases.push(customApi);
+      if (window.location.protocol.startsWith("http")) ttsBases.push("");
+      ttsBases.push("http://127.0.0.1:2001", "http://localhost:2001");
+
+      for (const base of [...new Set(ttsBases)]) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(`${base}/api/tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({ text: clean, language: "auto" })
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const d = await res.json();
+            if (d && d.audio_base64) return d.audio_base64;
+          }
+        } catch(e) {}
+      }
+
       const ttsEndpoints = [
-        "/api/website/ai/tts",
         "http://127.0.0.1:3000/api/website/ai/tts",
         "https://api.kichikalloma.uz/api/website/ai/tts"
       ];
@@ -1618,13 +1642,43 @@
       return null;
     }
 
-    // Backend AI yoki Vikipediya orqali har qanday savolga aqlli javob olish
+    // AI Antigravity, Backend AI yoki Vikipediya orqali har qanday savolga aqlli javob olish
     async function fetchBackendOrWikipedia(prompt, childName = "") {
       const nm = childName || "do'stim";
 
-      // 1. Backend AI Chat orqali (Asoschi, matematika, jonli internet qidiruvi va HD Sardor audio bilan)
+      const params = new URLSearchParams(window.location.search);
+      const customApi = (params.get("api") || localStorage.getItem("alloma_ai_api_base") || "").replace(/\/$/, "");
+      const aiBases = [];
+      if (customApi) aiBases.push(customApi);
+      if (window.location.protocol.startsWith("http")) aiBases.push("");
+      aiBases.push("http://127.0.0.1:2001", "http://localhost:2001");
+
+      for (const base of [...new Set(aiBases)]) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
+          const res = await fetch(`${base}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({ message: prompt, language: "uz-UZ" })
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.text || data.response)) {
+              return {
+                reply: data.text || data.response,
+                uzText: data.model_used || "Alloma AI Bilimlari 🧠",
+                audioUrl: data.audio_base64 || null
+              };
+            }
+          }
+        } catch(e) {}
+      }
+
+      // Zaxira Backend AI Chat
       const backendEndpoints = [
-        "/api/website/ai/chat",
         "http://127.0.0.1:3000/api/website/ai/chat",
         "https://api.kichikalloma.uz/api/website/ai/chat"
       ];
@@ -1765,8 +1819,41 @@
     }
 
     async function transcribeAudioWithBackend(audioBlob) {
+      const params = new URLSearchParams(window.location.search);
+      const customApi = (params.get("api") || localStorage.getItem("alloma_ai_api_base") || "").replace(/\/$/, "");
+      const aiBases = [];
+      if (customApi) aiBases.push(customApi);
+      if (window.location.protocol.startsWith("http")) aiBases.push("");
+      aiBases.push("http://127.0.0.1:2001", "http://localhost:2001");
+
+      for (const base of [...new Set(aiBases)]) {
+        try {
+          const formData = new FormData();
+          formData.append("audio_file", audioBlob, "user_voice.webm");
+          formData.append("language", "uz-UZ");
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 25000);
+          const res = await fetch(`${base}/api/voice-chat`, {
+            method: "POST",
+            body: formData,
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.transcribed_text || data.transcription)) {
+              return {
+                transcribedText: data.transcribed_text || data.transcription,
+                response: data.text || data.response,
+                audioUrl: data.audio_base64 || null
+              };
+            }
+          }
+        } catch(e) {}
+      }
+
       const endpoints = [
-        "/api/website/ai/voice-chat",
         "http://127.0.0.1:3000/api/website/ai/voice-chat",
         "https://api.kichikalloma.uz/api/website/ai/voice-chat"
       ];
@@ -1983,7 +2070,7 @@
 
       if (directStudioAudios.includes(audioKey) && studioAudios[audioKey]) {
         playStudioAudio(audioKey, btnId);
-      } else if (audioKey && (audioKey.startsWith("http") || audioKey.startsWith("/audio_cache/"))) {
+      } else if (audioKey && (audioKey.startsWith("data:audio") || audioKey.startsWith("blob:") || audioKey.startsWith("http") || audioKey.startsWith("/audio_cache/"))) {
         playStudioAudio(audioKey, btnId);
       } else if (customText && customText.trim()) {
         speakCustomText(customText, btnId);
@@ -2039,7 +2126,7 @@
       if (!audioKeyOrUrl) return;
 
       let audioSrc = null;
-      if (audioKeyOrUrl.startsWith("http://") || audioKeyOrUrl.startsWith("https://") || audioKeyOrUrl.startsWith("/audio_cache/") || audioKeyOrUrl.startsWith("audio/")) {
+      if (audioKeyOrUrl.startsWith("data:audio") || audioKeyOrUrl.startsWith("blob:") || audioKeyOrUrl.startsWith("http://") || audioKeyOrUrl.startsWith("https://") || audioKeyOrUrl.startsWith("/audio_cache/") || audioKeyOrUrl.startsWith("audio/")) {
         audioSrc = audioKeyOrUrl;
       } else if (studioAudios[audioKeyOrUrl]) {
         audioSrc = studioAudios[audioKeyOrUrl];
