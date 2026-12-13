@@ -118,6 +118,15 @@ async def start_web_server():
         app.router.add_get("/health", health_check)
         app.router.add_route("*", "/api/{tail:.*}", proxy_api)
         app.router.add_get("/", serve_webapp_index)
+
+        @web.middleware
+        async def no_cache_webapp_middleware(request, handler):
+            resp = await handler(request)
+            if request.path in ("/", "/cosmos.js", "/cosmos.css", "/index.html"):
+                resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            return resp
+
+        app.middlewares.append(no_cache_webapp_middleware)
         if os.path.isdir(WEBAPP_DIR):
             app.router.add_static("/", WEBAPP_DIR, show_index=False)
         runner = web.AppRunner(app)

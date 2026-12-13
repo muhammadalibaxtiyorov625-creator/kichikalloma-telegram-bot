@@ -6,6 +6,7 @@
   <title>Kichik Alloma AI</title>
   <!-- Telegram Web App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="cosmos.css?v=3">
   <style>
     :root {
       /* Oq va iliq sariq bolalar mavzusi */
@@ -1416,92 +1417,386 @@
     </div>
   </div>
 
-  <!-- Top Navigation (Toza, ustma-ust tushmaydigan dizayn — o'xshash tugmalar olib tashlandi) -->
+  <!-- Top Navigation -->
   <div class="top-nav">
     <div class="nav-left">
-      <button class="nav-btn" onclick="handleBack()" title="Orqaga">
+      <button class="nav-btn" onclick="if(typeof currentViewId!=='undefined' && currentViewId!=='hubView') goHomeHub(); else handleBack();" title="Orqaga / Bosh sahifa">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <div class="nav-title">
+      <div class="nav-title" onclick="goHomeHub()" style="pointer-events:auto;cursor:pointer;">
         <img src="kichikalloma-logo.png" alt="Kichik Alloma" class="nav-logo">
       </div>
     </div>
 
     <div class="nav-right">
-      <!-- Ovoz to'xtatish tugmasi -->
       <div class="speaking-indicator" id="stopVoiceBtn" onclick="stopAllSpeech(true)">
-        <span>⏹</span> To'xtatish
+        <span>⏹</span>
       </div>
 
-      <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yosh, jins va ovoz">
+      <button class="coin-pill" onclick="openAppView('veneraView')" title="Gold Coin va Do'kon">
+        <span id="coinPillLabel">🪙 120</span>
+      </button>
+
+      <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yosh va jins">
         <span id="ageBadgeLabel">👦 8 yosh</span>
       </button>
 
-      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
-        <span>🌐</span> <span>Tarjimon</span>
-      </button>
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Tungi / Kunduzgi rejim">🌙</button>
 
+      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
+        <span>🌐</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. ASOSIY KOSMIK HUB (8 SAYYORA + AVATAR + KUTUBXONA) ==================== -->
+  <div class="app-view active" id="hubView">
+    <div class="cosmos-scroll">
+      <div class="hub-hero-card">
+        <div class="avatar-stage" id="hubAvatarStage" onclick="openAppView('veneraView')" style="cursor:pointer;" title="Kiyim almashtirish"></div>
+        <div class="hub-hero-info">
+          <h2 id="hubHeroTitle">Salom, kichik allomam! 🌟</h2>
+          <p>Sayyoralarni tanlang, tanga yig‘ing va kiyimlar sotib oling!</p>
+          <div class="hub-mini-badges">
+            <span class="hub-badge" id="hubCoinBadge">🪙 120 Gold Coin</span>
+            <span class="hub-badge" id="hubOutfitBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🛍️ Venera do‘koni</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cosmos-section-title">
+        <span>🪐 8 ta Sayyora va Ilovalar</span>
+        <span style="font-size:11px;opacity:0.8;">Tanlang 👇</span>
+      </div>
+
+      <div class="cosmos-grid">
+        <button class="planet-tile featured-wide" onclick="openYerAiChat()">
+          <div class="planet-tile-thumb"><img src="planets/yer.png" alt="Yer"></div>
+          <div class="planet-tile-body">
+            <b>🌍 Yer — AI Suhbat &amp; Hikoyalar</b>
+            <span>Savol ber, ovozli gaplash, hands-free rejim va AI ertaklar</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('uranView')">
+          <div class="planet-tile-thumb"><img src="planets/uran.png" alt="Uran"></div>
+          <div class="planet-tile-body">
+            <b>🔵 Uran — Ingliz tili</b>
+            <span>0 dan, Beginner, Lug‘at, Qidirish &amp; Saqlangan</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('veneraView')">
+          <div class="planet-tile-thumb"><img src="planets/venera.png" alt="Venera"></div>
+          <div class="planet-tile-body">
+            <b>🟡 Venera — Do‘kon</b>
+            <span>Coin ga kiyim va dubulg‘a sotib olish</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('marsView')">
+          <div class="planet-tile-thumb"><img src="planets/mars.png" alt="Mars"></div>
+          <div class="planet-tile-body">
+            <b>🔴 Mars — Sport</b>
+            <span>Jonli odamcha bilan birga mashq qilamiz!</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('neptunView')">
+          <div class="planet-tile-thumb"><img src="planets/neptun.png" alt="Neptun"></div>
+          <div class="planet-tile-body">
+            <b>🌊 Neptun — Daraxt</b>
+            <span>His-tuyg‘u daraxti, emojilar &amp; mehr</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('saturnView')">
+          <div class="planet-tile-thumb"><img src="planets/saturn.png" alt="Saturn"></div>
+          <div class="planet-tile-body">
+            <b>🪐 Saturn — Mantiq</b>
+            <span>Misollar yechib coin yutish</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('yupiterView')">
+          <div class="planet-tile-thumb"><img src="planets/yupiter.png" alt="Yupiter"></div>
+          <div class="planet-tile-body">
+            <b>🟠 Yupiter — Reja</b>
+            <span>20 daqiqa xavfsiz taymer</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('merkuriyView')">
+          <div class="planet-tile-thumb"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
+          <div class="planet-tile-body">
+            <b>🟣 Merkuriy — Ijod</b>
+            <span>Hikoyalar va kelajak kasblari</span>
+          </div>
+        </button>
+
+        <button class="planet-tile" onclick="openAppView('libraryView')">
+          <div class="planet-tile-thumb">📚</div>
+          <div class="planet-tile-body">
+            <b>📚 Kutubxona</b>
+            <span>Kitoblar: ham o‘qi, ham eshit!</span>
+          </div>
+        </button>
+
+        <button class="planet-tile featured-wide" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;" onclick="openTranslatorModal()">
+          <div class="planet-tile-thumb" style="background:#ffffff;">🌐</div>
+          <div class="planet-tile-body">
+            <b style="color:#1e3a8a;">🌐 Google Tarjimon + Kartochka</b>
+            <span style="color:#1d4ed8;">Istalgan tilga tarjima, talaffuz ovozi va chiroyli rasm kartochka</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. YER — AI SUHBAT KO'RINISHI (#15 HANDS-FREE) ==================== -->
+  <div class="app-view" id="chatView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">🌌 Sayyoralar</button>
+      <button class="handsfree-btn" id="handsFreeBtn" onclick="toggleHandsFree()"><span>🎙️</span> <span>Uzluksiz suhbat</span></button>
       <button class="nav-btn" onclick="clearHistoryConfirm()" title="Chatni tozalash">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="3 6 5 6 21 6"></polyline>
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
         </svg>
       </button>
     </div>
-  </div>
 
-  <!-- Chat Content (Matnlar saqlanib turadi) -->
-  <div class="chat-container" id="chatContainer">
-    <!-- Xabarlar dinamik chiqariladi va saqlanadi -->
-  </div>
+    <div class="chat-container" id="chatContainer"></div>
 
-  <!-- Bottom Control Bar -->
-  <div class="bottom-bar">
+    <div class="bottom-bar">
+      <div class="quick-chips-bar">
+        <button class="quick-chip" onclick="sendQuickMessage('Menga qiziqarli hikoya aytib ber!')">📖 Hikoya aytib ber</button>
+        <button class="quick-chip" onclick="sendQuickMessage('Koinot va qora tuynuk haqida aytib ber')">🪐 Koinot sirlari</button>
+        <button class="quick-chip" onclick="sendQuickMessage('Dasturchi nima ish qiladi?')">💻 Dasturlash</button>
+        <button class="quick-chip" onclick="sendQuickMessage('Menga qiziq topishmoq ayt')">🧩 Topishmoq</button>
+      </div>
 
-    <!-- Tezkor savol chiplari (O'xshash va ortiqcha tugmalarsiz toza qator) -->
-    <div class="quick-chips-bar">
-      <button class="quick-chip" onclick="sendQuickMessage('Koinot va qora tuynuk haqida aytib ber')">🪐 Koinot sirlari</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Tabiatdagi eng ajoyib mo\'jiza nima?')">🌍 Tabiat mo'jizasi</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Dasturchi nima ish qiladi?')">💻 Dasturlash</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Menga qiziq topishmoq ayt')">🧩 Qiziq topishmoq</button>
-    </div>
+      <div class="wave-bars" id="waveBars">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      </div>
 
-    <!-- Ovoz to'lqinlari -->
-    <div class="wave-bars" id="waveBars">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
+      <div class="mic-section">
+        <div class="mic-button-wrapper">
+          <div class="mic-pulse-ring" id="pulseRing"></div>
+          <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mic-status-label" id="micStatus">Gapirish uchun bosing 🎙️</div>
+      </div>
 
-    <!-- Markaziy Mikrofon Bo'limi -->
-    <div class="mic-section">
-      <div class="mic-button-wrapper">
-        <div class="mic-pulse-ring" id="pulseRing"></div>
-        <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+      <div class="input-row">
+        <input type="text" id="textInput" placeholder="Savolingiz yoki hikoya mavzusini yozing..." autocomplete="off" onkeypress="handleKeyPress(event)">
+        <button class="send-btn" onclick="sendTextMessage()" title="Yuborish">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
           </svg>
         </button>
       </div>
-
-      <!-- Status -->
-      <div class="mic-status-label" id="micStatus">Gapirish uchun bosing 🎙️</div>
     </div>
+  </div>
 
-    <!-- Matn kiritish qatori -->
-    <div class="input-row">
-      <input type="text" id="textInput" placeholder="Yoki bu yerga yozing..." autocomplete="off" onkeypress="handleKeyPress(event)">
-      <button class="send-btn" onclick="sendTextMessage()" title="Yuborish">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="22" y1="2" x2="11" y2="13"></line>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+  <!-- ==================== 3. VENERA — KIYIM DO'KONI ==================== -->
+  <div class="app-view" id="veneraView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🟡 Venera Kiyim Do‘koni</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="hub-hero-card">
+        <div class="avatar-stage" id="veneraAvatarPreview"></div>
+        <div class="hub-hero-info">
+          <h2>Sening Avataring</h2>
+          <p>Dars va mashqlardan tanga yig‘ib yangi kosmik kiyimlar sotib ol!</p>
+        </div>
+      </div>
+      <div class="store-grid" id="veneraStoreGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. URAN — INGLIZ TILI (0 DAN / BEGINNER / ELEMENTARY + LUG'AT + QIDIRISH) ==================== -->
+  <div class="app-view" id="uranView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🔵 Uran — Ingliz Tili</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="tab-row" id="uranTabs">
+        <button class="tab-pill active" data-tab="lessons" onclick="setUranTab('lessons')">📚 Darslar (0 dan)</button>
+        <button class="tab-pill" data-tab="dict" onclick="setUranTab('dict')">🔍 Lug‘at &amp; Qidirish</button>
+        <button class="tab-pill" data-tab="saved" onclick="setUranTab('saved')">⭐ Saqlangan so‘zlar</button>
+      </div>
+      <div id="uranBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. NEPTUN — HIS-TUYG'U DARAXTI ==================== -->
+  <div class="app-view" id="neptunView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🌊 Neptun — Kayfiyat Daraxti</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="mood-panel">
+        <div class="mood-tree-stage" id="neptunTreeStage"></div>
+        <p style="font-size:13px;font-weight:800;color:#0e7490;">Bugun o‘zingizni qanday his qilyapsiz? Emoji tanlang:</p>
+        <div class="mood-emojis-grid" id="neptunEmojisGrid"></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="chip-sm" onclick="swapMoodEmojis()">🔄 Boshqa emoji qo‘yish</button>
+          <button class="chip-sm" onclick="resetMoodEmojis()">↩️ Asl emojilar</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <textarea id="neptunMoodInput" class="tr-textarea" style="min-height:64px;" placeholder="Qanday his qilayotganingizni oddiy qilib yozing (masalan: bugun biroz xafaman...)"></textarea>
+          <button class="cosmos-btn cosmos-btn-blue" onclick="sendMoodNoteToTree()">🌳 Daraxtga aytish (+10 🪙)</button>
+        </div>
+        <div id="neptunAiCareBox" class="sub-panel" style="margin-top:10px;text-align:left;font-size:13.5px;">
+          <b>🌳 Kayfiyat Daraxti:</b><br>Salom, do‘stim! Qaysidir his-tuyg‘uni tanla yoki yoz — xafa bo‘lsang ham men seni tinglayman! 💙
+        </div>
+        <div id="neptunHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. MARS — SPORT MURABBIYI ODAMCHA ==================== -->
+  <div class="app-view" id="marsView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🔴 Mars — Sport Murabbiyi</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="sub-panel mars-stage">
+        <svg id="marsCoachSvg" class="mars-coach-svg" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="122" rx="34" ry="6" fill="rgba(239,68,68,0.18)"/>
+          <g id="coachGroup">
+            <g id="coachHead">
+              <circle cx="60" cy="30" r="16" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+              <circle cx="54" cy="28" r="2.2" fill="#1e293b"/>
+              <circle cx="66" cy="28" r="2.2" fill="#1e293b"/>
+              <path d="M54 35 Q60 40 66 35" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/>
+              <rect x="44" y="16" width="32" height="6" rx="3" fill="#ef4444"/>
+            </g>
+            <rect x="47" y="48" width="26" height="42" rx="10" fill="#ef4444"/>
+            <text x="60" y="72" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">MARS</text>
+            <g id="coachLeftArm">
+              <line x1="47" y1="54" x2="26" y2="74" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="25" cy="75" r="5" fill="#fed7aa"/>
+            </g>
+            <g id="coachRightArm">
+              <line x1="73" y1="54" x2="94" y2="74" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="95" cy="75" r="5" fill="#fed7aa"/>
+            </g>
+            <g id="coachLeftLeg">
+              <line x1="53" y1="90" x2="48" y2="116" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+            </g>
+            <g id="coachRightLeg">
+              <line x1="67" y1="90" x2="72" y2="116" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+            </g>
+          </g>
         </svg>
-      </button>
+        <h3 id="marsCoachTitle" style="font-size:16px;font-weight:900;">Salom! Men bilan mashq qilamizmi?</h3>
+        <p id="marsCoachSub" class="sub-muted" style="font-size:13px;">Men bunday qilaman — sen ham men bilan birga qil!</p>
+        <div id="marsCountdown" style="font-size:18px;font-weight:900;color:#dc2626;">Tayyor! 🏃</div>
+        <div style="display:flex;gap:8px;width:100%;">
+          <button class="cosmos-btn" style="flex:1;background:linear-gradient(135deg,#ef4444,#b91c1c);" onclick="startMarsWorkout()">▶️ Birga mashq qilamiz! (+20 🪙)</button>
+          <button class="sub-back-btn" onclick="stopMarsWorkout()">⏹</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. SATURN — MATEMATIKA O'YINI ==================== -->
+  <div class="app-view" id="saturnView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🪐 Saturn — Mantiq</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="sub-panel">
+        <h3 style="font-size:15px;font-weight:900;">Tezkor Misol Yech (+10 🪙)</h3>
+        <div id="saturnQuizBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. YUPITER — 20 DAQIQA TAYMER & KUN REJASI ==================== -->
+  <div class="app-view" id="yupiterView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🟠 Yupiter — Intizom</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="sub-panel" style="text-align:center;">
+        <h3 style="font-size:15px;font-weight:900;">Xavfsiz 20 Daqiqalik O‘qish Taymeri</h3>
+        <div id="yupiterTimerDisp" style="font-size:44px;font-weight:900;color:#ea580c;margin:12px 0;">20:00</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="cosmos-btn" onclick="startYupiterTimer()">▶️ Boshlash (+30 🪙)</button>
+          <button class="sub-back-btn" onclick="pauseYupiterTimer()">⏸ Pauza</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. MERKURIY — HIKOYALAR VA KASBLAR ==================== -->
+  <div class="app-view" id="merkuriyView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">🟣 Merkuriy — Ijod &amp; Kasblar</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="sub-panel" style="display:flex;flex-direction:column;gap:10px;">
+        <h3 style="font-size:15px;font-weight:900;">✨ AI bilan Ertak va Kasblarni Kashf Qil</h3>
+        <p class="sub-muted" style="font-size:13px;">Xohlagan mavzuni tanla — AI senga darhol hikoya yoki kasb haqida aytib beradi!</p>
+        <button class="cosmos-btn" onclick="openYerAiChat('Menga sehrli kosmos va robot haqida hikoya aytib ber!')">🚀 Kosmik hikoya</button>
+        <button class="cosmos-btn cosmos-btn-blue" onclick="openYerAiChat('Kelajakda dasturchi va kosmonavt kasbi qanday bo‘ladi?')">👨‍💻 Kelajak kasblari</button>
+        <button class="cosmos-btn cosmos-btn-green" onclick="openYerAiChat('Al-Xorazmiy va Mirzo Ulug‘bek haqida qiziq hikoya aytib ber!')">🔭 Buyuk Allomalar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. KUTUBXONA — KITOBLAR (O'QISH VA OVOZDA ESHITISH) ==================== -->
+  <div class="app-view" id="libraryView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">📚 Kutubxona — Kitoblar</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="sub-panel" style="display:flex;flex-direction:column;gap:8px;">
+        <b style="font-size:13.5px;">✨ AI Yangi Hikoya Yozib Bersin:</b>
+        <div style="display:flex;gap:6px;">
+          <input id="aiStoryTopicInput" class="cosmos-input" placeholder="Mavzu yozing (masalan: Aqlli sher va quyosh)">
+          <button class="cosmos-btn" onclick="generateAiStoryInLibrary()">✨ Yozish</button>
+        </div>
+      </div>
+
+      <div id="libraryReaderBox" class="sub-panel" style="display:none;">
+        <h3 id="readerTitle" style="font-size:16px;font-weight:900;margin-bottom:8px;"></h3>
+        <div id="readerBody" class="book-text-body"></div>
+        <div class="lesson-actions" style="margin-top:12px;">
+          <button class="cosmos-btn cosmos-btn-blue" onclick="listenBookNow()">🔊 Ovozda eshitish</button>
+          <button class="cosmos-btn cosmos-btn-green" onclick="markCurrentBookDone()">✅ O‘qib bo‘ldim (+25 🪙)</button>
+        </div>
+      </div>
+
+      <div id="libraryBookList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
 
@@ -1803,7 +2098,9 @@
       updateVoiceLabel();
       document.getElementById('chatContainer').innerHTML = '';
       conversationHistory = [];
-      renderWelcomeMessage(true);
+      renderWelcomeMessage(false);
+      if (typeof openAppView === 'function') openAppView('hubView');
+      if (typeof refreshAvatarAndProfile === 'function') refreshAvatarAndProfile();
     }
 
     function reopenOnboarding() {
@@ -3051,7 +3348,10 @@
         }
       };
 
-      utter.onend = () => stopAllSpeech();
+      utter.onend = () => {
+        stopAllSpeech();
+        if (typeof maybeTriggerHandsFreeNextTurn === 'function') maybeTriggerHandsFreeNextTurn();
+      };
       utter.onerror = () => stopAllSpeech();
       window.speechSynthesis.speak(utter);
     }
@@ -3095,6 +3395,7 @@
 
         sharedAudioPlayer.onended = () => {
           stopAllSpeech();
+          if (typeof maybeTriggerHandsFreeNextTurn === 'function') maybeTriggerHandsFreeNextTurn();
         };
 
         sharedAudioPlayer.onerror = () => {
@@ -3148,6 +3449,8 @@
       const txt = (inputEl?.value || '').trim();
       const target = targetEl?.value || 'auto';
       if (!txt) return;
+      const cardPrev = document.getElementById('trCardPreviewWrap');
+      if (cardPrev) cardPrev.innerHTML = '';
 
       btn.disabled = true;
       btn.textContent = 'Tarjima qilinmoqda... ⏳';
@@ -3246,10 +3549,14 @@
         <div id="trResultText"></div>
         <div class="tr-result-actions">
           <button class="tr-mini-btn" onclick="replayTranslateAudio()">🔊 Qayta eshitish</button>
+          <button class="tr-mini-btn" onclick="if(typeof lastTranslateSummary!=='undefined'&&lastTranslateSummary&&typeof saveWordToBank==='function') saveWordToBank(lastTranslateSummary.orig, lastTranslateSummary.translated)">⭐ Lug‘atga saqlash</button>
+          <button class="tr-mini-btn" onclick="if(typeof openTranslateCardCanvas==='function') openTranslateCardCanvas()">🖼️ Kartochka</button>
           <button class="tr-mini-btn" onclick="sendTranslationToChat()">💬 Chatga qo'shish</button>
         </div>
+        <div id="trCardPreviewWrap"></div>
       </div>
     </div>
   </div>
+  <script src="cosmos.js?v=3"></script>
 </body>
 </html>
