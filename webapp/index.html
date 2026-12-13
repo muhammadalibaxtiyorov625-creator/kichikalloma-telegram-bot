@@ -1292,8 +1292,9 @@
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <div class="nav-title" onclick="goHomeHub()" style="pointer-events:auto;cursor:pointer;">
-        <img src="kichikalloma-logo.png" alt="Kichik Alloma" class="nav-logo">
+      <div class="brand-title-wrap" onclick="goHomeHub()">
+        <span class="brand-badge-pill">🪐</span>
+        <span class="brand-wordmark">Kichik Alloma</span>
       </div>
     </div>
 
@@ -1302,103 +1303,65 @@
         <span>⏹</span>
       </div>
 
-      <button class="coin-pill" onclick="openAppView('veneraView')" title="Gold Coin va Do'kon">
-        <span id="coinPillLabel">🪙 120</span>
-      </button>
-
-      <button class="age-badge-btn" id="ageBadgeBtn" onclick="reopenOnboarding()" title="Yosh va jins">
-        <span id="ageBadgeLabel">👦 8 yosh</span>
-      </button>
-
       <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Tungi / Kunduzgi rejim">🌙</button>
-
-      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Tarjimon">
-        <span>🌐</span>
-      </button>
     </div>
   </div>
 
-  <!-- ==================== 1. ASOSIY TELEFON-USLUBIDAGI ILOVALAR EKRANI ==================== -->
+  <!-- ==================== 1. TELEFON-USLUBIDAGI TOZA ILOVALAR EKRANI ==================== -->
   <div class="app-view active" id="hubView">
     <div class="cosmos-scroll">
-      <div class="hub-hero-card">
-        <div class="avatar-stage" id="hubAvatarStage" onclick="openAppView('profileView')" style="cursor:pointer;" title="Profilim"></div>
-        <div class="hub-hero-info">
-          <h2 id="hubHeroTitle">Salom, kichik allomam! 🌟</h2>
-          <p>Ilovani tanlang, tanga yig‘ing va yangi kiyimlar oling!</p>
-          <div class="hub-mini-badges">
-            <span class="hub-badge" id="hubCoinBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🪙 120 Gold Coin</span>
-            <span class="hub-badge" onclick="openAppView('profileView')" style="cursor:pointer;">👤 Profilim</span>
-            <span class="hub-badge" id="hubOutfitBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🛍️ Do‘kon</span>
-          </div>
+      <div class="phone-apps-shell">
+        <div class="phone-apps-grid">
+          <button class="phone-app-item" onclick="openYerAiChat()">
+            <div class="phone-app-icon space-icon" style="--float-delay:0s;"><img src="planets/yer.png" alt="Yer"></div>
+            <span class="phone-app-label">AI Ustoz</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('uranView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:0.4s;"><img src="planets/uran.png" alt="Uran"></div>
+            <span class="phone-app-label">Ingliz &amp; Lug‘at</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('libraryView')">
+            <div class="phone-app-icon" style="background:linear-gradient(135deg,#34d399,#059669);color:#fff;">📚</div>
+            <span class="phone-app-label">Kitoblar</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('marsView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:0.8s;"><img src="planets/mars.png" alt="Mars"></div>
+            <span class="phone-app-label">Sport (Mars)</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('saturnView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:1.2s;"><img src="planets/saturn.png" alt="Saturn"></div>
+            <span class="phone-app-label">Matematika</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('veneraView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:0.2s;"><img src="planets/venera.png" alt="Venera"></div>
+            <span class="phone-app-label">Do‘kon</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('neptunView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:0.6s;"><img src="planets/neptun.png" alt="Neptun"></div>
+            <span class="phone-app-label">Kayfiyat</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('yupiterView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:1.0s;"><img src="planets/yupiter.png" alt="Yupiter"></div>
+            <span class="phone-app-label">Taymer</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('merkuriyView')">
+            <div class="phone-app-icon space-icon" style="--float-delay:1.4s;"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
+            <span class="phone-app-label">Ijod &amp; Kasb</span>
+          </button>
+
+          <button class="phone-app-item" onclick="openAppView('profileView')">
+            <div class="phone-app-icon" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff;">👤</div>
+            <span class="phone-app-label">Profilim</span>
+          </button>
         </div>
-      </div>
-
-      <div class="phone-home-header">
-        <span>📱 Ilovalar va Sayyoralar</span>
-        <span style="opacity:0.75;">12 ta mini ilova ✨</span>
-      </div>
-
-      <div class="phone-apps-grid">
-        <button class="phone-app-item" onclick="openYerAiChat()">
-          <div class="phone-app-icon space-icon" style="--float-delay:0s;"><img src="planets/yer.png" alt="Yer"></div>
-          <span class="phone-app-label">AI Ustoz</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('uranView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:0.4s;"><img src="planets/uran.png" alt="Uran"></div>
-          <span class="phone-app-label">Ingliz &amp; Lug‘at</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('libraryView')">
-          <div class="phone-app-icon" style="background:linear-gradient(135deg,#34d399,#059669);color:#fff;">📚</div>
-          <span class="phone-app-label">Kitoblar</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openTranslatorModal()">
-          <div class="phone-app-icon" style="background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff;">🌐</div>
-          <span class="phone-app-label">Tarjimon</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('marsView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:0.8s;"><img src="planets/mars.png" alt="Mars"></div>
-          <span class="phone-app-label">Sport (Mars)</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('saturnView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:1.2s;"><img src="planets/saturn.png" alt="Saturn"></div>
-          <span class="phone-app-label">Matematika</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('veneraView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:0.2s;"><img src="planets/venera.png" alt="Venera"></div>
-          <span class="phone-app-label">Do‘kon</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('neptunView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:0.6s;"><img src="planets/neptun.png" alt="Neptun"></div>
-          <span class="phone-app-label">Kayfiyat</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('yupiterView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:1.0s;"><img src="planets/yupiter.png" alt="Yupiter"></div>
-          <span class="phone-app-label">Taymer</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('merkuriyView')">
-          <div class="phone-app-icon space-icon" style="--float-delay:1.4s;"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
-          <span class="phone-app-label">Ijod &amp; Kasb</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAiStoryQuick()">
-          <div class="phone-app-icon" style="background:linear-gradient(135deg,#c084fc,#7c3aed);color:#fff;">✨</div>
-          <span class="phone-app-label">Ertak Yoz</span>
-        </button>
-
-        <button class="phone-app-item" onclick="openAppView('profileView')">
-          <div class="phone-app-icon" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff;">👤</div>
-          <span class="phone-app-label">Profilim</span>
-        </button>
       </div>
     </div>
   </div>
@@ -1474,7 +1437,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. URAN — INGLIZ TILI & LUG'AT (2 XIL DARAJA + LUG'AT + SAQLANGAN) ==================== -->
+  <!-- ==================== 4. URAN — INGLIZ TILI, LUG'AT VA TARJIMON ==================== -->
   <div class="app-view" id="uranView">
     <div class="sub-header">
       <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
@@ -1484,7 +1447,8 @@
     <div class="cosmos-scroll">
       <div class="tab-row" id="uranTabs">
         <button class="tab-pill active" data-tab="lessons" onclick="setUranTab('lessons')">📚 Darslar (2 daraja)</button>
-        <button class="tab-pill" data-tab="dict" onclick="setUranTab('dict')">📖 Lug‘at &amp; Qidirish</button>
+        <button class="tab-pill" data-tab="dict" onclick="setUranTab('dict')">📖 Lug‘at</button>
+        <button class="tab-pill" data-tab="translate" onclick="setUranTab('translate')">🌐 Tarjimon</button>
         <button class="tab-pill" data-tab="saved" onclick="setUranTab('saved')">⭐ Saqlangan</button>
       </div>
       <div id="uranBody" style="display:flex;flex-direction:column;gap:10px;"></div>

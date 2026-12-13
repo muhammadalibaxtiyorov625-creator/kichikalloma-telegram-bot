@@ -496,6 +496,31 @@ function renderUranBody() {
     return;
   }
 
+  if (uranTab === "translate") {
+    body.innerHTML = `
+      <div class="sub-panel" style="display:flex;flex-direction:column;gap:10px;">
+        <b style="font-size:14px;">🌐 Tarjimon &amp; Talaffuz</b>
+        <select id="uranTrLang" class="tr-select" style="margin:0;">
+          <option value="auto">🔄 Avto (O‘zbek ↔ Ingliz)</option>
+          <option value="en">🇬🇧 Ingliz tiliga</option>
+          <option value="uz">🇺🇿 O‘zbek tiliga</option>
+          <option value="ru">🇷🇺 Rus tiliga</option>
+          <option value="ko">🇰🇷 Koreys tiliga</option>
+          <option value="tr">🇹🇷 Turk tiliga</option>
+          <option value="ar">🇸🇦 Arab tiliga</option>
+          <option value="de">🇩🇪 Nemis tiliga</option>
+        </select>
+        <textarea id="uranTrInput" class="tr-textarea" placeholder="So‘z yoki gap yozing (masalan: what, kitob, hello)..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="cosmos-btn cosmos-btn-blue" style="flex:1;" onclick="runInlineUranTranslate()">🌐 Tarjima qilish va eshitish</button>
+          <button class="chip-sm" onclick="if(typeof openTranslatorModal==='function') openTranslatorModal()">🖼️ Kartochka</button>
+        </div>
+        <div id="uranTrOut"></div>
+      </div>
+    `;
+    return;
+  }
+
   // Saqlangan so'zlar
   const saved = getSavedWords();
   body.innerHTML = saved.length === 0
@@ -544,12 +569,9 @@ function filterUranLocalDict() {
   if (box) box.innerHTML = renderDictCards(filtered);
 }
 
-async function searchOnlineDict() {
-  const q = (document.getElementById("uranDictSearch")?.value || "").trim();
-  const resBox = document.getElementById("uranOnlineResult");
-  if (!q || !resBox) return;
-  if (typeof playMagicSound === "function") playMagicSound("send");
-  resBox.innerHTML = `<span style="font-size:12.5px;color:#2563eb;">🔍 Qidirilmoqda...</span>`;
+async function _translateAndRenderCard(text, targetLang, outBox) {
+  if (!text || !outBox) return;
+  outBox.innerHTML = `<span style="font-size:12.5px;color:#2563eb;">🔍 Tarjima qilinmoqda...</span>`;
   const bases = typeof getApiBaseCandidates === "function" ? getApiBaseCandidates() : [""];
   for (const base of bases) {
     try {
@@ -557,8 +579,8 @@ async function searchOnlineDict() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: q,
-          target_lang: "auto",
+          text,
+          target_lang: targetLang || "auto",
           child_age: (typeof selectedChildAge !== "undefined" ? selectedChildAge : 8) || 8,
           child_gender: (typeof selectedChildGender !== "undefined" ? selectedChildGender : "male") || "male"
         })
@@ -566,15 +588,24 @@ async function searchOnlineDict() {
       if (r.ok) {
         const d = await r.json();
         if (d.translated) {
-          const safeQ = typeof escapeHtml === "function" ? escapeHtml(q) : q;
+          if (typeof lastTranslateSummary !== "undefined") {
+            lastTranslateSummary = {
+              orig: text,
+              translated: d.translated,
+              langName: d.target_name || d.target_lang || targetLang,
+              audio: d.audio_base64 || null
+            };
+          }
+          const safeQ = typeof escapeHtml === "function" ? escapeHtml(text) : text;
           const safeTr = typeof escapeHtml === "function" ? escapeHtml(d.translated) : d.translated;
-          resBox.innerHTML = `
+          const speakTarget = d.target_lang && d.target_lang !== "uz" ? d.translated : text;
+          outBox.innerHTML = `
             <div class="lesson-card" style="background:#eff6ff;margin-top:4px;">
               <div class="lesson-en">${safeQ} → ${safeTr}</div>
               ${d.romanization ? `<div class="lesson-uz">Talaffuz: [${typeof escapeHtml === "function" ? escapeHtml(d.romanization) : d.romanization}]</div>` : ""}
               <div class="lesson-actions">
-                <button class="chip-sm" data-speak="${attrEsc(d.target_lang === "en" ? d.translated : q)}" onclick="speakWordFromEl(this)">🔊 Eshitish</button>
-                <button class="chip-sm gold" data-en="${attrEsc(q)}" data-uz="${attrEsc(d.translated)}" onclick="saveWordFromEl(this)">⭐ Saqlash</button>
+                <button class="chip-sm" data-speak="${attrEsc(speakTarget)}" data-lang="${attrEsc(d.target_lang || 'en')}" onclick="speakCustomText(this.dataset.speak, null, this.dataset.lang)">🔊 Eshitish</button>
+                <button class="chip-sm gold" data-en="${attrEsc(text)}" data-uz="${attrEsc(d.translated)}" onclick="saveWordFromEl(this)">⭐ Saqlash</button>
               </div>
             </div>`;
           if (d.audio_base64 && typeof playStudioAudio === "function") playStudioAudio(d.audio_base64);
@@ -583,7 +614,20 @@ async function searchOnlineDict() {
       }
     } catch (e) {}
   }
-  resBox.innerHTML = `<span style="font-size:12px;color:#b91c1c;">Serverga ulanib bo‘lmadi, qaytadan urinib ko‘ring.</span>`;
+  outBox.innerHTML = `<span style="font-size:12px;color:#b91c1c;">Serverga ulanib bo‘lmadi, qaytadan urinib ko‘ring.</span>`;
+}
+
+async function searchOnlineDict() {
+  const q = (document.getElementById("uranDictSearch")?.value || "").trim();
+  const resBox = document.getElementById("uranOnlineResult");
+  await _translateAndRenderCard(q, "auto", resBox);
+}
+
+async function runInlineUranTranslate() {
+  const txt = (document.getElementById("uranTrInput")?.value || "").trim();
+  const tl = document.getElementById("uranTrLang")?.value || "auto";
+  const outBox = document.getElementById("uranTrOut");
+  await _translateAndRenderCard(txt, tl, outBox);
 }
 
 /* ==================== NEPTUN HIS-TUYG'U DARAXTI + EMOJI ALMASHTIRISH + AI MEHR ==================== */
