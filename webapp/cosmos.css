@@ -1052,6 +1052,70 @@ body.dark-mode .planner-task-row {
   background: #1e293b;
   border-color: #334155;
 }
+/* Mars Sport Murabbiy Kanvasi & Saturn Tushuntirish Qutisi & Yupiter Vaqt Belgisi */
+.mars-coach-canvas {
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+  border: 1.5px solid #fecdd3;
+  display: block;
+  margin: 4px auto;
+}
+body.dark-mode .mars-coach-canvas {
+  background: linear-gradient(180deg, #1e1b2e 0%, #0f172a 100%);
+  border-color: #7f1d1d;
+}
+.saturn-topics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.math-guide-box {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #fcd34d;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+body.dark-mode .math-guide-box {
+  background: #1e293b;
+  border-color: #b45309;
+}
+.yupiter-time-input {
+  max-width: 112px;
+  flex: 0 0 112px;
+  font-weight: 800;
+}
+.planner-time-badge {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 3px 8px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+body.dark-mode .planner-time-badge {
+  background: #78350f;
+  color: #fde68a;
+}
+.planner-del-btn {
+  border: none;
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .careers-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

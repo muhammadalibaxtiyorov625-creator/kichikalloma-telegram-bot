@@ -31,6 +31,8 @@ function setCoins(val) {
   if (pill) pill.textContent = `🪙 ${n}`;
   const hubCoin = document.getElementById("hubCoinBadge");
   if (hubCoin) hubCoin.textContent = `🪙 ${n} Gold Coin`;
+  const venCoin = document.getElementById("veneraCoinBadge");
+  if (venCoin) venCoin.textContent = `🪙 ${n} Gold Coin`;
 }
 
 function addCoins(amount, reason = "") {
@@ -236,20 +238,6 @@ function renderProfileView() {
   if (nameEl) nameEl.textContent = gender === "female" ? `Zukko Malika (${age} yosh) 🌟` : `Polvon Alloma (${age} yosh) 🚀`;
   const metaEl = document.getElementById("profileMetaLine");
   if (metaEl) metaEl.textContent = `${age} yosh • ${gender === "female" ? "Qiz bola (Madina ovozi)" : "O‘g‘il bola (Sardor ovozi)"}`;
-
-  const grid = document.getElementById("profileStatsGrid");
-  if (grid) {
-    const coins = getCoins();
-    const lessonsDone = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_LESSONS) || "[]").length;
-    const booksDone = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_BOOKS) || "[]").length;
-    const wordsCount = getSavedWords().length;
-    grid.innerHTML = `
-      <div class="profile-stat-card"><b>🪙 ${coins}</b><span>Gold Coinlar</span></div>
-      <div class="profile-stat-card"><b>📘 ${lessonsDone}</b><span>Ingliz darslari</span></div>
-      <div class="profile-stat-card"><b>📚 ${booksDone}</b><span>O‘qilgan kitoblar</span></div>
-      <div class="profile-stat-card"><b>⭐ ${wordsCount}</b><span>Saqlangan so‘zlar</span></div>
-    `;
-  }
 }
 
 function goHomeHub() {
@@ -294,6 +282,8 @@ function maybeTriggerHandsFreeNextTurn() {
 
 /* ==================== VENERA KIYIM DO'KONI ==================== */
 function renderVeneraStore() {
+  const venCoin = document.getElementById("veneraCoinBadge");
+  if (venCoin) venCoin.textContent = `🪙 ${getCoins()} Gold Coin`;
   const grid = document.getElementById("veneraStoreGrid");
   const preview = document.getElementById("veneraAvatarPreview");
   const age = (typeof selectedChildAge !== "undefined" && selectedChildAge) ? selectedChildAge : 8;
@@ -859,18 +849,41 @@ function renderNeptunView() {
   renderMoodHistoryList();
 }
 
-/* ==================== MARS HAQIQIY HARAKATLANUVCHI SPORT MURABBIYI ==================== */
+/* ==================== MARS HAQIQIY HARAKATLANUVCHI SPORT MURABBIYI (CANVAS + 1/5 MIN) ==================== */
 const MARS_MOVES = [
-  { cls: "coach-anim-arms-up", title: "1-mashq: Qo‘llarni tepaga cho‘zish", say: "Men bunday qilaman — qo‘llaringni tepaga baland ko‘tarib chuqur nafas ol!" },
-  { cls: "coach-anim-jump", title: "2-mashq: O‘tirib-turish (Squat)", say: "Endi men kabi o‘tirib-turamiz! Tizzalarni bukib yana tik turamiz, barakalla!" },
-  { cls: "coach-anim-run", title: "3-mashq: Tez joyida yugurish", say: "Endi joyimizda chaqqon yuguramiz! Qo‘l va oyoqlarni baravar harakatlantir!" },
-  { cls: "coach-anim-stretch", title: "4-mashq: Gavdani cho‘zish", say: "Ajoyib! Endi gavdani o‘ngga va chapga sekin egib dam olamiz!" }
+  { id: "jacks", title: "1-mashq: Qo‘l ko‘tarib sakrash", say: "Men bilan birga qo‘llarni tepaga ko‘tarib yengil sakraymiz!" },
+  { id: "squat", title: "2-mashq: O‘tirib-turish (Squat)", say: "Endi tizzalarni bukib o‘tirib-turamiz — oyoqlarimiz kuchli bo‘ladi!" },
+  { id: "sprint", title: "3-mashq: Joyida chaqqon yugurish", say: "Tezroq! Tizzalarni baland ko‘tarib joyimizda yuguramiz!" },
+  { id: "stretch", title: "4-mashq: Gavdani yon tomonga cho‘zish", say: "Endi o‘ngga va chapga ohista cho‘zilib chiroyli dam olamiz!" }
 ];
 let marsTimer = null;
 let marsRunning = false;
+let marsDurationSec = 60;
+let marsActiveMoveIdx = 0;
+let marsCanvasRaf = null;
+let marsStartTs = performance.now();
+
+function _formatMmSs(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function setMarsDuration(sec) {
+  if (marsRunning) stopMarsWorkout(true);
+  marsDurationSec = sec >= 300 ? 300 : 60;
+  document.querySelectorAll("#marsDurationTabs .tab-pill").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.dur) === marsDurationSec);
+  });
+  const cnt = document.getElementById("marsCountdown");
+  if (cnt) cnt.textContent = `Tayyor! ${_formatMmSs(marsDurationSec)} 🏃`;
+  _updateMarsToggleBtn();
+}
 
 function renderMarsView() {
   stopMarsWorkout(false);
+  cancelAnimationFrame(marsCanvasRaf);
+  marsStartTs = performance.now();
+  marsCanvasRaf = requestAnimationFrame(_stepMarsCanvas);
 }
 
 function toggleMarsWorkout() {
@@ -884,64 +897,264 @@ function toggleMarsWorkout() {
 function _updateMarsToggleBtn() {
   const btn = document.getElementById("marsToggleBtn");
   if (!btn) return;
+  const reward = marsDurationSec >= 300 ? 50 : 20;
   if (marsRunning) {
     btn.textContent = "⏹ To‘xtatish";
     btn.style.background = "linear-gradient(135deg, #475569, #1e293b)";
   } else {
-    btn.textContent = "▶️ Boshlash (+20 🪙)";
+    btn.textContent = `▶️ Boshlash (+${reward} 🪙)`;
     btn.style.background = "linear-gradient(135deg, #ef4444, #b91c1c)";
   }
+}
+
+function _drawCapsuleLimb(ctx, x1, y1, x2, y2, w, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = w;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function _stepMarsCanvas(now) {
+  const canvas = document.getElementById("marsCoachCanvas");
+  if (!canvas || currentViewId !== "marsView") return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const t = (now - marsStartTs) / 1000;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Sport zal zamin chizig'i
+  const floorGrad = ctx.createLinearGradient(0, h - 38, 0, h);
+  floorGrad.addColorStop(0, "rgba(251, 113, 133, 0.14)");
+  floorGrad.addColorStop(1, "rgba(244, 63, 94, 0.28)");
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, h - 38, w, 38);
+
+  // Kinematik parametrlar
+  let cx = w / 2;
+  let hipY = 122;
+  let torsoLean = 0;
+  let lShoulderA = 2.65, lElbowRel = 0.25;
+  let rShoulderA = 0.49, rElbowRel = -0.25;
+  let lHipA = 1.65, lKneeRel = 0.05;
+  let rHipA = 1.49, rKneeRel = -0.05;
+
+  if (!marsRunning) {
+    hipY = 122 + Math.sin(t * 2.6) * 1.4;
+    lShoulderA = 2.7 + Math.sin(t * 2.6) * 0.04;
+    rShoulderA = 0.44 - Math.sin(t * 2.6) * 0.04;
+  } else if (marsActiveMoveIdx === 0) {
+    // 1. Jumping jacks: qo'llar tepaga, oyoqlar keng ochilib sakrash
+    const p = (Math.sin(t * 5.2) + 1) / 2;
+    hipY = 122 - Math.sin(p * Math.PI) * 15;
+    lShoulderA = 2.75 + p * 1.65;
+    rShoulderA = 0.39 - p * 1.65;
+    lElbowRel = -0.25 * p;
+    rElbowRel = 0.25 * p;
+    lHipA = 1.62 + p * 0.35;
+    rHipA = 1.52 - p * 0.35;
+  } else if (marsActiveMoveIdx === 1) {
+    // 2. Haqiqiy chuqur Squat: son oldinga bukiladi, qo'llar muvozanat uchun oldinga cho'ziladi
+    const p = (Math.sin(t * 2.9) + 1) / 2;
+    hipY = 122 + p * 26;
+    torsoLean = p * 0.14;
+    lHipA = 1.65 + p * 0.95;
+    lKneeRel = -p * 1.05;
+    rHipA = 1.49 - p * 0.65;
+    rKneeRel = p * 0.72;
+    lShoulderA = 2.75 - p * 1.05;
+    rShoulderA = 0.39 + p * 1.05;
+  } else if (marsActiveMoveIdx === 2) {
+    // 3. Tez yugurish: tizza almashinib baland ko'tariladi
+    const s = Math.sin(t * 8.2);
+    hipY = 120 - Math.abs(s) * 9;
+    torsoLean = 0.08;
+    lHipA = 1.62 + s * 0.65;
+    lKneeRel = s < 0 ? -0.95 * (-s) : -0.2;
+    rHipA = 1.52 - s * 0.65;
+    rKneeRel = s > 0 ? -0.95 * s : -0.2;
+    lShoulderA = 2.2 - s * 0.75;
+    lElbowRel = -1.1;
+    rShoulderA = 0.94 - s * 0.75;
+    rElbowRel = -1.1;
+  } else {
+    // 4. Yon tomonga cho'zilish
+    const s = Math.sin(t * 2.4);
+    torsoLean = s * 0.32;
+    lShoulderA = s > 0 ? 4.35 : 2.75;
+    rShoulderA = s < 0 ? -1.2 : 0.39;
+    lElbowRel = s > 0 ? -0.35 : 0.2;
+    rElbowRel = s < 0 ? 0.35 : -0.2;
+  }
+
+  // Yerdagi soya balandlikka qarab kichrayadi
+  const liftScale = Math.max(0.65, 1 - (122 - hipY) * 0.015);
+  ctx.fillStyle = "rgba(185, 28, 28, 0.22)";
+  ctx.beginPath();
+  ctx.ellipse(cx, 184, 34 * liftScale, 7 * liftScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const torsoLen = 44;
+  const thighLen = 28;
+  const shinLen = 28;
+  const upperArmLen = 23;
+  const foreArmLen = 21;
+
+  const shX = cx + Math.sin(torsoLean) * torsoLen;
+  const shY = hipY - Math.cos(torsoLean) * torsoLen;
+
+  // Orqa/chap va o'ng oyoq bo'g'imlari
+  const drawLeg = (sideOffset, hipAng, kneeRel) => {
+    const hx = cx + sideOffset;
+    const kx = hx + Math.cos(hipAng) * thighLen;
+    const ky = hipY + Math.sin(hipAng) * thighLen;
+    const ax = kx + Math.cos(hipAng + kneeRel) * shinLen;
+    const ay = ky + Math.sin(hipAng + kneeRel) * shinLen;
+    _drawCapsuleLimb(ctx, hx, hipY, kx, ky, 12, "#1e293b");
+    _drawCapsuleLimb(ctx, kx, ky, ax, ay, 11, "#334155");
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.ellipse(ax + (sideOffset >= 0 ? 4 : -4), ay + 3, 9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawLeg(-9, lHipA, lKneeRel);
+  drawLeg(9, rHipA, rKneeRel);
+
+  // Qo'l bo'g'imlari
+  const drawArm = (sideOffset, shAng, elbRel) => {
+    const sx = shX + sideOffset * Math.cos(torsoLean);
+    const sy = shY + sideOffset * Math.sin(torsoLean);
+    const ex = sx + Math.cos(shAng) * upperArmLen;
+    const ey = sy + Math.sin(shAng) * upperArmLen;
+    const wx = ex + Math.cos(shAng + elbRel) * foreArmLen;
+    const wy = ey + Math.sin(shAng + elbRel) * foreArmLen;
+    _drawCapsuleLimb(ctx, sx, sy, ex, ey, 10, "#fb923c");
+    _drawCapsuleLimb(ctx, ex, ey, wx, wy, 9, "#fed7aa");
+    ctx.fillStyle = "#fdba74";
+    ctx.beginPath();
+    ctx.arc(wx, wy, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawArm(-17, lShoulderA, lElbowRel);
+  drawArm(17, rShoulderA, rElbowRel);
+
+  // Gavda (sport futbolka)
+  ctx.save();
+  ctx.translate(cx, hipY);
+  ctx.rotate(torsoLean);
+  ctx.fillStyle = "#ef4444";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-18, -torsoLen - 4, 36, torsoLen + 10, 12);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#fef08a";
+  ctx.font = "900 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("MARS", 0, -18);
+
+  // Bo'yin va Bosh + peshona tasmasi
+  ctx.fillStyle = "#fed7aa";
+  ctx.fillRect(-5, -torsoLen - 12, 10, 10);
+  ctx.beginPath();
+  ctx.arc(0, -torsoLen - 26, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#ea580c";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Soch & Sport bandaji
+  ctx.fillStyle = "#451a03";
+  ctx.beginPath();
+  ctx.arc(0, -torsoLen - 30, 16, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = "#dc2626";
+  ctx.fillRect(-17, -torsoLen - 36, 34, 6);
+
+  // Ko'z (vaqtida kiprik qoqadi) va Tabassum
+  const blink = (t % 3.8) > 3.65;
+  ctx.fillStyle = "#0f172a";
+  if (blink) {
+    ctx.fillRect(-8, -torsoLen - 27, 4, 1.8);
+    ctx.fillRect(4, -torsoLen - 27, 4, 1.8);
+  } else {
+    ctx.beginPath();
+    ctx.arc(-6, -torsoLen - 26, 2.2, 0, Math.PI * 2);
+    ctx.arc(6, -torsoLen - 26, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#991b1b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -torsoLen - 22, 6, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+  ctx.restore();
+
+  marsCanvasRaf = requestAnimationFrame(_stepMarsCanvas);
 }
 
 function startMarsWorkout() {
   if (marsRunning) return;
   marsRunning = true;
+  marsStartTs = performance.now();
   _updateMarsToggleBtn();
-  let step = 0;
 
-  const runStep = () => {
-    if (!marsRunning || step >= MARS_MOVES.length) {
-      stopMarsWorkout(false);
-      const st = document.getElementById("marsCoachTitle");
-      if (st) st.textContent = "🏆 Ajoyib! Barcha mashqlarni bajardik!";
-      addCoins(20, "Mars sport mashqi bajarildi!");
+  let remaining = marsDurationSec;
+  let lastAnnouncedStep = -1;
+  const ttl = document.getElementById("marsCoachTitle");
+  const sub = document.getElementById("marsCoachSub");
+  const cnt = document.getElementById("marsCountdown");
+
+  const updatePhase = () => {
+    const elapsed = marsDurationSec - remaining;
+    const moveIdx = Math.floor(elapsed / 15) % MARS_MOVES.length;
+    marsActiveMoveIdx = moveIdx;
+    if (moveIdx !== lastAnnouncedStep) {
+      lastAnnouncedStep = moveIdx;
+      const mv = MARS_MOVES[moveIdx];
+      if (ttl) ttl.textContent = mv.title;
+      if (sub) sub.textContent = mv.say;
+      if (typeof speakCustomText === "function") speakCustomText(mv.say);
+    }
+    if (cnt) cnt.textContent = `⏳ ${_formatMmSs(remaining)}`;
+  };
+
+  updatePhase();
+  clearInterval(marsTimer);
+  marsTimer = setInterval(() => {
+    if (!marsRunning) {
+      clearInterval(marsTimer);
       return;
     }
-    const mv = MARS_MOVES[step];
-    const svg = document.getElementById("marsCoachSvg");
-    const ttl = document.getElementById("marsCoachTitle");
-    const sub = document.getElementById("marsCoachSub");
-    if (svg) svg.setAttribute("class", `mars-coach-svg ${mv.cls}`);
-    if (ttl) ttl.textContent = mv.title;
-    if (sub) sub.textContent = mv.say;
-    if (typeof speakCustomText === "function") speakCustomText(mv.say);
-
-    let sec = 8;
-    const cnt = document.getElementById("marsCountdown");
-    if (cnt) cnt.textContent = `${sec} soniya`;
-    clearInterval(marsTimer);
-    marsTimer = setInterval(() => {
-      sec -= 1;
-      if (cnt) cnt.textContent = `${Math.max(0, sec)} soniya`;
-      if (sec <= 0) {
-        clearInterval(marsTimer);
-        step += 1;
-        runStep();
-      }
-    }, 1000);
-  };
-  runStep();
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(marsTimer);
+      const reward = marsDurationSec >= 300 ? 50 : 20;
+      stopMarsWorkout(false);
+      if (ttl) ttl.textContent = "🏆 Ajoyib! Mashqni to‘liq bajarding!";
+      if (sub) sub.textContent = `Tabriklayman! Sen ${_formatMmSs(marsDurationSec)} davomida faol mashq qilding!`;
+      addCoins(reward, `Mars ${marsDurationSec >= 300 ? "5 daqiqalik" : "1 daqiqalik"} mashqi bajarildi!`);
+      return;
+    }
+    updatePhase();
+  }, 1000);
 }
 
 function stopMarsWorkout(stopVoice = true) {
   marsRunning = false;
   clearInterval(marsTimer);
+  marsActiveMoveIdx = 0;
   _updateMarsToggleBtn();
   if (stopVoice && typeof stopAllSpeech === "function") stopAllSpeech(false);
-  const svg = document.getElementById("marsCoachSvg");
-  if (svg) svg.setAttribute("class", "mars-coach-svg");
   const cnt = document.getElementById("marsCountdown");
-  if (cnt) cnt.textContent = "Tayyor! Boshlashni bosing 🏃";
+  if (cnt) cnt.textContent = `Tayyor! ${_formatMmSs(marsDurationSec)} 🏃`;
 }
 
 /* ==================== KUTUBXONA — MUQOVALI KITOBLAR (O'ZBEKCHA, INGLIZCHA, RUSCHA) ==================== */
@@ -1150,13 +1363,163 @@ async function generateAiStoryInLibrary() {
   }
 }
 
-/* ==================== SATURN — MATEMATIKA & GEOMETRIYA ==================== */
+/* ==================== SATURN — MATEMATIKA & GEOMETRIYA (MAVZULAR + TUSHUNTIRISH) ==================== */
 let saturnAnswer = 0;
 let saturnTopic = "math";
+let saturnSubTopic = "add";
+let saturnHint = "";
+
+const SATURN_TOPICS_META = {
+  math: [
+    { id: "add", label: "➕ Qo‘shish", sub: "Sonlarni birlashtirish" },
+    { id: "sub", label: "➖ Ayirish", sub: "Farqni topish" },
+    { id: "mul", label: "✖️ Ko‘paytirish", sub: "Tezkor qo‘shish" },
+    { id: "div", label: "➗ Bo‘lish", sub: "Teng bo‘lib olish" }
+  ],
+  geom: [
+    { id: "square", label: "🟦 Kvadrat", sub: "Perimetri: 4 × a" },
+    { id: "rect", label: "📐 To‘rtburchak", sub: "Yuzi: a × b" },
+    { id: "tri", label: "🔺 Uchburchak", sub: "Perimetri: a + b + c" },
+    { id: "circle", label: "⭕ Aylana", sub: "Diametri: 2 × r" }
+  ]
+};
+
+const SATURN_GUIDES = {
+  add: {
+    title: "Qo‘shish qanday ishlanadi?",
+    rule: "Katta sonni xayolda saqlab, unga kichik sonni bittalab yoki o‘nliklar bilan qo‘shamiz.",
+    example: "Masalan: 14 + 7 -> 14 ga avval 6 ni qo‘shib 20 qilamiz, qolgan 1 ni qo‘shsak 21 bo‘ladi!",
+    voice: "Qo'shish mavzusi! Katta sonni eslab qoling va ikkinchi sonni qo'shing. Masalan, 14 qo'shuv 7 teng 21."
+  },
+  sub: {
+    title: "Ayirish qanday ishlanadi?",
+    rule: "Katta sondan kichik sonni olib tashlaymiz. Tekshirish uchun: javob + kichik son = katta son!",
+    example: "Masalan: 18 - 5 = 13. Chunki 13 + 5 = 18!",
+    voice: "Ayirish mavzusi! Katta sondan kichik sonni ayiramiz. Masalan, 18 ayiruv 5 teng 13."
+  },
+  mul: {
+    title: "Ko‘paytirish qanday ishlanadi?",
+    rule: "a × b degani — a sonini o‘ziga b marta qo‘shish demakdir!",
+    example: "Masalan: 4 × 3 = 4 + 4 + 4 = 12!",
+    voice: "Ko'paytirish mavzusi! Birinchi sonni ikkinchi son marta qo'shing. Masalan, 4 ko'paytiruv 3 teng 12."
+  },
+  div: {
+    title: "Bo‘lish qanday ishlanadi?",
+    rule: "a ÷ b degani — a ta narsani b ta do‘stga teng bo‘lib berish! Ko‘paytirish jadvali yordam beradi.",
+    example: "Masalan: 15 ÷ 3 = 5. Chunki 3 × 5 = 15!",
+    voice: "Bo'lish mavzusi! Narsalarni teng bo'ling. Masalan, 15 bo'luv 3 teng 5, chunki 3 marta 5 teng 15."
+  },
+  square: {
+    title: "Kvadrat perimetri qanday topiladi?",
+    rule: "Kvadratning barcha 4 ta tomoni teng! Perimetrini topish uchun bitta tomonini 4 ga ko‘paytiramiz (P = 4 × a).",
+    example: "Masalan: tomoni 5 sm bo‘lsa, P = 4 × 5 = 20 sm!",
+    voice: "Kvadratning 4 ta teng tomoni bor. Perimetr uchun tomonni 4 ga ko'paytiramiz. Masalan, 4 ko'paytiruv 5 teng 20."
+  },
+  rect: {
+    title: "To‘g‘ri to‘rtburchak yuzi qanday topiladi?",
+    rule: "Yuzini topish uchun bo‘yini eniga ko‘paytiramiz: S = bo‘yi × eni.",
+    example: "Masalan: bo‘yi 6 sm, eni 4 sm bo‘lsa, S = 6 × 4 = 24 sm²!",
+    voice: "To'g'ri to'rtburchak yuzini topish uchun bo'yini eniga ko'paytiramiz. Masalan, 6 ko'paytiruv 4 teng 24."
+  },
+  tri: {
+    title: "Uchburchak perimetri qanday topiladi?",
+    rule: "Uchburchakning 3 ta tomoni bor. Perimetrini topish uchun barcha 3 ta tomonini qo‘shamiz (P = a + b + c).",
+    example: "Masalan: tomonlari 3, 4 va 5 sm bo‘lsa, P = 3 + 4 + 5 = 12 sm!",
+    voice: "Uchburchakning perimetrini topish uchun uning barcha uchta tomonini birga qo'shamiz."
+  },
+  circle: {
+    title: "Aylana diametri qanday topiladi?",
+    rule: "Diametr — markazdan o‘tib ikki chetini bog‘lovchi chiziq. U radiusdan 2 marta uzun (D = 2 × r).",
+    example: "Masalan: radiusi r = 4 sm bo‘lsa, diametri D = 2 × 4 = 8 sm!",
+    voice: "Aylananing diametri uning radiusidan ikki barobar katta. Radiusni 2 ga ko'paytiring."
+  }
+};
 
 function setSaturnTopic(topic) {
-  saturnTopic = topic || "math";
+  saturnTopic = topic === "geom" ? "geom" : "math";
+  saturnSubTopic = saturnTopic === "geom" ? "square" : "add";
   renderSaturnView();
+}
+
+function setSaturnSubTopic(sub) {
+  saturnSubTopic = sub;
+  renderSaturnView();
+}
+
+function speakSaturnGuide() {
+  const g = SATURN_GUIDES[saturnSubTopic];
+  if (g && typeof speakCustomText === "function") speakCustomText(g.voice, null, "uz");
+}
+
+function _buildSaturnProblem(sub, age) {
+  const maxN = age <= 8 ? 16 : 35;
+  if (sub === "add") {
+    const a = 4 + Math.floor(Math.random() * maxN);
+    const b = 3 + Math.floor(Math.random() * (age <= 8 ? 12 : 25));
+    saturnAnswer = a + b;
+    saturnHint = `${a} + ${b} ni qo‘shishda ${a} dan boshlab ${b} ta oldinga sanang!`;
+    return { visualHtml: `<div style="font-size:28px;font-weight:900;color:#d97706;margin:4px 0;">➕ ${a} + ${b} = ?</div>`, prompt: `${a} ga ${b} ni qo‘shsak necha bo‘ladi?` };
+  }
+  if (sub === "sub") {
+    const b = 2 + Math.floor(Math.random() * (age <= 8 ? 10 : 18));
+    const ans = 3 + Math.floor(Math.random() * (age <= 8 ? 12 : 24));
+    const a = b + ans;
+    saturnAnswer = ans;
+    saturnHint = `O‘ylab ko‘ring: qaysi songa ${b} ni qo‘shsak ${a} chiqadi?`;
+    return { visualHtml: `<div style="font-size:28px;font-weight:900;color:#dc2626;margin:4px 0;">➖ ${a} − ${b} = ?</div>`, prompt: `${a} dan ${b} ni ayirsak necha qoladi?` };
+  }
+  if (sub === "mul") {
+    const a = 2 + Math.floor(Math.random() * (age <= 8 ? 6 : 9));
+    const b = 2 + Math.floor(Math.random() * (age <= 8 ? 5 : 8));
+    saturnAnswer = a * b;
+    saturnHint = `${a} sonini ${b} marta qo‘shib ko‘ring (${Array(b).fill(a).join(" + ")})!`;
+    return { visualHtml: `<div style="font-size:28px;font-weight:900;color:#2563eb;margin:4px 0;">✖️ ${a} × ${b} = ?</div>`, prompt: `${a} ni ${b} ga ko‘paytiring:` };
+  }
+  if (sub === "div") {
+    const b = 2 + Math.floor(Math.random() * (age <= 8 ? 5 : 8));
+    const ans = 2 + Math.floor(Math.random() * (age <= 8 ? 6 : 9));
+    const a = b * ans;
+    saturnAnswer = ans;
+    saturnHint = `${b} ni necha ga ko‘paytirsak ${a} bo‘ladi?`;
+    return { visualHtml: `<div style="font-size:28px;font-weight:900;color:#059669;margin:4px 0;">➗ ${a} ÷ ${b} = ?</div>`, prompt: `${a} ni ${b} ga teng bo‘ling:` };
+  }
+  if (sub === "square") {
+    const s = 3 + Math.floor(Math.random() * 7);
+    saturnAnswer = s * 4;
+    saturnHint = `Kvadratning 4 ta tomoni bor: ${s} + ${s} + ${s} + ${s} yoki 4 × ${s}!`;
+    return {
+      visualHtml: `<svg width="140" height="105" viewBox="0 0 140 105"><rect x="35" y="16" width="68" height="68" fill="#fef3c7" stroke="#d97706" stroke-width="3" rx="4"/><text x="69" y="12" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">${s} sm</text><text x="114" y="54" font-size="12" font-weight="bold" fill="#b45309">${s} sm</text></svg>`,
+      prompt: `Kvadratning tomoni ${s} sm. Perimetri (4 × tomon) necha sm?`
+    };
+  }
+  if (sub === "rect") {
+    const a = 4 + Math.floor(Math.random() * 6);
+    const b = 2 + Math.floor(Math.random() * 5);
+    saturnAnswer = a * b;
+    saturnHint = `Bo‘yini (${a}) eniga (${b}) ko‘paytiring: ${a} × ${b}!`;
+    return {
+      visualHtml: `<svg width="150" height="100" viewBox="0 0 150 100"><rect x="25" y="20" width="100" height="56" fill="#dbeafe" stroke="#2563eb" stroke-width="3" rx="4"/><text x="75" y="14" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">${a} sm</text><text x="131" y="52" font-size="12" font-weight="bold" fill="#1d4ed8">${b} sm</text></svg>`,
+      prompt: `To‘g‘ri to‘rtburchak bo‘yi ${a} sm, eni ${b} sm. Yuzi (a × b) necha sm²?`
+    };
+  }
+  if (sub === "tri") {
+    const x = 3 + Math.floor(Math.random() * 6);
+    const y = 3 + Math.floor(Math.random() * 6);
+    const z = 4 + Math.floor(Math.random() * 6);
+    saturnAnswer = x + y + z;
+    saturnHint = `Barcha 3 ta tomonni birga qo‘shing: ${x} + ${y} + ${z}!`;
+    return {
+      visualHtml: `<svg width="145" height="105" viewBox="0 0 145 105"><polygon points="72,12 22,88 122,88" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/><text x="36" y="48" font-size="12" font-weight="bold" fill="#15803d">${x}</text><text x="103" y="48" font-size="12" font-weight="bold" fill="#15803d">${y}</text><text x="72" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">${z} sm</text></svg>`,
+      prompt: `Uchburchak tomonlari ${x} sm, ${y} sm va ${z} sm. Perimetri necha sm?`
+    };
+  }
+  const r = 2 + Math.floor(Math.random() * 8);
+  saturnAnswer = r * 2;
+  saturnHint = `Diametr radiusdan 2 marta katta: 2 × ${r} yoki ${r} + ${r}!`;
+  return {
+    visualHtml: `<svg width="130" height="105" viewBox="0 0 130 105"><circle cx="65" cy="52" r="38" fill="#fce7f3" stroke="#db2777" stroke-width="3"/><line x1="65" y1="52" x2="103" y2="52" stroke="#be185d" stroke-width="2.5"/><circle cx="65" cy="52" r="3.5" fill="#be185d"/><text x="84" y="46" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">r=${r}</text></svg>`,
+    prompt: `Aylananing radiusi r = ${r} sm. Diametri (2 × r) necha sm?`
+  };
 }
 
 function renderSaturnView() {
@@ -1164,71 +1527,46 @@ function renderSaturnView() {
   const box = document.getElementById("saturnQuizBox");
   if (!box) return;
   const age = (typeof selectedChildAge !== "undefined" && selectedChildAge) ? selectedChildAge : 8;
+  const list = SATURN_TOPICS_META[saturnTopic] || SATURN_TOPICS_META.math;
+  if (!list.some(t => t.id === saturnSubTopic)) saturnSubTopic = list[0].id;
 
-  if (saturnTopic === "geom") {
-    const shapes = [
-      () => {
-        const s = 3 + Math.floor(Math.random() * 7);
-        saturnAnswer = s * 4;
-        return {
-          title: `Kvadratning tomoni ${s} sm. Perimetrini toping (4 × tomon):`,
-          svg: `<svg width="140" height="110" viewBox="0 0 140 110"><rect x="35" y="18" width="70" height="70" fill="#fef3c7" stroke="#d97706" stroke-width="3" rx="4"/><text x="70" y="13" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">${s} sm</text><text x="116" y="56" font-size="12" font-weight="bold" fill="#b45309">${s} sm</text></svg>`
-        };
-      },
-      () => {
-        const a = 4 + Math.floor(Math.random() * 6);
-        const b = 2 + Math.floor(Math.random() * 5);
-        saturnAnswer = a * b;
-        return {
-          title: `To‘g‘ri to‘rtburchakning bo‘yi ${a} sm, eni ${b} sm. Yuzini toping (${a} × ${b}):`,
-          svg: `<svg width="150" height="105" viewBox="0 0 150 105"><rect x="25" y="22" width="100" height="58" fill="#dbeafe" stroke="#2563eb" stroke-width="3" rx="4"/><text x="75" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">${a} sm</text><text x="132" y="55" font-size="12" font-weight="bold" fill="#1d4ed8">${b} sm</text></svg>`
-        };
-      },
-      () => {
-        const x = 3 + Math.floor(Math.random() * 7);
-        const y = 3 + Math.floor(Math.random() * 7);
-        const z = 4 + Math.floor(Math.random() * 7);
-        saturnAnswer = x + y + z;
-        return {
-          title: `Uchburchak tomonlari ${x} sm, ${y} sm va ${z} sm. Perimetrini toping:`,
-          svg: `<svg width="145" height="110" viewBox="0 0 145 110"><polygon points="72,15 22,92 122,92" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/><text x="38" y="52" font-size="12" font-weight="bold" fill="#15803d">${x}</text><text x="103" y="52" font-size="12" font-weight="bold" fill="#15803d">${y}</text><text x="72" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">${z} sm</text></svg>`
-        };
-      },
-      () => {
-        const r = 2 + Math.floor(Math.random() * 8);
-        saturnAnswer = r * 2;
-        return {
-          title: `Aylananing radiusi ${r} sm. Diametri necha sm? (2 × radius):`,
-          svg: `<svg width="130" height="110" viewBox="0 0 130 110"><circle cx="65" cy="55" r="40" fill="#fce7f3" stroke="#db2777" stroke-width="3"/><line x1="65" y1="55" x2="105" y2="55" stroke="#be185d" stroke-width="2.5"/><circle cx="65" cy="55" r="3.5" fill="#be185d"/><text x="84" y="49" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">r=${r}</text></svg>`
-        };
-      }
-    ];
-    const q = shapes[Math.floor(Math.random() * shapes.length)]();
-    box.innerHTML = `
-      <div style="text-align:center;">${q.svg}</div>
-      <div style="font-size:14.5px;font-weight:800;margin:6px 0;">📐 ${q.title}</div>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <input id="saturnAnsInput" type="number" class="cosmos-input" placeholder="Javobni yozing...">
-        <button class="cosmos-btn" onclick="checkSaturnAnswer()">Tekshirish</button>
+  const topicsHtml = `
+    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;text-align:left;">📚 Mavzuni tanlang:</div>
+    <div class="saturn-topics-grid">
+      ${list.map(t => `
+        <button class="topic-card-btn ${t.id === saturnSubTopic ? "active" : ""}" onclick="setSaturnSubTopic('${t.id}')" style="${t.id === saturnSubTopic ? "border-color:#f59e0b;box-shadow:0 4px 12px rgba(245,158,11,0.22);" : ""}">
+          <b>${t.label}</b>
+          <span>${t.sub}</span>
+        </button>`).join("")}
+    </div>`;
+
+  const guide = SATURN_GUIDES[saturnSubTopic];
+  const guideHtml = `
+    <div class="math-guide-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <b style="font-size:13px;color:#b45309;">💡 ${guide.title}</b>
+        <button class="chip-sm gold" onclick="speakSaturnGuide()">🔊 Tushuntirib ber</button>
       </div>
-      <div id="saturnFeedback" style="font-size:13px;font-weight:700;margin-top:8px;"></div>`;
-    return;
-  }
+      <div style="font-size:12px;line-height:1.4;">${guide.rule}</div>
+      <div style="font-size:11.5px;font-weight:800;color:#0369a1;">📌 ${guide.example}</div>
+    </div>`;
 
-  const maxN = age <= 8 ? 15 : 40;
-  const a = 3 + Math.floor(Math.random() * maxN);
-  const b = 2 + Math.floor(Math.random() * (age <= 8 ? 10 : 20));
-  const useMul = age >= 9 && Math.random() > 0.5;
-  saturnAnswer = useMul ? (a % 12 + 2) * (b % 9 + 2) : a + b;
-  const expr = useMul ? `${a % 12 + 2} × ${b % 9 + 2} = ?` : `${a} + ${b} = ?`;
+  const q = _buildSaturnProblem(saturnSubTopic, age);
   box.innerHTML = `
-    <div style="font-size:26px;font-weight:900;color:#d97706;margin:8px 0;">🔢 ${expr}</div>
-    <div style="display:flex;gap:8px;">
+    ${topicsHtml}
+    ${guideHtml}
+    <div style="text-align:center;">${q.visualHtml}</div>
+    <div style="font-size:14px;font-weight:800;margin:6px 0;">${q.prompt}</div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
       <input id="saturnAnsInput" type="number" class="cosmos-input" placeholder="Javobni yozing...">
       <button class="cosmos-btn" onclick="checkSaturnAnswer()">Tekshirish</button>
     </div>
-    <div id="saturnFeedback" style="font-size:13px;font-weight:700;margin-top:8px;"></div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
+      <div id="saturnFeedback" style="font-size:12.5px;font-weight:700;text-align:left;flex:1;"></div>
+      <button class="chip-sm" onclick="renderSaturnView()">🔄 Boshqa misol</button>
+    </div>`;
 }
+
 function checkSaturnAnswer() {
   const val = parseInt(document.getElementById("saturnAnsInput")?.value || "", 10);
   const fb = document.getElementById("saturnFeedback");
@@ -1237,24 +1575,29 @@ function checkSaturnAnswer() {
     addCoins(10, "Saturn masalasi yechildi!");
     setTimeout(renderSaturnView, 1100);
   } else {
-    if (fb) fb.innerHTML = `<span style="color:#d97706;">Yana bir bor urinib ko‘ring, kichik alloma! 💡</span>`;
+    if (fb) fb.innerHTML = `<span style="color:#d97706;">💡 Yo‘riqnoma: ${saturnHint}</span>`;
   }
 }
 
-/* ==================== YUPITER — KUN REJASI VA INTIZOM ==================== */
+/* ==================== YUPITER — KUN REJASI (VAQT + VAZIFA) ==================== */
 const DEFAULT_YUPITER_TASKS = [
-  { id: "yt1", text: "📚 20 daqiqa kitob o‘qish", done: false },
-  { id: "yt2", text: "🇬🇧 5 ta yangi inglizcha so‘z yodlash", done: false },
-  { id: "yt3", text: "🏃 Marsda sport mashqi bajarish", done: false },
-  { id: "yt4", text: "🔢 5 ta matematika misoli yechish", done: false }
+  { id: "yt1", time: "09:00", text: "📚 20 daqiqa kitob o‘qish", done: false },
+  { id: "yt2", time: "14:00", text: "🇬🇧 5 ta yangi inglizcha so‘z yodlash", done: false },
+  { id: "yt3", time: "16:30", text: "🏃 Marsda sport mashqi bajarish", done: false },
+  { id: "yt4", time: "19:00", text: "🔢 5 ta matematika misoli yechish", done: false }
 ];
-let yupiterTimer = null;
-let yupiterSec = 20 * 60;
 
 function getYupiterTasks() {
   try {
     const raw = JSON.parse(localStorage.getItem("alloma_yupiter_tasks") || "null");
-    if (Array.isArray(raw) && raw.length) return raw;
+    if (Array.isArray(raw) && raw.length) {
+      return raw.map(t => ({
+        id: t.id || ("yt_" + Math.random()),
+        time: t.time || "12:00",
+        text: t.text || "",
+        done: Boolean(t.done)
+      }));
+    }
   } catch (e) {}
   return DEFAULT_YUPITER_TASKS;
 }
@@ -1274,45 +1617,45 @@ function toggleYupiterTask(tid) {
 
 function addYupiterTask() {
   const inp = document.getElementById("yupiterNewTaskInput");
+  const timeInp = document.getElementById("yupiterTaskTime");
   const txt = (inp?.value || "").trim();
-  if (!txt) return;
+  const timeVal = (timeInp?.value || "").trim() || "16:00";
+  if (!txt) {
+    showCosmosToast("Iltimos, qilinadigan ishni yozing!");
+    inp?.focus();
+    return;
+  }
   const tasks = getYupiterTasks();
-  tasks.unshift({ id: "yt_" + Date.now(), text: txt, done: false });
-  localStorage.setItem("alloma_yupiter_tasks", JSON.stringify(tasks.slice(0, 15)));
+  tasks.push({ id: "yt_" + Date.now(), time: timeVal, text: txt, done: false });
+  tasks.sort((a, b) => (a.time || "23:59").localeCompare(b.time || "23:59"));
+  localStorage.setItem("alloma_yupiter_tasks", JSON.stringify(tasks.slice(0, 20)));
   inp.value = "";
+  renderYupiterView();
+  showCosmosToast(`⏰ ${timeVal} — rejangiz qo‘shildi!`);
+}
+
+function deleteYupiterTask(tid, ev) {
+  if (ev) ev.stopPropagation();
+  const tasks = getYupiterTasks().filter(t => t.id !== tid);
+  localStorage.setItem("alloma_yupiter_tasks", JSON.stringify(tasks));
   renderYupiterView();
 }
 
 function renderYupiterView() {
   const listBox = document.getElementById("yupiterTaskList");
-  if (listBox) {
-    listBox.innerHTML = getYupiterTasks().map(t => `
-      <div class="planner-task-row ${t.done ? "done" : ""}" onclick="toggleYupiterTask('${t.id}')">
-        <span style="font-size:18px;">${t.done ? "✅" : "⬜"}</span>
-        <span style="font-size:13.5px;font-weight:700;flex:1;">${attrEsc(t.text)}</span>
-      </div>`).join("");
+  if (!listBox) return;
+  const tasks = [...getYupiterTasks()].sort((a, b) => (a.time || "23:59").localeCompare(b.time || "23:59"));
+  if (!tasks.length) {
+    listBox.innerHTML = `<p class="sub-muted" style="text-align:center;font-size:12.5px;padding:12px;">Hozircha reja yo‘q — yuqorida vaqt va ish qo‘shing!</p>`;
+    return;
   }
-  const disp = document.getElementById("yupiterTimerDisp");
-  if (disp) {
-    const m = String(Math.floor(yupiterSec / 60)).padStart(2, "0");
-    const s = String(yupiterSec % 60).padStart(2, "0");
-    disp.textContent = `${m}:${s}`;
-  }
-}
-function startYupiterTimer() {
-  clearInterval(yupiterTimer);
-  yupiterTimer = setInterval(() => {
-    yupiterSec = Math.max(0, yupiterSec - 1);
-    renderYupiterView();
-    if (yupiterSec === 0) {
-      clearInterval(yupiterTimer);
-      addCoins(30, "20 daqiqalik reja bajarildi!");
-      yupiterSec = 20 * 60;
-    }
-  }, 1000);
-}
-function pauseYupiterTimer() {
-  clearInterval(yupiterTimer);
+  listBox.innerHTML = tasks.map(t => `
+    <div class="planner-task-row ${t.done ? "done" : ""}" onclick="toggleYupiterTask('${t.id}')">
+      <span style="font-size:18px;">${t.done ? "✅" : "⬜"}</span>
+      <span class="planner-time-badge">⏰ ${attrEsc(t.time)}</span>
+      <span style="font-size:13.5px;font-weight:700;flex:1;">${attrEsc(t.text)}</span>
+      <button class="planner-del-btn" onclick="deleteYupiterTask('${t.id}', event)" aria-label="O'chirish">🗑️</button>
+    </div>`).join("");
 }
 
 /* ==================== MERKURIY — 16 TA KELAJAK KASBLARI & 1 DAQIQALIK ANIMATSION VIDEO ==================== */
@@ -1448,6 +1791,9 @@ function openCareerVideo(careerId) {
   careerVidPlaying = true;
   careerVidLastTs = performance.now();
 
+  const browserWrap = document.getElementById("careersBrowserWrap");
+  if (browserWrap) browserWrap.style.display = "none";
+
   const box = document.getElementById("careerVideoPlayerBox");
   if (box) {
     box.style.display = "flex";
@@ -1487,6 +1833,8 @@ function closeCareerVideo() {
   if (typeof stopAllSpeech === "function") stopAllSpeech(false);
   const box = document.getElementById("careerVideoPlayerBox");
   if (box) box.style.display = "none";
+  const browserWrap = document.getElementById("careersBrowserWrap");
+  if (browserWrap) browserWrap.style.display = "flex";
 }
 
 function stepCareerVideoCanvas(now) {
