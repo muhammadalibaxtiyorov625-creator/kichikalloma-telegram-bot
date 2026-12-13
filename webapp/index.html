@@ -44,29 +44,29 @@
     .top-nav {
       position: relative;
       background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);
-      padding: 8px 12px;
+      padding: 7px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px;
       border-bottom: 2px solid #fef08a;
       box-shadow: 0 3px 12px rgba(245, 158, 11, 0.1);
       z-index: 10;
-      min-height: 56px;
+      min-height: 52px;
     }
 
     .nav-left {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 4px;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       margin-left: auto;
       flex-shrink: 0;
     }
@@ -74,14 +74,14 @@
     .nav-btn {
       background: #fffbeb;
       border: 1.5px solid #fde68a;
-      border-radius: 12px;
+      border-radius: 11px;
       color: #92400e;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 31px;
+      height: 31px;
       padding: 0;
       flex-shrink: 0;
       transition: transform 0.15s, background 0.15s;
@@ -95,11 +95,12 @@
       display: flex;
       align-items: center;
       pointer-events: none;
+      min-width: 0;
     }
 
     .nav-logo {
-      height: 34px;
-      max-width: 126px;
+      height: 27px;
+      max-width: 88px;
       object-fit: contain;
       display: block;
     }
@@ -491,10 +492,10 @@
       background: linear-gradient(135deg, #fffbeb, #fef3c7);
       border: 1.5px solid #fbbf24;
       color: #92400e;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 14px;
+      padding: 4px 7px;
+      border-radius: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -834,13 +835,16 @@
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       border: none;
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 14px;
+      width: 31px;
+      height: 31px;
+      padding: 0;
+      border-radius: 11px;
       cursor: pointer;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       white-space: nowrap;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
@@ -1314,94 +1318,86 @@
     </div>
   </div>
 
-  <!-- ==================== 1. ASOSIY KOSMIK HUB (8 SAYYORA + AVATAR + KUTUBXONA) ==================== -->
+  <!-- ==================== 1. ASOSIY TELEFON-USLUBIDAGI ILOVALAR EKRANI ==================== -->
   <div class="app-view active" id="hubView">
     <div class="cosmos-scroll">
       <div class="hub-hero-card">
-        <div class="avatar-stage" id="hubAvatarStage" onclick="openAppView('veneraView')" style="cursor:pointer;" title="Kiyim almashtirish"></div>
+        <div class="avatar-stage" id="hubAvatarStage" onclick="openAppView('profileView')" style="cursor:pointer;" title="Profilim"></div>
         <div class="hub-hero-info">
           <h2 id="hubHeroTitle">Salom, kichik allomam! 🌟</h2>
-          <p>Sayyoralarni tanlang, tanga yig‘ing va kiyimlar sotib oling!</p>
+          <p>Ilovani tanlang, tanga yig‘ing va yangi kiyimlar oling!</p>
           <div class="hub-mini-badges">
-            <span class="hub-badge" id="hubCoinBadge">🪙 120 Gold Coin</span>
-            <span class="hub-badge" id="hubOutfitBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🛍️ Venera do‘koni</span>
+            <span class="hub-badge" id="hubCoinBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🪙 120 Gold Coin</span>
+            <span class="hub-badge" onclick="openAppView('profileView')" style="cursor:pointer;">👤 Profilim</span>
+            <span class="hub-badge" id="hubOutfitBadge" onclick="openAppView('veneraView')" style="cursor:pointer;">🛍️ Do‘kon</span>
           </div>
         </div>
       </div>
 
-      <div class="cosmic-stage-card">
-        <div class="cosmic-stars"></div>
-        <div class="cosmic-stage-head">
-          <h3>🪐 KICHIK ALLOMA — 8 TA MO‘JIZAVIY SAYYORA</h3>
-          <p>Sayyora ustiga bosing va olamiga kiring! ✨</p>
-        </div>
-        <div class="cosmic-planets-map">
-          <button class="cosmic-planet-btn" style="--float-delay:0s;--pglow:rgba(56,189,248,0.55);" onclick="openYerAiChat()">
-            <div class="cosmic-planet-orb"><img src="planets/yer.png" alt="Yer"></div>
-            <b>Yer</b>
-            <span>Kognitiv ta'lim</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:0.45s;--pglow:rgba(249,115,22,0.55);" onclick="openAppView('marsView')">
-            <div class="cosmic-planet-orb"><img src="planets/mars.png" alt="Mars"></div>
-            <b>Mars</b>
-            <span>Jismoniy faollik</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:0.9s;--pglow:rgba(59,130,246,0.58);" onclick="openAppView('uranView')">
-            <div class="cosmic-planet-orb"><img src="planets/uran.png" alt="Uran"></div>
-            <b>Uran</b>
-            <span>Ingliz tili</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:1.35s;--pglow:rgba(244,114,182,0.58);" onclick="openAppView('veneraView')">
-            <div class="cosmic-planet-orb"><img src="planets/venera.png" alt="Venera"></div>
-            <b>Venera</b>
-            <span>Oltin tangalar</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:0.25s;--pglow:rgba(99,102,241,0.58);" onclick="openAppView('neptunView')">
-            <div class="cosmic-planet-orb"><img src="planets/neptun.png" alt="Neptun"></div>
-            <b>Neptun</b>
-            <span>Emotsional ong</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:0.7s;--pglow:rgba(245,158,11,0.58);" onclick="openAppView('saturnView')">
-            <div class="cosmic-planet-orb"><img src="planets/saturn.png" alt="Saturn"></div>
-            <b>Saturn</b>
-            <span>Matematika &amp; Mantiq</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:1.15s;--pglow:rgba(168,85,247,0.58);" onclick="openAppView('merkuriyView')">
-            <div class="cosmic-planet-orb"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
-            <b>Merkuriy</b>
-            <span>Kelajak kasblari</span>
-          </button>
-
-          <button class="cosmic-planet-btn" style="--float-delay:1.6s;--pglow:rgba(250,204,21,0.55);" onclick="openAppView('yupiterView')">
-            <div class="cosmic-planet-orb"><img src="planets/yupiter.png" alt="Yupiter"></div>
-            <b>Yupiter</b>
-            <span>Taym-menejment</span>
-          </button>
-        </div>
+      <div class="phone-home-header">
+        <span>📱 Ilovalar va Sayyoralar</span>
+        <span style="opacity:0.75;">12 ta mini ilova ✨</span>
       </div>
 
-      <div class="cosmos-grid">
-
-        <button class="planet-tile" onclick="openAppView('libraryView')">
-          <div class="planet-tile-thumb">📚</div>
-          <div class="planet-tile-body">
-            <b>📚 Kutubxona</b>
-            <span>Kitoblar: ham o‘qi, ham eshit!</span>
-          </div>
+      <div class="phone-apps-grid">
+        <button class="phone-app-item" onclick="openYerAiChat()">
+          <div class="phone-app-icon space-icon" style="--float-delay:0s;"><img src="planets/yer.png" alt="Yer"></div>
+          <span class="phone-app-label">AI Ustoz</span>
         </button>
 
-        <button class="planet-tile featured-wide" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;" onclick="openTranslatorModal()">
-          <div class="planet-tile-thumb" style="background:#ffffff;">🌐</div>
-          <div class="planet-tile-body">
-            <b style="color:#1e3a8a;">🌐 Tarjimon + Kartochka</b>
-            <span style="color:#1d4ed8;">Istalgan tilga tarjima, talaffuz ovozi va chiroyli rasm kartochka</span>
-          </div>
+        <button class="phone-app-item" onclick="openAppView('uranView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:0.4s;"><img src="planets/uran.png" alt="Uran"></div>
+          <span class="phone-app-label">Ingliz &amp; Lug‘at</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('libraryView')">
+          <div class="phone-app-icon" style="background:linear-gradient(135deg,#34d399,#059669);color:#fff;">📚</div>
+          <span class="phone-app-label">Kitoblar</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openTranslatorModal()">
+          <div class="phone-app-icon" style="background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff;">🌐</div>
+          <span class="phone-app-label">Tarjimon</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('marsView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:0.8s;"><img src="planets/mars.png" alt="Mars"></div>
+          <span class="phone-app-label">Sport (Mars)</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('saturnView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:1.2s;"><img src="planets/saturn.png" alt="Saturn"></div>
+          <span class="phone-app-label">Matematika</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('veneraView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:0.2s;"><img src="planets/venera.png" alt="Venera"></div>
+          <span class="phone-app-label">Do‘kon</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('neptunView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:0.6s;"><img src="planets/neptun.png" alt="Neptun"></div>
+          <span class="phone-app-label">Kayfiyat</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('yupiterView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:1.0s;"><img src="planets/yupiter.png" alt="Yupiter"></div>
+          <span class="phone-app-label">Taymer</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('merkuriyView')">
+          <div class="phone-app-icon space-icon" style="--float-delay:1.4s;"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
+          <span class="phone-app-label">Ijod &amp; Kasb</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAiStoryQuick()">
+          <div class="phone-app-icon" style="background:linear-gradient(135deg,#c084fc,#7c3aed);color:#fff;">✨</div>
+          <span class="phone-app-label">Ertak Yoz</span>
+        </button>
+
+        <button class="phone-app-item" onclick="openAppView('profileView')">
+          <div class="phone-app-icon" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff;">👤</div>
+          <span class="phone-app-label">Profilim</span>
         </button>
       </div>
     </div>
@@ -1478,18 +1474,18 @@
     </div>
   </div>
 
-  <!-- ==================== 4. URAN — INGLIZ TILI (0 DAN / BEGINNER / ELEMENTARY + LUG'AT + QIDIRISH) ==================== -->
+  <!-- ==================== 4. URAN — INGLIZ TILI & LUG'AT (2 XIL DARAJA + LUG'AT + SAQLANGAN) ==================== -->
   <div class="app-view" id="uranView">
     <div class="sub-header">
       <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
-      <div class="sub-title">🔵 Uran — Ingliz Tili</div>
+      <div class="sub-title">🔵 Ingliz Tili &amp; Lug‘at</div>
       <span style="width:48px;"></span>
     </div>
     <div class="cosmos-scroll">
       <div class="tab-row" id="uranTabs">
-        <button class="tab-pill active" data-tab="lessons" onclick="setUranTab('lessons')">📚 Darslar (0 dan)</button>
-        <button class="tab-pill" data-tab="dict" onclick="setUranTab('dict')">🔍 Lug‘at &amp; Qidirish</button>
-        <button class="tab-pill" data-tab="saved" onclick="setUranTab('saved')">⭐ Saqlangan so‘zlar</button>
+        <button class="tab-pill active" data-tab="lessons" onclick="setUranTab('lessons')">📚 Darslar (2 daraja)</button>
+        <button class="tab-pill" data-tab="dict" onclick="setUranTab('dict')">📖 Lug‘at &amp; Qidirish</button>
+        <button class="tab-pill" data-tab="saved" onclick="setUranTab('saved')">⭐ Saqlangan</button>
       </div>
       <div id="uranBody" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
@@ -1623,7 +1619,7 @@
     </div>
   </div>
 
-  <!-- ==================== 10. KUTUBXONA — KITOBLAR (O'QISH VA OVOZDA ESHITISH) ==================== -->
+  <!-- ==================== 10. KUTUBXONA — KITOBLAR (O'ZBEKCHA, INGLIZCHA, RUSCHA • O'QISH VA ESHITISH) ==================== -->
   <div class="app-view" id="libraryView">
     <div class="sub-header">
       <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
@@ -1631,24 +1627,59 @@
       <span style="width:48px;"></span>
     </div>
     <div class="cosmos-scroll">
+      <div class="tab-row" id="libraryLangTabs">
+        <button class="tab-pill active" data-lang="all" onclick="setLibraryLang('all')">🌐 Barchasi</button>
+        <button class="tab-pill" data-lang="uz" onclick="setLibraryLang('uz')">🇺🇿 O‘zbekcha</button>
+        <button class="tab-pill" data-lang="en" onclick="setLibraryLang('en')">🇬🇧 English</button>
+        <button class="tab-pill" data-lang="ru" onclick="setLibraryLang('ru')">🇷🇺 Русский</button>
+      </div>
+
       <div class="sub-panel" style="display:flex;flex-direction:column;gap:8px;">
-        <b style="font-size:13.5px;">✨ AI Yangi Hikoya Yozib Bersin:</b>
+        <b style="font-size:13.5px;">✨ AI Yangi Hikoya Yozib Bersin (o‘qish &amp; eshitish):</b>
         <div style="display:flex;gap:6px;">
           <input id="aiStoryTopicInput" class="cosmos-input" placeholder="Mavzu yozing (masalan: Aqlli sher va quyosh)">
-          <button class="cosmos-btn" onclick="generateAiStoryInLibrary()">✨ Yozish</button>
+          <select id="aiStoryLangSelect" class="cosmos-input" style="max-width:108px;flex:0 0 108px;">
+            <option value="uz">🇺🇿 Uzb</option>
+            <option value="en">🇬🇧 Eng</option>
+            <option value="ru">🇷🇺 Rus</option>
+          </select>
         </div>
+        <button class="cosmos-btn" onclick="generateAiStoryInLibrary()">✨ Hikoya Yozish va Eshitish</button>
       </div>
 
       <div id="libraryReaderBox" class="sub-panel" style="display:none;">
         <h3 id="readerTitle" style="font-size:16px;font-weight:900;margin-bottom:8px;"></h3>
         <div id="readerBody" class="book-text-body"></div>
         <div class="lesson-actions" style="margin-top:12px;">
-          <button class="cosmos-btn cosmos-btn-blue" onclick="listenBookNow()">🔊 Ovozda eshitish</button>
+          <button class="cosmos-btn cosmos-btn-blue" onclick="listenBookNow()">🔊 O‘z tilida eshitish</button>
           <button class="cosmos-btn cosmos-btn-green" onclick="markCurrentBookDone()">✅ O‘qib bo‘ldim (+25 🪙)</button>
         </div>
       </div>
 
       <div id="libraryBookList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. PROFILIM — AVATAR, YUTUQLAR & SOZLAMALAR ==================== -->
+  <div class="app-view" id="profileView">
+    <div class="sub-header">
+      <button class="sub-back-btn" onclick="goHomeHub()">← Bosh sahifa</button>
+      <div class="sub-title">👤 Mening Profilim</div>
+      <span style="width:48px;"></span>
+    </div>
+    <div class="cosmos-scroll">
+      <div class="hub-hero-card">
+        <div class="avatar-stage" id="profileAvatarStage"></div>
+        <div class="hub-hero-info">
+          <h2 id="profileUserName">Kichik Alloma 🌟</h2>
+          <p id="profileMetaLine">8 yosh • O‘g‘il bola</p>
+          <div class="hub-mini-badges">
+            <button class="hub-badge" onclick="reopenOnboarding()" style="cursor:pointer;">✏️ Yosh/Jinsni o‘zgartirish</button>
+            <button class="hub-badge" onclick="openAppView('veneraView')" style="cursor:pointer;">🛍️ Kiyim almashtirish</button>
+          </div>
+        </div>
+      </div>
+      <div class="profile-stats-grid" id="profileStatsGrid"></div>
     </div>
   </div>
 
@@ -2541,7 +2572,7 @@
     }
 
     // Matnni tabiiy Neural ovozga aylantirish (AI Antigravity /api/tts -> zaxira backend)
-    async function getSpeechAudioUrl(text) {
+    async function getSpeechAudioUrl(text, lang = "auto") {
       const clean = String(text || "").replace(/<[^>]+>/g, '').trim();
       if (!clean || clean.length < 2) return null;
 
@@ -2556,7 +2587,7 @@
             signal: controller.signal,
             body: JSON.stringify({
               text: clean,
-              language: "auto",
+              language: lang || "auto",
               voice: selectedVoice,
               child_age: selectedChildAge || 8,
               child_gender: selectedChildGender || "male"
@@ -3052,33 +3083,35 @@
       }
     }
 
-    function speakCustomText(text, btnId = null) {
-      getSpeechAudioUrl(text).then(url => {
+    function speakCustomText(text, btnId = null, lang = "auto") {
+      getSpeechAudioUrl(text, lang).then(url => {
         if (url) {
           if (btnId) bubbleAudioMap.set(btnId, url);
           playStudioAudio(url, btnId);
         } else {
-          speakWithWebSpeech(text, btnId);
+          speakWithWebSpeech(text, btnId, lang);
         }
       }).catch(() => {
-        speakWithWebSpeech(text, btnId);
+        speakWithWebSpeech(text, btnId, lang);
       });
     }
 
-    function speakWithWebSpeech(text, btnId = null) {
+    function speakWithWebSpeech(text, btnId = null, lang = "uz-UZ") {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const clean = text.replace(/<[^>]+>/g, '').replace(/[\u{1F300}-\u{1F9FF}]/gu, '').replace(/[*#_~]/g, '').trim();
       if (!clean) return;
 
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = 'uz-UZ';
+      const normLang = lang === "en" ? "en-US" : (lang === "ru" ? "ru-RU" : (lang === "uz" || lang === "auto" ? "uz-UZ" : lang));
+      utter.lang = normLang;
       utter.pitch = 1.0;
       utter.rate = 0.96;
 
       const voices = window.speechSynthesis.getVoices();
-      const boyVoice = voices.find(v => v.lang.startsWith('uz') || v.lang.startsWith('tr') || (v.name && v.name.toLowerCase().includes('male')));
-      if (boyVoice) utter.voice = boyVoice;
+      const shortLang = normLang.split('-')[0];
+      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(shortLang)) || voices.find(v => v.lang.startsWith('uz') || v.lang.startsWith('tr') || (v.name && v.name.toLowerCase().includes('male')));
+      if (matchedVoice) utter.voice = matchedVoice;
 
       utter.onstart = () => {
         isCurrentlySpeaking = true;

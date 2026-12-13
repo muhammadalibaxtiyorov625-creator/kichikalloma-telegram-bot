@@ -171,6 +171,37 @@ function openAppView(viewId) {
   if (viewId === "yupiterView") renderYupiterView();
   if (viewId === "merkuriyView") renderMerkuriyView();
   if (viewId === "libraryView") renderLibraryView();
+  if (viewId === "profileView") renderProfileView();
+}
+
+function openAiStoryQuick() {
+  openAppView("libraryView");
+  setTimeout(() => document.getElementById("aiStoryTopicInput")?.focus(), 200);
+}
+
+function renderProfileView() {
+  const age = (typeof selectedChildAge !== "undefined" && selectedChildAge) ? selectedChildAge : 8;
+  const gender = (typeof selectedChildGender !== "undefined" && selectedChildGender) ? selectedChildGender : "male";
+  const stage = document.getElementById("profileAvatarStage");
+  if (stage) stage.innerHTML = buildAvatarSvg(gender, age, getEquippedItems());
+  const nameEl = document.getElementById("profileUserName");
+  if (nameEl) nameEl.textContent = gender === "female" ? `Zukko Malika (${age} yosh) 🌟` : `Polvon Alloma (${age} yosh) 🚀`;
+  const metaEl = document.getElementById("profileMetaLine");
+  if (metaEl) metaEl.textContent = `${age} yosh • ${gender === "female" ? "Qiz bola (Madina ovozi)" : "O‘g‘il bola (Sardor ovozi)"}`;
+
+  const grid = document.getElementById("profileStatsGrid");
+  if (grid) {
+    const coins = getCoins();
+    const lessonsDone = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_LESSONS) || "[]").length;
+    const booksDone = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_BOOKS) || "[]").length;
+    const wordsCount = getSavedWords().length;
+    grid.innerHTML = `
+      <div class="profile-stat-card"><b>🪙 ${coins}</b><span>Gold Coinlar</span></div>
+      <div class="profile-stat-card"><b>📘 ${lessonsDone}</b><span>Ingliz darslari</span></div>
+      <div class="profile-stat-card"><b>📚 ${booksDone}</b><span>O‘qilgan kitoblar</span></div>
+      <div class="profile-stat-card"><b>⭐ ${wordsCount}</b><span>Saqlangan so‘zlar</span></div>
+    `;
+  }
 }
 
 function goHomeHub() {
@@ -280,30 +311,27 @@ function unequipStoreSlot(slot) {
   refreshAvatarAndProfile();
 }
 
-/* ==================== URAN INGLIZ TILI (0 DAN / BEGINNER / ELEMENTARY + LUG'AT + QIDIRISH + SAQLANGAN) ==================== */
+/* ==================== URAN INGLIZ TILI & LUG'AT (2 XIL DARAJA + LUG'AT + QIDIRISH + SAQLANGAN) ==================== */
 let uranTab = "lessons";
-let uranLevel = "zero";
+let uranLevel = "beginner";
 
 const URAN_LESSONS = {
-  zero: [
-    { id: "z1", title: "Alifbo 1-qism (A – F)", en: "Apple, Ball, Cat, Dog, Egg, Fish", uz: "0 dan boshlash: A [ey] — Olma, B [bi] — Koptok, C [si] — Mushuk, D [di] — Kuchuk, E [i] — Tuxum, F [ef] — Baliq" },
-    { id: "z2", title: "Salomlashish (Greetings)", en: "Hello! Good morning! How are you?", uz: "Salom! Xayrli tong! Qalaysiz? — Ingliz tilida ilk tanishuv so‘zlari." },
-    { id: "z3", title: "Sonlar (1 dan 5 gacha)", en: "One, Two, Three, Four, Five", uz: "Bir (One), Ikki (Two), Uch (Three), To‘rt (Four), Besh (Five)." },
-    { id: "z4", title: "Ranglar (Basic Colors)", en: "Red, Blue, Yellow, Green", uz: "Qizil (Red), Ko‘k (Blue), Sariq (Yellow), Yashil (Green)." }
-  ],
   beginner: [
-    { id: "b1", title: "Oila a’zolari (My Family)", en: "Mother, Father, Brother, Sister", uz: "Ona, Ota, Aka/Uka, Opa/Singil. Namuna: 'I love my family!'" },
-    { id: "b2", title: "Hayvonlar (Animals)", en: "Lion, Elephant, Rabbit, Bird", uz: "Sher, Fil, Quyon, Qush. Namuna: 'The bird can fly!'" },
-    { id: "b3", title: "O‘zim haqimda (About Me)", en: "My name is Ali. I am eight years old.", uz: "Mening ismim Ali. Men sakkiz yoshdaman." },
-    { id: "b4", title: "Maktab buyumlari", en: "Book, Pen, Pencil, Notebook, School", uz: "Kitob, Ruchka, Qalam, Daftar, Maktab." }
+    { id: "b0_1", title: "Alifbo va Ilk So‘zlar (0 dan)", en: "Apple, Ball, Cat, Dog, Sun, Book", uz: "Olma, Koptok, Mushuk, Kuchuk, Quyosh, Kitob — 0 dan boshlovchilar uchun." },
+    { id: "b0_2", title: "Salomlashish (Greetings)", en: "Hello! Good morning! How are you? I am great!", uz: "Salom! Xayrli tong! Qalaysiz? Men a’loman!" },
+    { id: "b0_3", title: "Sonlar va Ranglar", en: "One, Two, Three, Four, Five. Red, Blue, Yellow, Green", uz: "1 dan 5 gacha sonlar va asosiy ranglar." },
+    { id: "b0_4", title: "Oila a’zolari (My Family)", en: "Mother, Father, Brother, Sister. I love my family!", uz: "Ona, Ota, Aka/Uka, Opa/Singil — Men oilamni yaxshi ko‘raman!" },
+    { id: "b0_5", title: "Hayvonlar (Animals)", en: "Lion, Elephant, Rabbit, Bird. The bird can fly!", uz: "Sher, Fil, Quyon, Qush — Qush ucha oladi!" }
   ],
   elementary: [
     { id: "e1", title: "Kundalik fe’llar (Daily Verbs)", en: "Wake up, Study, Play, Read, Sleep", uz: "Uyg‘onmoq, O‘qimoq, O‘ynamoq, Kitob o‘qimoq, Uxlamoq." },
-    { id: "e2", title: "Koinot so‘zlari (Space)", en: "Planet, Star, Moon, Rocket, Sun", uz: "Sayyora, Yulduz, Oy, Raketa, Quyosh. Namuna: 'Earth is our home planet!'" },
-    { id: "e3", title: "Savol berish (Questions)", en: "Where do you live? What time is it?", uz: "Qayerda yashaysiz? Soat necha bo‘ldi?" },
-    { id: "e4", title: "Dialog amaliyoti", en: "Can you help me, please? Yes, of course!", uz: "Iltimos, menga yordam bera olasizmi? Ha, albatta!" }
+    { id: "e2", title: "Koinot so‘zlari (Space)", en: "Planet, Star, Moon, Rocket. Earth is our home planet!", uz: "Sayyora, Yulduz, Oy, Raketa — Yer bizning uy sayyoramiz!" },
+    { id: "e3", title: "Savol berish (Questions)", en: "Where do you live? What time is it? What is your favorite book?", uz: "Qayerda yashaysiz? Soat necha bo‘ldi? Sevimli kitobingiz qaysi?" },
+    { id: "e4", title: "Dialog amaliyoti (Dialogue)", en: "Can you help me, please? Yes, of course! Thank you very much!", uz: "Iltimos, menga yordam bera olasizmi? Ha, albatta! Katta rahmat!" },
+    { id: "e5", title: "Kelajak orzulari (Future Dreams)", en: "I want to be an astronaut and explore the stars!", uz: "Men kosmonavt bo‘lib yulduzlarni o‘rganishni xohlayman!" }
   ]
 };
+URAN_LESSONS.zero = URAN_LESSONS.beginner;
 
 function getSavedWords() {
   try { return JSON.parse(localStorage.getItem(COSMOS_STORAGE.SAVED_WORDS) || "[]"); } catch (e) { return []; }
@@ -419,12 +447,11 @@ function renderUranBody() {
 
   if (uranTab === "lessons") {
     const done = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_LESSONS) || "[]");
-    const items = URAN_LESSONS[uranLevel] || URAN_LESSONS.zero;
+    const items = URAN_LESSONS[uranLevel] || URAN_LESSONS.beginner;
     body.innerHTML = `
       <div class="tab-row">
-        <button class="tab-pill ${uranLevel === "zero" ? "active" : ""}" onclick="setUranLevel('zero')">🌱 0 dan boshlash</button>
-        <button class="tab-pill ${uranLevel === "beginner" ? "active" : ""}" onclick="setUranLevel('beginner')">🚀 Beginner</button>
-        <button class="tab-pill ${uranLevel === "elementary" ? "active" : ""}" onclick="setUranLevel('elementary')">⚡ Elementary</button>
+        <button class="tab-pill ${uranLevel === "beginner" || uranLevel === "zero" ? "active" : ""}" onclick="setUranLevel('beginner')">🌱 Beginner (0 dan)</button>
+        <button class="tab-pill ${uranLevel === "elementary" ? "active" : ""}" onclick="setUranLevel('elementary')">🚀 Elementary</button>
       </div>
       ${items.map(l => {
         const isDone = done.includes(l.id);
@@ -753,46 +780,99 @@ function stopMarsWorkout(withChime = true) {
   if (cnt) cnt.textContent = "Tayyor! Boshlashni bosing 🏃";
 }
 
-/* ==================== KUTUBXONA — KITOBLAR & BUYUK ALLOMALAR (#6 + O'QISH / OVOZDA ESHITISH) ==================== */
+/* ==================== KUTUBXONA — O'ZBEKCHA, INGLIZCHA, RUSCHA KITOBLAR (O'QISH & O'Z TILIDA ESHITISH) ==================== */
+let libraryLangFilter = "all";
 const LIBRARY_BOOKS = [
   {
     id: "book_ulugbek",
-    tag: "🔭 Buyuk Alloma",
+    lang: "uz",
+    tag: "🇺🇿 O‘zbekcha • Alloma",
     title: "Mirzo Ulug‘bek va Yulduzlar",
-    summary: "Samarqandda ulkan rasadxona qurib, 1018 ta yulduzni sanagan olim bobomiz haqida.",
-    text: "Bundan qariyb olti yuz yil avval Samarqandda Mirzo Ulug‘bek ismli buyuk olim yashagan. U bolaligidan osmonga qarab: Yulduzlar nega miltillaydi, sayyoralar qayerga uchadi, deb o‘ylardi. Katta bo‘lgach, u ulkan rasadxona qurdi va o‘sha davrning eng aniq yulduzlar xaritasini yaratdi. Hatto Oy sirtidagi kraterlardan biriga Ulug‘bek nomi berilgan!"
+    summary: "Samarqandda rasadxona qurib, 1018 ta yulduzni sanagan olim bobomiz haqida.",
+    text: "Bundan qariyb olti yuz yil avval Samarqandda Mirzo Ulug‘bek ismli buyuk olim yashagan. U bolaligidan osmonga qarab: Yulduzlar nega miltillaydi, sayyoralar qayerga uchadi, deb o‘ylardi. Katta bo‘lgach, u ulkan rasadxona qurdi va o‘sha davrning eng aniq yulduzlar xaritasini yaratdi."
   },
   {
     id: "book_xorazmiy",
-    tag: "🧮 Matematika & IT",
+    lang: "uz",
+    tag: "🇺🇿 O‘zbekcha • Matematika",
     title: "Al-Xorazmiy va Algoritm Siri",
-    summary: "Bugungi kompyuter va telefonlar ishlatadigan 'Algoritm' so‘zi qanday paydo bo‘lgan?",
-    text: "Siz hozir ishlatayotgan telefon va kompyuterlarning barchasi Algoritm qoidalari asosida ishlaydi. Bu so‘z bizning buyuk ajdodimiz Muhammad ibn Muso al-Xorazmiy nomidan kelib chiqqan! Al-Xorazmiy nol raqamini hamda Algebra fanini dunyoga tanitgan. Shuning uchun uni zamonaviy informatika va matematika otasi deyishadi."
-  },
-  {
-    id: "book_ibnsino",
-    tag: "🩺 Tibbiyot & Tabiat",
-    title: "Ibn Sino va Tabiat Shifosi",
-    summary: "Buxorolik zukko bola qanday qilib dunyoga mashhur shifokor bo‘lib yetishgan?",
-    text: "Abu Ali ibn Sino Buxoro yaqinidagi Afshona qishlog‘ida tug‘ilgan. U juda ko‘p kitob o‘qir, gul va giyohlarning xususiyatlarini sinchiklab o‘rganardi. Ibn Sino inson sog‘lom bo‘lishi uchun toza havo, harakat, yaxshi kayfiyat va to‘g‘ri ovqatlanish eng katta dori ekanini yozib qoldirgan."
+    summary: "Kompyuter va telefonlar ishlatadigan 'Algoritm' so‘zi qanday paydo bo‘lgan?",
+    text: "Siz hozir ishlatayotgan telefon va kompyuterlarning barchasi Algoritm qoidalari asosida ishlaydi. Bu so‘z bizning buyuk ajdodimiz Muhammad ibn Muso al-Xorazmiy nomidan kelib chiqqan! Al-Xorazmiy nol raqamini hamda Algebra fanini dunyoga tanitgan."
   },
   {
     id: "book_fox",
-    tag: "🦊 Sehrli Ertak",
+    lang: "uz",
+    tag: "🇺🇿 O‘zbekcha • Ertak",
     title: "Zukko Tulkicha va Sehrli Kitob",
-    summary: "O‘rmonda topilgan tilladan yasalgan kitobning sirini ochgan kichik tulkicha hikoyasi.",
-    text: "Bir kuni kichik Zukko tulkicha o‘rmon chetida yaltirab turgan sehrli kitobni topib oldi. Kitobni ochsa, har bir sahifada savol yozilgan ekan: Quyosh nima uchun issiq, suv nega oqadi? Tulkicha har safar to‘g‘ri javob topsa, o‘rmondagi barcha daraxtlar kumush chiroqdek porlab ketar ekan. Shunda u bilibdiki, haqiqiy xazina — bu bilim ekan!"
+    summary: "O‘rmonda tilladan yasalgan kitobni topgan kichik tulkicha hikoyasi.",
+    text: "Bir kuni kichik Zukko tulkicha o‘rmon chetida yaltirab turgan sehrli kitobni topib oldi. Kitobni ochsa, har bir sahifada savol yozilgan ekan. Tulkicha har safar to‘g‘ri javob topsa, o‘rmondagi barcha daraxtlar kumush chiroqdek porlab ketar ekan!"
+  },
+  {
+    id: "book_en_astronaut",
+    lang: "en",
+    tag: "🇬🇧 English • Space Story",
+    title: "The Little Astronaut and the Moon",
+    summary: "Kichik kosmonavt Leo va Oy sirlari haqida sodda inglizcha hikoya.",
+    text: "One night, little Leo built a silver rocket in his room. Whoosh! He flew past shining stars and landed softly on the smiling Moon. The Moon said: Keep reading books, Leo, because knowledge is the fastest rocket in the universe!"
+  },
+  {
+    id: "book_en_lion",
+    lang: "en",
+    tag: "🇬🇧 English • Animal Tale",
+    title: "Leo the Curious Lion",
+    summary: "Har kuni yangi inglizcha so‘zlar o‘rganishni yaxshi ko‘radigan quvnoq shervacha.",
+    text: "In a sunny green forest lived a young lion named Leo. Every morning he asked his friends new questions: Why is the sky blue? How do birds sing? By sharing kindness and learning together, Leo became the wisest and happiest friend in the forest."
+  },
+  {
+    id: "book_en_apple",
+    lang: "en",
+    tag: "🇬🇧 English • Wisdom",
+    title: "The Magic Apple Tree",
+    summary: "Mehnatkashlik va do‘stlik haqidagi oson inglizcha ertak.",
+    text: "A kind little girl watered a tiny apple tree every morning. Soon the tree grew tall and gave golden apples to all the children in the village. She learned that patience and daily care make every dream bloom."
+  },
+  {
+    id: "book_ru_cosmos",
+    lang: "ru",
+    tag: "🇷🇺 Русский • Космос",
+    title: "Маленький Космонавт и Звёзды",
+    summary: "Yulduzlarga sayohat qilgan jasur bola haqidagi ruscha hikoya.",
+    text: "Жил-был любознательный мальчик по имени Тимур. Каждую ночь он смотрел на звёздное небо и мечтал увидеть восемь планет. Однажды добрая звезда подарила ему волшебный телескоп знаний — и с тех пор каждое новое слово приближало его к мечте!"
+  },
+  {
+    id: "book_ru_fox",
+    lang: "ru",
+    tag: "🇷🇺 Русский • Сказка",
+    title: "Умный Лисёнок и Лесная Школа",
+    summary: "O‘rmon maktabida do‘stlariga yordam bergan aqlli tulkicha haqida.",
+    text: "В солнечном лесу открылась школа для зверят. Рыжий лисёнок очень любил читать сказки и решать задачки на планете Сатурн. Когда бельчонок забыл правило счёта, лисёнок с улыбкой помог другу — ведь знания становятся больше, когда ими делишься!"
+  },
+  {
+    id: "book_ru_robot",
+    lang: "ru",
+    tag: "🇷🇺 Русский • Фантастика",
+    title: "Сказка о Добром Роботе",
+    summary: "Bolalarga tillar va intizomni o‘rgatuvchi mehribon robot hikoyasi.",
+    text: "Маленький робот Бип умел говорить на узбекском, английском и русском языках. Каждое утро он делал зарядку на Марсе и читал книги друзьям. Робот знал главный секрет: доброе слово и двадцать минут учёбы каждый день творят настоящие чудеса!"
   }
 ];
 let currentBookObj = null;
 
+function setLibraryLang(langCode) {
+  libraryLangFilter = langCode || "all";
+  if (typeof playMagicSound === "function") playMagicSound("tap");
+  renderLibraryView();
+}
+
 function renderLibraryView() {
+  document.querySelectorAll("#libraryLangTabs .tab-pill").forEach(b => b.classList.toggle("active", b.dataset.lang === libraryLangFilter));
   const listEl = document.getElementById("libraryBookList");
   const readerEl = document.getElementById("libraryReaderBox");
   if (readerEl) readerEl.style.display = currentBookObj ? "block" : "none";
   if (!listEl) return;
   const done = JSON.parse(localStorage.getItem(COSMOS_STORAGE.COMPLETED_BOOKS) || "[]");
-  listEl.innerHTML = LIBRARY_BOOKS.map(b => {
+  const visible = libraryLangFilter === "all" ? LIBRARY_BOOKS : LIBRARY_BOOKS.filter(b => b.lang === libraryLangFilter);
+  listEl.innerHTML = visible.map(b => {
     const isRead = done.includes(b.id);
     return `
       <div class="book-card">
@@ -828,7 +908,8 @@ function listenBookNow(bookId) {
   const b = bookId ? LIBRARY_BOOKS.find(x => x.id === bookId) : currentBookObj;
   if (!b) return;
   openBookReader(b.id);
-  if (typeof speakCustomText === "function") speakCustomText(`${b.title}. ${b.text}`);
+  const bookLang = b.lang || "auto";
+  if (typeof speakCustomText === "function") speakCustomText(`${b.title}. ${b.text}`, null, bookLang);
 }
 
 function markCurrentBookDone() {
@@ -846,6 +927,7 @@ function markCurrentBookDone() {
 
 async function generateAiStoryInLibrary() {
   const topic = (document.getElementById("aiStoryTopicInput")?.value || "").trim() || "Kichik kosmonavt va aqlli robot";
+  const storyLang = document.getElementById("aiStoryLangSelect")?.value || "uz";
   if (typeof playMagicSound === "function") playMagicSound("send");
   const reader = document.getElementById("libraryReaderBox");
   if (reader) {
@@ -853,13 +935,18 @@ async function generateAiStoryInLibrary() {
     document.getElementById("readerTitle").textContent = `✨ Hikoya: ${topic}`;
     document.getElementById("readerBody").textContent = "Alloma AI hikoya yozmoqda... ⏳";
   }
+  const prompt = storyLang === "en"
+    ? `Write a short, inspiring, magical children's story in simple clear English about "${topic}" for kids aged 7-11. Write ONLY in English.`
+    : (storyLang === "ru"
+      ? `Напиши короткую добрую и увлекательную детскую сказку на русском языке на тему "${topic}" для детей 7–11 лет. Пиши только на русском языке.`
+      : `Menga "${topic}" mavzusida bolalar uchun qiziqarli, ibratli va sehrli kichik hikoya yozib ber!`);
   if (typeof fetchAntigravityChat === "function") {
-    const res = await fetchAntigravityChat(`Menga "${topic}" mavzusida bolalar uchun qiziqarli, ibratli va sehrli kichik hikoya yozib ber!`);
+    const res = await fetchAntigravityChat(prompt);
     if (res && res.reply) {
-      currentBookObj = { id: "ai_custom_" + Date.now(), title: topic, text: res.reply };
+      currentBookObj = { id: "ai_custom_" + Date.now(), lang: storyLang, title: topic, text: res.reply };
       document.getElementById("readerBody").textContent = res.reply;
       if (res.audioDataUrl && typeof playStudioAudio === "function") playStudioAudio(res.audioDataUrl);
-      else if (typeof speakCustomText === "function") speakCustomText(res.reply);
+      else if (typeof speakCustomText === "function") speakCustomText(res.reply, null, storyLang);
       addCoins(15, "Yangi AI hikoya eshitildi!");
     }
   }
