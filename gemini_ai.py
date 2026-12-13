@@ -96,10 +96,12 @@ def _call_backend(prompt: str, lang: str = "uz") -> str:
         elif lang == "en":
             backend_lang = "eng"
 
-        backend_url = os.getenv("BACKEND_CHAT_URL", "http://127.0.0.1:3000/api/website/ai/chat")
+        backend_url = os.getenv("BACKEND_CHAT_URL", "").strip()
+        if not backend_url:
+            return None
         payload = json.dumps({"message": prompt, "language": backend_lang, "child_id": 1}).encode("utf-8")
         req = urllib.request.Request(backend_url, data=payload, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=4.0) as res:
+        with urllib.request.urlopen(req, timeout=2.5) as res:
             if res.status == 200:
                 data = json.loads(res.read().decode("utf-8"))
                 text = data.get("response", "").strip()

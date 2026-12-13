@@ -31,29 +31,67 @@ from planets_service import (
 logger = logging.getLogger(__name__)
 router = Router()
 
+# Telegram file_id kesh (har safar 500KB+ rasm va ovozni qayta yuklamaslik uchun — 10x tez!)
+_PHOTO_FILE_ID_CACHE: dict[str, str] = {}
+_STATIC_VOICE_FILE_ID_CACHE: dict[str, str] = {}
+
+
+async def _send_cached_photo(target_msg: Message, path_or_url: str, caption: str, reply_markup, edit: bool = False) -> bool:
+    cached_id = _PHOTO_FILE_ID_CACHE.get(path_or_url)
+    media_obj = cached_id or (FSInputFile(path_or_url) if os.path.exists(path_or_url) else URLInputFile(path_or_url))
+    try:
+        if edit and target_msg.photo:
+            res = await target_msg.edit_media(
+                media=InputMediaPhoto(media=media_obj, caption=caption, parse_mode="HTML"),
+                reply_markup=reply_markup
+            )
+        else:
+            res = await target_msg.answer_photo(
+                photo=media_obj,
+                caption=caption,
+                reply_markup=reply_markup,
+                parse_mode="HTML"
+            )
+        if not cached_id and getattr(res, "photo", None):
+            _PHOTO_FILE_ID_CACHE[path_or_url] = res.photo[-1].file_id
+        return True
+    except Exception as e:
+        if cached_id:
+            _PHOTO_FILE_ID_CACHE.pop(path_or_url, None)
+        logger.warning(f"Rasm yuborishda xato: {e}")
+        return False
+
 
 @router.errors()
 async def global_error_handler(event: ErrorEvent) -> None:
     logger.exception(f"Bot xatolikni ushladi: {event.exception}")
 
-async def _async_send_voice_note(message: Message, text: str, user_id: int, lang: str = None) -> None:
-    """Fon rejimida tanlangan til, yosh va jinsga mos tabiiy ovozni yaratib yuborish"""
+async def _async_send_voice_note(message: Message, text: str, user_id: int, lang: str = None, cache_key: str = None) -> None:
+    """Fon rejimida tanlangan til, yosh va jinsga mos tabiiy ovozni yaratib yuborish (statik xabarlarda kesh bilan)"""
     try:
         if not lang:
             lang = get_user_lang(user_id)
         child_age = get_user_age_num(user_id)
         child_gender = get_user_gender(user_id)
+        caption = "🎙️ <i>Kichik Alloma AI ovozi</i>" if lang == "uz" else ("🎙️ <i>Голос Kichik Alloma AI</i>" if lang == "ru" else "🎙️ <i>Kichik Alloma AI Voice</i>")
+
+        full_cache_key = f"{cache_key}:{lang}:{child_age or 8}:{child_gender or 'm'}" if cache_key else None
+        if full_cache_key and full_cache_key in _STATIC_VOICE_FILE_ID_CACHE:
+            await message.answer_voice(voice=_STATIC_VOICE_FILE_ID_CACHE[full_cache_key], caption=caption, parse_mode="HTML")
+            return
+
         from elevenlabs_service import generate_voice
         await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.RECORD_VOICE)
         audio_path = f"ai_voice_{user_id}_{message.message_id}.mp3"
         audio_file = await asyncio.to_thread(generate_voice, text, audio_path, lang, child_age, child_gender)
         if audio_file and os.path.exists(audio_file):
-            caption = "🎙️ <i>Kichik Alloma AI ovozi</i>" if lang == "uz" else ("🎙️ <i>Голос Kichik Alloma AI</i>" if lang == "ru" else "🎙️ <i>Kichik Alloma AI Voice</i>")
-            await message.answer_voice(
+            sent_v = await message.answer_voice(
                 voice=FSInputFile(audio_file),
                 caption=caption,
                 parse_mode="HTML"
             )
+            if full_cache_key and getattr(sent_v, "voice", None):
+                _STATIC_VOICE_FILE_ID_CACHE[full_cache_key] = sent_v.voice.file_id
             try:
                 os.remove(audio_file)
             except Exception:
@@ -78,32 +116,13 @@ async def command_start_handler(message: Message, state: FSMContext) -> None:
     user_name = html.escape(message.from_user.first_name or "Do'stim")
 
     welcome_text = t["welcome"].format(name=user_name)
-    overview_img = get_overview_image(lang)
-    sent_photo = False
-    if overview_img:
-        try:
-            photo = FSInputFile(overview_img) if os.path.exists(overview_img) else URLInputFile(overview_img)
-            if len(welcome_text) <= 1024:
-                await message.answer_photo(
-                    photo=photo,
-                    caption=welcome_text,
-                    reply_markup=get_main_keyboard(lang),
-                    parse_mode="HTML"
-                )
-                sent_photo = True
-            else:
-                await message.answer_photo(photo=photo)
-        except Exception as e:
-            logger.warning(f"Start rasmini yuborishda xato: {e}")
-
-    if not sent_photo:
-        await message.answer(
-            welcome_text,
-            reply_markup=get_main_keyboard(lang),
-            parse_mode="HTML"
-        )
-    voice_greeting = "Assalomu alaykum, do'stim! Kichik Alloma koinotiga xush kelibsiz!" if lang == "uz" else ("Привет, мой юный друг! Добро пожаловать во вселенную Kichik Alloma!" if lang == "ru" else "Hello my friend! Welcome to the Kichik Alloma universe!")
-    asyncio.create_task(_async_send_voice_note(message, voice_greeting, user_id, lang=lang))
+    await message.answer(
+        welcome_text,
+        reply_markup=get_main_keyboard(lang),
+        parse_mode="HTML"
+    )
+    voice_greeting = "Assalomu alaykum, do'stim! Kichik Alloma botiga xush kelibsiz!" if lang == "uz" else ("Привет, друг! Добро пожаловать в Kichik Alloma!" if lang == "ru" else "Hello my friend! Welcome to Kichik Alloma!")
+    asyncio.create_task(_async_send_voice_note(message, voice_greeting, user_id, lang=lang, cache_key="start_greet"))
 
 # /help komandasi va "🆘 Yordam (/help)" tugmasi
 @router.message(Command("help"))
@@ -558,28 +577,13 @@ async def planets_menu_handler(message: Message, state: FSMContext) -> None:
     await state.clear()
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
-    text, voice_text = _get_planets_overview_text(lang)
+    text, _ = _get_planets_overview_text(lang)
     overview_img = get_overview_image(lang)
     markup = get_planets_keyboard(lang)
 
-    sent = False
-    if overview_img:
-        try:
-            photo = FSInputFile(overview_img) if os.path.exists(overview_img) else URLInputFile(overview_img)
-            await message.answer_photo(
-                photo=photo,
-                caption=text,
-                reply_markup=markup,
-                parse_mode="HTML"
-            )
-            sent = True
-        except Exception as e:
-            logger.warning(f"Umumiy sayyoralar rasmini yuborishda xato: {e}")
-
+    sent = await _send_cached_photo(message, overview_img, text, markup) if overview_img else False
     if not sent:
         await message.answer(text, reply_markup=markup, parse_mode="HTML")
-
-    asyncio.create_task(_async_send_voice_note(message, voice_text, user_id, lang=lang))
 
 # 8 ta sayyora umumiy menyusiga qaytish callback ("🪐 Barcha sayyoralar")
 @router.callback_query(F.data == "planets_menu")
@@ -592,27 +596,7 @@ async def planets_menu_callback(callback: CallbackQuery) -> None:
     overview_img = get_overview_image(lang)
     markup = get_planets_keyboard(lang)
 
-    done = False
-    if overview_img:
-        try:
-            photo = FSInputFile(overview_img) if os.path.exists(overview_img) else URLInputFile(overview_img)
-            if callback.message.photo:
-                await callback.message.edit_media(
-                    media=InputMediaPhoto(media=photo, caption=text, parse_mode="HTML"),
-                    reply_markup=markup
-                )
-                done = True
-            else:
-                await callback.message.answer_photo(
-                    photo=photo,
-                    caption=text,
-                    reply_markup=markup,
-                    parse_mode="HTML"
-                )
-                done = True
-        except Exception as e:
-            logger.warning(f"Sayyoralar menyusiga qaytishda xato: {e}")
-
+    done = await _send_cached_photo(callback.message, overview_img, text, markup, edit=True) if overview_img else False
     if not done:
         try:
             await callback.message.edit_text(text, reply_markup=markup, parse_mode="HTML")

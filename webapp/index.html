@@ -1876,9 +1876,14 @@
       const list = [];
       if (paramApi) list.push(paramApi.replace(/\/$/, ""));
       if (window.location.protocol.startsWith("http")) {
-        list.push(""); // Same-origin proxy (/api/...) via server.py
+        list.push(""); // Same-origin proxy (/api/...)
+        const h = window.location.hostname;
+        if (h === "127.0.0.1" || h === "localhost") {
+          list.push("http://127.0.0.1:2001", "http://localhost:2001");
+        }
+      } else {
+        list.push("http://127.0.0.1:2001", "http://localhost:2001");
       }
-      list.push("http://127.0.0.1:2001", "http://localhost:2001");
       return [...new Set(list)];
     }
 
@@ -2561,24 +2566,6 @@
           if (res.ok) {
             const d = await res.json();
             if (d && d.audio_base64) return d.audio_base64;
-          }
-        } catch (e) {}
-      }
-
-      for (const ep of ["http://127.0.0.1:3000/api/website/ai/tts", "https://api.kichikalloma.uz/api/website/ai/tts"]) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
-          const res = await fetch(ep, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({ text: clean, language: "uzb", voice_type: selectedVoice === "sardor" ? "male" : "female" })
-          });
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const d = await res.json();
-            if (d && d.audio_url) return d.audio_url;
           }
         } catch (e) {}
       }

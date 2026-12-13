@@ -59,18 +59,12 @@ TEXTS = {
     "uz": {
         "welcome": (
             "Assalomu alaykum, <b>{name}</b>! 🌟\n\n"
-            "Men <b>Kichik Alloma AI</b> bo'laman — 7–11 yoshli bolalar uchun <b>8 Sayyorali Rivojlanish Ekotizimi</b>ning aqlli do'sti! 🚀🪐\n\n"
-            "🪐 <b>8 Ta Sayyora Ekotizimi:</b>\n"
-            "• 🌍 <b>Yer:</b> Kognitiv ta'lim va AI Tutor\n"
-            "• 🟠 <b>Yupiter:</b> Rejalashtirish va intizom\n"
-            "• 🟡 <b>Venera:</b> Gold Coin virtual do'koni\n"
-            "• 🪐 <b>Saturn:</b> Matematika va mantiq\n"
-            "• 🟣 <b>Merkuriy:</b> Ijodkorlik va kasblar\n"
-            "• 🔵 <b>Uran:</b> Ingliz tili va lug'at\n"
-            "• 🔴 <b>Mars:</b> Sport va jismoniy faollik\n"
-            "• 🌊 <b>Neptun:</b> Emotsional ong va mehr\n\n"
-            "👨‍💻 <b>Asoschi:</b> Shoxrux Komiljonov | 🌐 <a href='https://kichikalloma.uz'>kichikalloma.uz</a>\n"
-            "Pastdagi tugmalardan foydalaning yoki savolingizni yozing / ovozli yuboring! 👇"
+            "Men <b>Kichik Alloma AI</b> — 7–11 yoshli bolalar uchun aqlli yordamchi botman. 🚀\n\n"
+            "<b>Nima qila olaman:</b>\n"
+            "• 🎙️ <b>Mini App</b> — telefon ilovasida AI ustoz, Ingliz tili & lug‘at, 3 tilda Kitoblar, Sport, Matematika va do‘kon\n"
+            "• 🪐 <b>8 ta Sayyora</b> — barcha sayyoralar rasmi\n"
+            "• 💬 <b>Chat</b> — yozing yoki ovozli savol bering, darhol javob beraman!\n\n"
+            "Pastdagi tugmalardan birini tanlang 👇"
         ),
         "btn_chat": "🎙️ Kichikalloma Suhbat (Mini App)",
         "btn_translate": "🌐 Tarjimon",
@@ -107,16 +101,12 @@ TEXTS = {
     "ru": {
         "welcome": (
             "Привет, <b>{name}</b>! 🌟\n\n"
-            "Я <b>Kichikalloma Ai</b> — умный и добрый друг для детей 7–11 лет и их родителей! 🤖✨\n\n"
-            "📚 <b>Чему я обучаю:</b>\n"
-            "• 🪐 <b>8 планет:</b> Солнечная система и тайны космоса\n"
-            "• 🇬🇧 <b>Английский язык:</b> Разговорная речь, словарный запас и произношение\n"
-            "• 🔢 <b>Математика:</b> Веселый счет, логика и быстрое умножение\n"
-            "• 🌸 <b>Воспитание:</b> Вежливость, этикет и доброта\n"
-            "• 🗣️ <b>Голосовое общение:</b> Развитие речи и мышления ребенка\n\n"
-            "👨‍💻 <b>Основатель:</b> Шохрух Комилджонов и его команда\n"
-            "🌐 <b>Сайт:</b> <a href='https://kichikalloma.uz'>kichikalloma.uz</a>\n\n"
-            "Выберите раздел внизу или задайте вопрос голосом / текстом! 👇"
+            "Я <b>Kichik Alloma AI</b> — умный помощник для детей 7–11 лет. 🚀\n\n"
+            "<b>Что я умею:</b>\n"
+            "• 🎙️ <b>Mini App</b> — AI учитель, Английский и словарь, Книги на 3 языках, Спорт и Математика\n"
+            "• 🪐 <b>8 Планет</b> — обзор всех планет\n"
+            "• 💬 <b>Чат</b> — напиши или отправь голосовое сообщение, я сразу отвечу!\n\n"
+            "Выберите нужный раздел внизу 👇"
         ),
         "btn_chat": "🎙️ Детский Чат (Mini App)",
         "btn_translate": "🌐 Переводчик",
@@ -153,16 +143,12 @@ TEXTS = {
     "en": {
         "welcome": (
             "Hello, <b>{name}</b>! 🌟\n\n"
-            "I am <b>Kichikalloma Ai</b> — a smart, friendly AI companion for kids aged 7 to 11 and their parents! 🤖✨\n\n"
-            "📚 <b>What I teach:</b>\n"
-            "• 🪐 <b>8 Planets:</b> The Solar System and mysteries of space\n"
-            "• 🇬🇧 <b>English Language:</b> Daily speaking, vocabulary, and pronunciation\n"
-            "• 🔢 <b>Mathematics:</b> Fun counting, mental math, and logic\n"
-            "• 🌸 <b>Etiquette & Values:</b> Kindness, manners, and discipline\n"
-            "• 🗣️ <b>Voice Chat:</b> Speaking and critical thinking skills\n\n"
-            "👨‍💻 <b>Founder:</b> Shoxrux Komiljonov and his team\n"
-            "🌐 <b>Website:</b> <a href='https://kichikalloma.uz'>kichikalloma.uz</a>\n\n"
-            "Choose an option below or ask any question by voice or text! 👇"
+            "I am <b>Kichik Alloma AI</b> — a smart learning friend for kids aged 7–11. 🚀\n\n"
+            "<b>What I can do:</b>\n"
+            "• 🎙️ <b>Mini App</b> — AI Tutor, English & Dictionary, 3-Language Books, Sports & Math\n"
+            "• 🪐 <b>8 Planets</b> — space overview\n"
+            "• 💬 <b>Chat</b> — text or send a voice message anytime!\n\n"
+            "Choose a button below 👇"
         ),
         "btn_chat": "🎙️ Kids Chat (Mini App)",
         "btn_translate": "🌐 Translator",
