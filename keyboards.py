@@ -34,7 +34,6 @@ def get_main_keyboard(lang: str = "uz", webapp_url: str = None) -> ReplyKeyboard
             )
         ],
         [
-            KeyboardButton(text=t["btn_translate"]),
             KeyboardButton(text=t["btn_planets"])
         ],
         [
