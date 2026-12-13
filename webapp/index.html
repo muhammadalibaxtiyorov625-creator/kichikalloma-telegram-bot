@@ -1329,75 +1329,64 @@
         </div>
       </div>
 
-      <div class="cosmos-section-title">
-        <span>🪐 8 ta Sayyora va Ilovalar</span>
-        <span style="font-size:11px;opacity:0.8;">Tanlang 👇</span>
+      <div class="cosmic-stage-card">
+        <div class="cosmic-stars"></div>
+        <div class="cosmic-stage-head">
+          <h3>🪐 KICHIK ALLOMA — 8 TA MO‘JIZAVIY SAYYORA</h3>
+          <p>Sayyora ustiga bosing va olamiga kiring! ✨</p>
+        </div>
+        <div class="cosmic-planets-map">
+          <button class="cosmic-planet-btn" style="--float-delay:0s;--pglow:rgba(56,189,248,0.55);" onclick="openYerAiChat()">
+            <div class="cosmic-planet-orb"><img src="planets/yer.png" alt="Yer"></div>
+            <b>Yer</b>
+            <span>Kognitiv ta'lim</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:0.45s;--pglow:rgba(249,115,22,0.55);" onclick="openAppView('marsView')">
+            <div class="cosmic-planet-orb"><img src="planets/mars.png" alt="Mars"></div>
+            <b>Mars</b>
+            <span>Jismoniy faollik</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:0.9s;--pglow:rgba(59,130,246,0.58);" onclick="openAppView('uranView')">
+            <div class="cosmic-planet-orb"><img src="planets/uran.png" alt="Uran"></div>
+            <b>Uran</b>
+            <span>Ingliz tili</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:1.35s;--pglow:rgba(244,114,182,0.58);" onclick="openAppView('veneraView')">
+            <div class="cosmic-planet-orb"><img src="planets/venera.png" alt="Venera"></div>
+            <b>Venera</b>
+            <span>Oltin tangalar</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:0.25s;--pglow:rgba(99,102,241,0.58);" onclick="openAppView('neptunView')">
+            <div class="cosmic-planet-orb"><img src="planets/neptun.png" alt="Neptun"></div>
+            <b>Neptun</b>
+            <span>Emotsional ong</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:0.7s;--pglow:rgba(245,158,11,0.58);" onclick="openAppView('saturnView')">
+            <div class="cosmic-planet-orb"><img src="planets/saturn.png" alt="Saturn"></div>
+            <b>Saturn</b>
+            <span>Matematika &amp; Mantiq</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:1.15s;--pglow:rgba(168,85,247,0.58);" onclick="openAppView('merkuriyView')">
+            <div class="cosmic-planet-orb"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
+            <b>Merkuriy</b>
+            <span>Kelajak kasblari</span>
+          </button>
+
+          <button class="cosmic-planet-btn" style="--float-delay:1.6s;--pglow:rgba(250,204,21,0.55);" onclick="openAppView('yupiterView')">
+            <div class="cosmic-planet-orb"><img src="planets/yupiter.png" alt="Yupiter"></div>
+            <b>Yupiter</b>
+            <span>Taym-menejment</span>
+          </button>
+        </div>
       </div>
 
       <div class="cosmos-grid">
-        <button class="planet-tile featured-wide" onclick="openYerAiChat()">
-          <div class="planet-tile-thumb"><img src="planets/yer.png" alt="Yer"></div>
-          <div class="planet-tile-body">
-            <b>🌍 Yer — AI Suhbat &amp; Hikoyalar</b>
-            <span>Savol ber, ovozli gaplash, hands-free rejim va AI ertaklar</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('uranView')">
-          <div class="planet-tile-thumb"><img src="planets/uran.png" alt="Uran"></div>
-          <div class="planet-tile-body">
-            <b>🔵 Uran — Ingliz tili</b>
-            <span>0 dan, Beginner, Lug‘at, Qidirish &amp; Saqlangan</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('veneraView')">
-          <div class="planet-tile-thumb"><img src="planets/venera.png" alt="Venera"></div>
-          <div class="planet-tile-body">
-            <b>🟡 Venera — Do‘kon</b>
-            <span>Coin ga kiyim va dubulg‘a sotib olish</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('marsView')">
-          <div class="planet-tile-thumb"><img src="planets/mars.png" alt="Mars"></div>
-          <div class="planet-tile-body">
-            <b>🔴 Mars — Sport</b>
-            <span>Jonli odamcha bilan birga mashq qilamiz!</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('neptunView')">
-          <div class="planet-tile-thumb"><img src="planets/neptun.png" alt="Neptun"></div>
-          <div class="planet-tile-body">
-            <b>🌊 Neptun — Daraxt</b>
-            <span>His-tuyg‘u daraxti, emojilar &amp; mehr</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('saturnView')">
-          <div class="planet-tile-thumb"><img src="planets/saturn.png" alt="Saturn"></div>
-          <div class="planet-tile-body">
-            <b>🪐 Saturn — Mantiq</b>
-            <span>Misollar yechib coin yutish</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('yupiterView')">
-          <div class="planet-tile-thumb"><img src="planets/yupiter.png" alt="Yupiter"></div>
-          <div class="planet-tile-body">
-            <b>🟠 Yupiter — Reja</b>
-            <span>20 daqiqa xavfsiz taymer</span>
-          </div>
-        </button>
-
-        <button class="planet-tile" onclick="openAppView('merkuriyView')">
-          <div class="planet-tile-thumb"><img src="planets/merkuriy.png" alt="Merkuriy"></div>
-          <div class="planet-tile-body">
-            <b>🟣 Merkuriy — Ijod</b>
-            <span>Hikoyalar va kelajak kasblari</span>
-          </div>
-        </button>
 
         <button class="planet-tile" onclick="openAppView('libraryView')">
           <div class="planet-tile-thumb">📚</div>

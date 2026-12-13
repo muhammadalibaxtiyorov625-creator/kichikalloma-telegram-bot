@@ -138,52 +138,48 @@ def get_settings_keyboard(user_id: int) -> InlineKeyboardMarkup:
     ]
     return InlineKeyboardMarkup(inline_keyboard=keyboard)
 
-def get_planets_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
-    t = TEXTS.get(lang, TEXTS["uz"])
+PLANET_EMOJIS = {
+    185: "🌍", 186: "⚽", 187: "🎙️", 188: "🛍️",
+    189: "💖", 190: "🪐", 191: "🎨", 192: "⏰"
+}
+
+
+def _build_planets_rows(lang: str = "uz", current_planet_id: int = None) -> list:
     planets = get_all_planets(lang=lang)
-    emojis = {
-        185: "🌍", 186: "🔴", 187: "🔵", 188: "🟡",
-        189: "🌊", 190: "🪐", 191: "🟣", 192: "🟠"
-    }
-    keyboard = []
+    rows = []
+    open_label = (
+        "🌌 Harakatlanuvchi sayyoralarga kirish" if lang == "uz"
+        else ("🌌 Открыть живые планеты" if lang == "ru" else "🌌 Open Interactive Planets")
+    )
+    rows.append([InlineKeyboardButton(text=open_label, web_app=WebAppInfo(url=get_webapp_url()))])
+
     row = []
     for p in planets:
-        title = p.get("title", "Sayyora")
         p_id = p.get("id")
-        emo = emojis.get(int(p_id), "🪐")
-        row.append(InlineKeyboardButton(text=f"{emo} {title}", callback_data=f"planet_view:{p_id}"))
+        title = p.get("title", "Sayyora")
+        emo = PLANET_EMOJIS.get(int(p_id), "🪐")
+        is_cur = current_planet_id is not None and str(p_id) == str(current_planet_id)
+        btn_text = f"✨ {emo} {title}" if is_cur else f"{emo} {title}"
+        row.append(InlineKeyboardButton(text=btn_text, callback_data=f"planet_view:{p_id}"))
         if len(row) == 2:
-            keyboard.append(row)
+            rows.append(row)
             row = []
     if row:
-        keyboard.append(row)
+        rows.append(row)
+    return rows
 
+
+def get_planets_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
+    t = TEXTS.get(lang, TEXTS["uz"])
+    keyboard = _build_planets_rows(lang=lang)
     back_text = t.get("btn_back", "🔙 Orqaga")
     keyboard.append([InlineKeyboardButton(text=back_text, callback_data="close_planets")])
     return InlineKeyboardMarkup(inline_keyboard=keyboard)
 
+
 def get_single_planet_keyboard(current_planet_id: int, lang: str = "uz") -> InlineKeyboardMarkup:
     t = TEXTS.get(lang, TEXTS["uz"])
-    planets = get_all_planets(lang=lang)
-    emojis = {
-        185: "🌍", 186: "🔴", 187: "🔵", 188: "🟡",
-        189: "🌊", 190: "🪐", 191: "🟣", 192: "🟠"
-    }
-    keyboard = []
-    row = []
-    for p in planets:
-        p_id = p.get("id")
-        title = p.get("title", "Sayyora")
-        emo = emojis.get(int(p_id), "🪐")
-        is_cur = str(p_id) == str(current_planet_id)
-        btn_text = f"✨ {emo} {title}" if is_cur else f"{emo} {title}"
-        row.append(InlineKeyboardButton(text=btn_text, callback_data=f"planet_view:{p_id}"))
-        if len(row) == 2:
-            keyboard.append(row)
-            row = []
-    if row:
-        keyboard.append(row)
-
+    keyboard = _build_planets_rows(lang=lang, current_planet_id=current_planet_id)
     all_planets_text = t.get("btn_all_planets", "🪐 Barcha sayyoralar")
     back_text = t.get("btn_back", "🔙 Orqaga")
     keyboard.append([

@@ -25,10 +25,10 @@ FALLBACK_PLANETS = [
         "title": "Mars",
         "title_ru": "Марс",
         "title_en": "Mars",
-        "emoji": "🔴",
-        "description": "🔴 <b>Mars Sayyorasi (Jismoniy faollik):</b>\nQizil sayyora! Video asosida chaqqonlik, badantarbiya, quvvat va harakatli mashqlar maydoni.",
-        "description_ru": "🔴 <b>Планета Марс (Физическая активность):</b>\nКрасная планета энергии и движения! Видео-зарядка, спорт, координация и бодрость каждый день.",
-        "description_en": "🔴 <b>Planet Mars (Physical Fitness):</b>\nDynamic red planet! Video-guided workouts, agility, morning exercises, and healthy movement habits.",
+        "emoji": "⚽",
+        "description": "⚽ <b>Mars Sayyorasi (Jismoniy faollik):</b>\nQizil sayyora! Video asosida chaqqonlik, badantarbiya, quvvat va harakatli mashqlar maydoni.",
+        "description_ru": "⚽ <b>Планета Марс (Физическая активность):</b>\nКрасная планета энергии и движения! Видео-зарядка, спорт, координация и бодрость каждый день.",
+        "description_en": "⚽ <b>Planet Mars (Physical Fitness):</b>\nDynamic red planet! Video-guided workouts, agility, morning exercises, and healthy movement habits.",
         "image": "images/uploads/planets_cards/mars.png"
     },
     {
@@ -36,10 +36,10 @@ FALLBACK_PLANETS = [
         "title": "Uran",
         "title_ru": "Уран",
         "title_en": "Uranus",
-        "emoji": "🔵",
-        "description": "🔵 <b>Uran Sayyorasi (Ingliz tili):</b>\nYangi so'zlar, to'g'ri Amerika talaffuzi, dialoglar va qiziqarli audio darslar orqali til o'rganish sayyorasi!",
-        "description_ru": "🔵 <b>Планета Уран (Английский язык):</b>\nНовые слова, американское произношение, живые диалоги и интерактивная аудио-практика!",
-        "description_en": "🔵 <b>Planet Uranus (English Language):</b>\nEnglish vocabulary, native American pronunciation, interactive dialogues, and fun voice speaking practice!",
+        "emoji": "🎙️",
+        "description": "🎙️ <b>Uran Sayyorasi (Ingliz tili):</b>\nYangi so'zlar, to'g'ri Amerika talaffuzi, dialoglar va qiziqarli audio darslar orqali til o'rganish sayyorasi!",
+        "description_ru": "🎙️ <b>Планета Уран (Английский язык):</b>\nНовые слова, американское произношение, живые диалоги и интерактивная аудио-практика!",
+        "description_en": "🎙️ <b>Planet Uranus (English Language):</b>\nEnglish vocabulary, native American pronunciation, interactive dialogues, and fun voice speaking practice!",
         "image": "images/uploads/planets_cards/uran.png"
     },
     {
@@ -47,10 +47,10 @@ FALLBACK_PLANETS = [
         "title": "Venera",
         "title_ru": "Венера",
         "title_en": "Venus",
-        "emoji": "🟡",
-        "description": "🟡 <b>Venera Sayyorasi (Virtual do'kon):</b>\nO'rganilgan bilimlar va yutuqlar evaziga berilgan 'Gold Coin' oltin tangalari orqali xaridlar maydoni!",
-        "description_ru": "🟡 <b>Планета Венера (Виртуальный магазин):</b>\nМагазин наград! Дети обменивают заработанные золотые монеты (Gold Coins) на призы и костюмы для аватаров.",
-        "description_en": "🟡 <b>Planet Venus (Virtual Store):</b>\nReward and motivation arena! Children use their earned Gold Coins to get badges, clothes, and special items.",
+        "emoji": "🛍️",
+        "description": "🛍️ <b>Venera Sayyorasi (Virtual do'kon):</b>\nO'rganilgan bilimlar va yutuqlar evaziga berilgan 'Gold Coin' oltin tangalari orqali xaridlar maydoni!",
+        "description_ru": "🛍️ <b>Планета Венера (Виртуальный магазин):</b>\nМагазин наград! Дети обменивают заработанные золотые монеты (Gold Coins) на призы и костюмы для аватаров.",
+        "description_en": "🛍️ <b>Planet Venus (Virtual Store):</b>\nReward and motivation arena! Children use their earned Gold Coins to get badges, clothes, and special items.",
         "image": "images/uploads/planets_cards/venera.png"
     },
     {
@@ -58,10 +58,10 @@ FALLBACK_PLANETS = [
         "title": "Neptun",
         "title_ru": "Нептун",
         "title_en": "Neptune",
-        "emoji": "🌊",
-        "description": "🌊 <b>Neptun Sayyorasi (Emotsional savodxonlik):</b>\nHissiyotlarni tanish, xotirjamlik, yaxshi kayfiyat daraxti, mehr-oqibat va odob-axloq makoni.",
-        "description_ru": "🌊 <b>Планета Нептун (Эмоциональный интеллект):</b>\nПонимание чувств, управление эмоциями, доброта, спокойствие и дерево хорошего настроения.",
-        "description_en": "🌊 <b>Planet Neptune (Emotional Intelligence):</b>\nRecognizing emotions, calmness, empathy, kindness, mindfulness, and healthy communication.",
+        "emoji": "💖",
+        "description": "💖 <b>Neptun Sayyorasi (Emotsional savodxonlik):</b>\nHissiyotlarni tanish, xotirjamlik, yaxshi kayfiyat daraxti, mehr-oqibat va odob-axloq makoni.",
+        "description_ru": "💖 <b>Планета Нептун (Эмоциональный интеллект):</b>\nПонимание чувств, управление эмоциями, доброта, спокойствие и дерево хорошего настроения.",
+        "description_en": "💖 <b>Planet Neptune (Emotional Intelligence):</b>\nRecognizing emotions, calmness, empathy, kindness, mindfulness, and healthy communication.",
         "image": "images/uploads/planets_cards/neptun.png"
     },
     {
@@ -80,10 +80,10 @@ FALLBACK_PLANETS = [
         "title": "Merkuriy",
         "title_ru": "Меркурий",
         "title_en": "Mercury",
-        "emoji": "🟣",
-        "description": "🟣 <b>Merkuriy Sayyorasi (Kelajak kasblari):</b>\nShifokor, kosmonavt, dasturchi, olim, rassom kabi zamonaviy kasblar va ijodiyot sirlari.",
-        "description_ru": "🟣 <b>Планета Меркурий (Профессии будущего):</b>\nКосмонавты, врачи, программисты, ученые, дизайнеры — знакомство с профессиями и развитие творчества.",
-        "description_en": "🟣 <b>Planet Mercury (Future Careers & Arts):</b>\nAstronauts, doctors, software engineers, scientists, artists — exploring future careers and creative passions.",
+        "emoji": "🎨",
+        "description": "🎨 <b>Merkuriy Sayyorasi (Kelajak kasblari):</b>\nShifokor, kosmonavt, dasturchi, olim, rassom kabi zamonaviy kasblar va ijodiyot sirlari.",
+        "description_ru": "🎨 <b>Планета Меркурий (Профессии будущего):</b>\nКосмонавты, врачи, программисты, ученые, дизайнеры — знакомство с профессиями и развитие творчества.",
+        "description_en": "🎨 <b>Planet Mercury (Future Careers & Arts):</b>\nAstronauts, doctors, software engineers, scientists, artists — exploring future careers and creative passions.",
         "image": "images/uploads/planets_cards/merkuriy.png"
     },
     {
@@ -91,10 +91,10 @@ FALLBACK_PLANETS = [
         "title": "Yupiter",
         "title_ru": "Юпитер",
         "title_en": "Jupiter",
-        "emoji": "🟠",
-        "description": "🟠 <b>Yupiter Sayyorasi (Taym-menejment):</b>\nKunni rejalashtirish, vaqt qadriga yetish, 25 daqiqa intizom qoidasi va maqsadlarga erishish mahorati.",
-        "description_ru": "🟠 <b>Планета Юпитер (Тайм-менеджмент):</b>\nРаспорядок дня, ценность времени, концентрация внимания, правило 25 минут и развитие самодисциплины.",
-        "description_en": "🟠 <b>Planet Jupiter (Time Management):</b>\nDaily routine planning, valuing time, focus and discipline habits, and the 25-minute Pomodoro method.",
+        "emoji": "⏰",
+        "description": "⏰ <b>Yupiter Sayyorasi (Taym-menejment):</b>\nKunni rejalashtirish, vaqt qadriga yetish, 25 daqiqa intizom qoidasi va maqsadlarga erishish mahorati.",
+        "description_ru": "⏰ <b>Планета Юпитер (Тайм-менеджмент):</b>\nРаспорядок дня, ценность времени, концентрация внимания, правило 25 минут и развитие самодисциплины.",
+        "description_en": "⏰ <b>Planet Jupiter (Time Management):</b>\nDaily routine planning, valuing time, focus and discipline habits, and the 25-minute Pomodoro method.",
         "image": "images/uploads/planets_cards/yupiter.png"
     }
 ]
