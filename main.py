@@ -111,12 +111,15 @@ async def proxy_api(request):
         return web.json_response({"status": "error", "detail": str(e)}, status=502)
 
 
-async def start_web_server():
-    """Mini App statik fayllari, AI Antigravity proxy va Render health check serveri"""
+async def start_web_server(dp: Dispatcher = None, bot: Bot = None, webhook_path: str = None):
+    """Mini App statik fayllari, AI Antigravity proxy, Telegram webhook va Render health check serveri"""
     try:
         app = web.Application(client_max_size=25 * 1024 * 1024)
         app.router.add_get("/health", health_check)
         app.router.add_route("*", "/api/{tail:.*}", proxy_api)
+        if webhook_path and dp is not None and bot is not None:
+            from aiogram.webhook.aiohttp_server import SimpleRequestHandler
+            SimpleRequestHandler(dispatcher=dp, bot=bot).register(app, path=webhook_path)
         app.router.add_get("/", serve_webapp_index)
 
         @web.middleware
@@ -160,10 +163,36 @@ async def main() -> None:
         logger.error("BOT_TOKEN ko'rsatilmagan! Iltimos, .env faylga token kiriting.")
         sys.exit(1)
 
-    # AI Antigravity (port 2001) va Mini App veb-serverini (port 8080) ishga tushirish
+    # AI Antigravity (port 2001) ishga tushirish
     await ensure_ai_antigravity_running()
-    await start_web_server()
 
+    render_url = (os.getenv("RENDER_EXTERNAL_URL", "") or os.getenv("WEBHOOK_BASE_URL", "")).strip().rstrip("/")
+    bot = Bot(
+        token=BOT_TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
+    )
+    dp = Dispatcher()
+    dp.include_router(router)
+
+    if render_url.startswith("https://"):
+        webhook_path = "/webhook"
+        webhook_url = f"{render_url}{webhook_path}"
+        await start_web_server(dp=dp, bot=bot, webhook_path=webhook_path)
+        try:
+            await bot.set_webhook(webhook_url, drop_pending_updates=False)
+            await setup_bot_commands(bot)
+            logger.info(f"Bot Webhook rejimida ishga tushdi: {webhook_url}")
+            await asyncio.Event().wait()
+            return
+        except Exception as e:
+            logger.warning(f"Webhook o'rnatib bo'lmadi ({e}), polling rejimiga o'tilmoqda...")
+        finally:
+            try:
+                await bot.session.close()
+            except Exception:
+                pass
+
+    await start_web_server()
     while True:
         try:
             bot = Bot(
@@ -173,9 +202,9 @@ async def main() -> None:
             dp = Dispatcher()
             dp.include_router(router)
 
-            await bot.delete_webhook(drop_pending_updates=True)
+            await bot.delete_webhook(drop_pending_updates=False)
             await setup_bot_commands(bot)
-            
+
             logger.info("Bot muvaffaqiyatli ulandi va xabarlarni kutmoqda...")
             await dp.start_polling(bot, handle_signals=False)
         except (KeyboardInterrupt, SystemExit):

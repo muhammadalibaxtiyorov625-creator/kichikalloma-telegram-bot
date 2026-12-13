@@ -17,6 +17,7 @@ def get_webapp_url() -> str:
     return (
         os.getenv("ACTIVE_TUNNEL_URL", "").strip()
         or os.getenv("WEBAPP_URL", "").strip()
+        or os.getenv("RENDER_EXTERNAL_URL", "").strip()
         or DEFAULT_WEBAPP_URL
     )
 
