@@ -7,7 +7,7 @@ import logging
 import aiohttp
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
-from aiogram.types import Message, CallbackQuery, FSInputFile, URLInputFile, InputMediaPhoto, BufferedInputFile
+from aiogram.types import Message, CallbackQuery, ErrorEvent, FSInputFile, URLInputFile, InputMediaPhoto, BufferedInputFile
 from aiogram.enums import ChatAction
 from aiogram.fsm.context import FSMContext
 
@@ -30,6 +30,11 @@ from planets_service import (
 
 logger = logging.getLogger(__name__)
 router = Router()
+
+
+@router.errors()
+async def global_error_handler(event: ErrorEvent) -> None:
+    logger.exception(f"Bot xatolikni ushladi: {event.exception}")
 
 async def _async_send_voice_note(message: Message, text: str, user_id: int, lang: str = None) -> None:
     """Fon rejimida tanlangan til, yosh va jinsga mos tabiiy ovozni yaratib yuborish"""
@@ -70,7 +75,7 @@ async def command_start_handler(message: Message, state: FSMContext) -> None:
     user_id = message.from_user.id
     lang = get_user_lang(user_id)
     t = TEXTS.get(lang, TEXTS["uz"])
-    user_name = message.from_user.first_name or "Do'stim"
+    user_name = html.escape(message.from_user.first_name or "Do'stim")
 
     welcome_text = t["welcome"].format(name=user_name)
     overview_img = get_overview_image(lang)

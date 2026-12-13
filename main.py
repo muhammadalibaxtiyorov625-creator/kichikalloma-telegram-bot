@@ -168,9 +168,6 @@ async def main() -> None:
         logger.error("BOT_TOKEN ko'rsatilmagan! Iltimos, .env faylga token kiriting.")
         sys.exit(1)
 
-    # AI Antigravity (port 2001) ishga tushirish
-    await ensure_ai_antigravity_running()
-
     render_url = (os.getenv("RENDER_EXTERNAL_URL", "") or os.getenv("WEBHOOK_BASE_URL", "")).strip().rstrip("/")
     bot = Bot(
         token=BOT_TOKEN,
@@ -183,7 +180,9 @@ async def main() -> None:
     if render_url.startswith("https://"):
         webhook_path = "/webhook"
         webhook_url = f"{render_url}{webhook_path}"
+        # Render cold-start paytida Telegram webhook kutib qolmasligi uchun avval web serverni darhol ochamiz
         web_started = await start_web_server(dp=dp, bot=bot, webhook_path=webhook_path)
+        asyncio.create_task(ensure_ai_antigravity_running())
         if web_started:
             try:
                 await bot.set_webhook(webhook_url, drop_pending_updates=False)
@@ -201,6 +200,7 @@ async def main() -> None:
 
     if not web_started:
         await start_web_server()
+    asyncio.create_task(ensure_ai_antigravity_running())
     while True:
         try:
             bot = Bot(
