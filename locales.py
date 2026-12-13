@@ -99,8 +99,8 @@ TEXTS = {
             "Sizga <b>24 soatning ichida admin javob yozadi</b>! ✨"
         ),
         "settings_title": (
-            "⚙️ <b>Sozlamalar bo'limi:</b>\n\n"
-            "Til, <b>yoshingiz (7–11)</b> va <b>jinsingizni</b> tanlang — AI javoblari hamda ovozi shunga moslashadi! 🎙️✨"
+            "⚙️ <b>Sozlamalar:</b>\n\n"
+            "Tilni tanlang — barcha menyular, darslar va ovozli javoblar shu tilga o'tadi! 🌐"
         ),
         "cancel": "❌ Bekor qilish"
     },
@@ -145,8 +145,8 @@ TEXTS = {
             "Администратор <b>ответит вам в течение 24 часов</b>! ✨"
         ),
         "settings_title": (
-            "⚙️ <b>Настройки профиля:</b>\n\n"
-            "Выберите <b>язык</b>, <b>возраст (7–11)</b> и <b>пол</b> — голос и объяснения AI подстроятся под вас! 🎙️✨"
+            "⚙️ <b>Настройки:</b>\n\n"
+            "Выберите язык — все меню, уроки и голосовые ответы сразу перейдут на него! 🌐"
         ),
         "cancel": "❌ Отмена"
     },
@@ -191,8 +191,8 @@ TEXTS = {
             "Our admin <b>will reply to you within 24 hours</b>! ✨"
         ),
         "settings_title": (
-            "⚙️ <b>Profile Settings:</b>\n\n"
-            "Choose your <b>language</b>, <b>age (7–11)</b>, and <b>gender</b> — the AI voice and tone will adapt! 🎙️✨"
+            "⚙️ <b>Settings:</b>\n\n"
+            "Choose your language — all menus, lessons, and voice responses will switch immediately! 🌐"
         ),
         "cancel": "❌ Cancel"
     }

@@ -89,16 +89,10 @@ def get_cancel_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
 
 def get_settings_keyboard(user_id: int) -> InlineKeyboardMarkup:
     current_lang = get_user_lang(user_id)
-    current_age = get_user_age_num(user_id)
-    current_gender = get_user_gender(user_id)
     t = TEXTS.get(current_lang, TEXTS["uz"])
 
     def mark(cond: bool, label: str) -> str:
         return f"✅ {label}" if cond else label
-
-    boy_lbl = "👦 O'g'il bola" if current_lang == "uz" else ("👦 Мальчик" if current_lang == "ru" else "👦 Boy")
-    girl_lbl = "👧 Qiz bola" if current_lang == "uz" else ("👧 Девочка" if current_lang == "ru" else "👧 Girl")
-    age_suffix = "y" if current_lang == "uz" else ("л" if current_lang == "ru" else "y")
 
     keyboard = [
         [
@@ -113,23 +107,6 @@ def get_settings_keyboard(user_id: int) -> InlineKeyboardMarkup:
             InlineKeyboardButton(
                 text=mark(current_lang == "en", "🇬🇧 English"),
                 callback_data="set_lang:en"
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                text=mark(current_age == a, f"{a}{age_suffix}"),
-                callback_data=f"set_age:{a}"
-            )
-            for a in (7, 8, 9, 10, 11)
-        ],
-        [
-            InlineKeyboardButton(
-                text=mark(current_gender == "male", boy_lbl),
-                callback_data="set_gender:male"
-            ),
-            InlineKeyboardButton(
-                text=mark(current_gender == "female", girl_lbl),
-                callback_data="set_gender:female"
             ),
         ],
         [
