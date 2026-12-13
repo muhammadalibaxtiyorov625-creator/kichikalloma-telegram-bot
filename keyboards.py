@@ -124,12 +124,6 @@ PLANET_EMOJIS = {
 def _build_planets_rows(lang: str = "uz", current_planet_id: int = None) -> list:
     planets = get_all_planets(lang=lang)
     rows = []
-    open_label = (
-        "🌌 Harakatlanuvchi sayyoralarga kirish" if lang == "uz"
-        else ("🌌 Открыть живые планеты" if lang == "ru" else "🌌 Open Interactive Planets")
-    )
-    rows.append([InlineKeyboardButton(text=open_label, web_app=WebAppInfo(url=get_webapp_url()))])
-
     row = []
     for p in planets:
         p_id = p.get("id")
@@ -148,13 +142,8 @@ def _build_planets_rows(lang: str = "uz", current_planet_id: int = None) -> list
 
 def get_planets_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
     t = TEXTS.get(lang, TEXTS["uz"])
-    open_label = (
-        "🌌 Harakatlanuvchi sayyoralarni ochish 🚀" if lang == "uz"
-        else ("🌌 Открыть живые планеты 🚀" if lang == "ru" else "🌌 Open Animated Planets 🚀")
-    )
     back_text = t.get("btn_back", "🔙 Orqaga")
     keyboard = [
-        [InlineKeyboardButton(text=open_label, web_app=WebAppInfo(url=get_webapp_url()))],
         [InlineKeyboardButton(text=back_text, callback_data="close_planets")]
     ]
     return InlineKeyboardMarkup(inline_keyboard=keyboard)

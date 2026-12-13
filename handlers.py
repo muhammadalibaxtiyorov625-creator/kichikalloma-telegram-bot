@@ -534,23 +534,14 @@ def get_planets_buttons() -> InlineKeyboardMarkup:
 
 def _get_planets_overview_text(lang: str = "uz") -> tuple[str, str]:
     if lang == "ru":
-        text = (
-            "🪐 <b>Kichik Alloma — 8 Удивительных Планет!</b> 🚀✨\n\n"
-            "Нажмите на кнопку ниже — откроются живые двигающиеся планеты, нажмите на любую и попадёте внутрь! 👇"
-        )
-        voice_text = "Добро пожаловать в космическую систему Kichik Alloma! Откройте живые планеты и нажмите на любую!"
+        text = "🪐 <b>Kichik Alloma — 8 Удивительных Планет!</b> 🚀✨"
+        voice_text = "Добро пожаловать в космическую систему Kichik Alloma! Восемь чудесных планет ждут вас!"
     elif lang == "en":
-        text = (
-            "🪐 <b>Kichik Alloma — 8 Wonderful Planets!</b> 🚀✨\n\n"
-            "Tap the button below to open the animated planets — click any planet to enter its world! 👇"
-        )
-        voice_text = "Welcome to the Kichik Alloma universe! Open the animated planets and tap any one to explore!"
+        text = "🪐 <b>Kichik Alloma — 8 Wonderful Planets!</b> 🚀✨"
+        voice_text = "Welcome to the Kichik Alloma universe of 8 wonderful planets!"
     else:
-        text = (
-            "🪐 <b>Kichik Alloma — 8 ta Moʻjizaviy Sayyora!</b> 🚀✨\n\n"
-            "Pastdagi tugmani bosing — harakatlanuvchi sayyoralar ochiladi, xohlagan sayyorangiz ustiga bossangiz darhol ichiga kiradi! 👇"
-        )
-        voice_text = "Kichik Alloma koinotiga xush kelibsiz! Tugmani bosing va xohlagan sayyorangiz ustiga bosib ichiga kiring!"
+        text = "🪐 <b>Kichik Alloma — 8 ta Moʻjizaviy Sayyora!</b> 🚀✨"
+        voice_text = "Kichik Alloma — sakkizta mo'jizaviy sayyora koinotiga xush kelibsiz!"
     return text, voice_text
 
 @router.message(Command("sayyoralar"))
