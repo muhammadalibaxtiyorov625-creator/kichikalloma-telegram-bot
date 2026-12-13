@@ -124,10 +124,13 @@ async def start_web_server(dp: Dispatcher = None, bot: Bot = None, webhook_path:
 
         @web.middleware
         async def no_cache_webapp_middleware(request, handler):
-            resp = await handler(request)
-            if request.path in ("/", "/cosmos.js", "/cosmos.css", "/index.html"):
-                resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-            return resp
+            try:
+                resp = await handler(request)
+                if request.path in ("/", "/cosmos.js", "/cosmos.css", "/index.html"):
+                    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+                return resp
+            except web.HTTPException:
+                raise
 
         app.middlewares.append(no_cache_webapp_middleware)
         if os.path.isdir(WEBAPP_DIR):
@@ -138,8 +141,10 @@ async def start_web_server(dp: Dispatcher = None, bot: Bot = None, webhook_path:
         site = web.TCPSite(runner, "0.0.0.0", port)
         await site.start()
         logger.info(f"Web server va Mini App {port}-portda ishga tushdi (AI proxy: {AI_ANTIGRAVITY_URL}).")
+        return True
     except Exception as e:
         logger.warning(f"Web serverni ishga tushirishda ogohlantirish: {e}")
+        return False
 
 async def setup_bot_commands(bot: Bot) -> None:
     """Telegramning pastki chap burchagidagi standart Menu [/] tugmasi va komandalarini o'rnatish"""
@@ -174,25 +179,28 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
 
+    web_started = False
     if render_url.startswith("https://"):
         webhook_path = "/webhook"
         webhook_url = f"{render_url}{webhook_path}"
-        await start_web_server(dp=dp, bot=bot, webhook_path=webhook_path)
-        try:
-            await bot.set_webhook(webhook_url, drop_pending_updates=False)
-            await setup_bot_commands(bot)
-            logger.info(f"Bot Webhook rejimida ishga tushdi: {webhook_url}")
-            await asyncio.Event().wait()
-            return
-        except Exception as e:
-            logger.warning(f"Webhook o'rnatib bo'lmadi ({e}), polling rejimiga o'tilmoqda...")
-        finally:
+        web_started = await start_web_server(dp=dp, bot=bot, webhook_path=webhook_path)
+        if web_started:
             try:
-                await bot.session.close()
-            except Exception:
-                pass
+                await bot.set_webhook(webhook_url, drop_pending_updates=False)
+                await setup_bot_commands(bot)
+                logger.info(f"Bot Webhook rejimida ishga tushdi: {webhook_url}")
+                await asyncio.Event().wait()
+                return
+            except Exception as e:
+                logger.warning(f"Webhook o'rnatib bo'lmadi ({e}), polling rejimiga o'tilmoqda...")
+            finally:
+                try:
+                    await bot.session.close()
+                except Exception:
+                    pass
 
-    await start_web_server()
+    if not web_started:
+        await start_web_server()
     while True:
         try:
             bot = Bot(

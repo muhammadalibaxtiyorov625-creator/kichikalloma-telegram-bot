@@ -34,6 +34,7 @@
       background-color: var(--bg-light);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1876,14 +1877,10 @@
       overlay.classList.remove('hidden');
     }
 
-    function updateVoiceLabel() {
-      const lbl = document.getElementById("voiceToggleLabel");
-      if (lbl) lbl.textContent = selectedVoice === "sardor" ? "🎙️ Sardor" : "🎙️ Madina";
-    }
+    function updateVoiceLabel() {}
     function cycleVoiceChoice() {
       selectedVoice = selectedVoice === "madina" ? "sardor" : "madina";
       localStorage.setItem("alloma_voice", selectedVoice);
-      updateVoiceLabel();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     }
 
@@ -3273,6 +3270,7 @@
       if (!lastTranslateSummary) return;
       playMagicSound('send');
       closeTranslatorModal();
+      if (typeof openAppView === 'function') openAppView('chatView');
       renderUserBubble(`🌐 Tarjima: ${lastTranslateSummary.orig}`);
       const msg = `🌐 Google Tarjimon (${lastTranslateSummary.langName}):\n"${lastTranslateSummary.orig}" → "${lastTranslateSummary.translated}"`;
       const btnId = addAiMessage(msg, `Google Translate • ${lastTranslateSummary.langName}`, 'tts', true, lastTranslateSummary.audio);

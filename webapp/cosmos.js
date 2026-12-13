@@ -316,12 +316,29 @@ function saveWordToBank(enWord, uzWord, note = "") {
   if (!list.some(x => x.en.toLowerCase() === key)) {
     list.unshift({ en: enWord.trim(), uz: (uzWord || "").trim(), note });
     localStorage.setItem(COSMOS_STORAGE.SAVED_WORDS, JSON.stringify(list));
-    if (typeof playMagicSound === "function") playMagicSound("select");
     showCosmosToast(`⭐ "${enWord}" lug‘atingizga saqlandi!`);
   } else {
     showCosmosToast(`"${enWord}" allaqachon saqlangan!`);
   }
   if (currentViewId === "uranView") renderUranBody();
+}
+
+function saveWordFromEl(el) {
+  if (!el) return;
+  saveWordToBank(el.dataset.en || "", el.dataset.uz || "");
+}
+
+function speakWordFromEl(el) {
+  if (!el) return;
+  speakEnglishWord(el.dataset.speak || "");
+}
+
+function attrEsc(val) {
+  return String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function removeSavedWord(idx) {
@@ -420,8 +437,8 @@ function renderUranBody() {
             <div class="lesson-en">"${l.en}"</div>
             <div class="lesson-uz">${l.uz}</div>
             <div class="lesson-actions">
-              <button class="chip-sm" onclick="speakEnglishWord('${l.en.replace(/'/g, "\\'")}')">🔊 Inglizcha eshitish</button>
-              <button class="chip-sm" onclick="saveWordToBank('${l.en.split(',')[0].replace(/'/g, "\\'")}', '${l.title.replace(/'/g, "\\'")}')">⭐ Saqlash</button>
+              <button class="chip-sm" data-speak="${attrEsc(l.en)}" onclick="speakWordFromEl(this)">🔊 Inglizcha eshitish</button>
+              <button class="chip-sm" data-en="${attrEsc(l.en.split(',')[0])}" data-uz="${attrEsc(l.title)}" onclick="saveWordFromEl(this)">⭐ Saqlash</button>
               <button class="chip-sm gold" onclick="completeUranLesson('${l.id}')">${isDone ? "🌟 Qayta mashq" : "✅ O‘rgandim (+15 🪙)"}</button>
             </div>
           </div>`;
@@ -467,7 +484,7 @@ function renderUranBody() {
         </div>
         <div class="lesson-uz">${typeof escapeHtml === "function" ? escapeHtml(w.uz) : w.uz}</div>
         <div class="lesson-actions">
-          <button class="chip-sm" onclick="speakEnglishWord('${w.en.replace(/'/g, "\\'")}')">🔊 Talaffuzni eshitish</button>
+          <button class="chip-sm" data-speak="${attrEsc(w.en)}" onclick="speakWordFromEl(this)">🔊 Talaffuzni eshitish</button>
         </div>
       </div>`).join("");
 }
@@ -479,13 +496,13 @@ function renderDictCards(list) {
   return list.map(v => `
     <div class="lesson-card">
       <div class="lesson-head">
-        <span class="lesson-en">${v.icon || "📘"} ${v.en}</span>
-        <span style="font-size:12px;color:#64748b;">[${v.tr}]</span>
+        <span class="lesson-en">${v.icon || "📘"} ${attrEsc(v.en)}</span>
+        <span style="font-size:12px;color:#64748b;">[${attrEsc(v.tr)}]</span>
       </div>
-      <div class="lesson-uz">O‘zbekchasi: <b>${v.uz}</b></div>
+      <div class="lesson-uz">O‘zbekchasi: <b>${attrEsc(v.uz)}</b></div>
       <div class="lesson-actions">
-        <button class="chip-sm" onclick="speakEnglishWord('${v.en.replace(/'/g, "\\'")}')">🔊 Eshitish</button>
-        <button class="chip-sm gold" onclick="saveWordToBank('${v.en.replace(/'/g, "\\'")}', '${v.uz.replace(/'/g, "\\'")}')">⭐ Saqlash</button>
+        <button class="chip-sm" data-speak="${attrEsc(v.en)}" onclick="speakWordFromEl(this)">🔊 Eshitish</button>
+        <button class="chip-sm gold" data-en="${attrEsc(v.en)}" data-uz="${attrEsc(v.uz)}" onclick="saveWordFromEl(this)">⭐ Saqlash</button>
       </div>
     </div>`).join("");
 }
@@ -529,8 +546,8 @@ async function searchOnlineDict() {
               <div class="lesson-en">${safeQ} → ${safeTr}</div>
               ${d.romanization ? `<div class="lesson-uz">Talaffuz: [${typeof escapeHtml === "function" ? escapeHtml(d.romanization) : d.romanization}]</div>` : ""}
               <div class="lesson-actions">
-                <button class="chip-sm" onclick="speakEnglishWord('${(d.target_lang === "en" ? d.translated : q).replace(/'/g, "\\'")}')">🔊 Eshitish</button>
-                <button class="chip-sm gold" onclick="saveWordToBank('${q.replace(/'/g, "\\'")}', '${d.translated.replace(/'/g, "\\'")}')">⭐ Saqlash</button>
+                <button class="chip-sm" data-speak="${attrEsc(d.target_lang === "en" ? d.translated : q)}" onclick="speakWordFromEl(this)">🔊 Eshitish</button>
+                <button class="chip-sm gold" data-en="${attrEsc(q)}" data-uz="${attrEsc(d.translated)}" onclick="saveWordFromEl(this)">⭐ Saqlash</button>
               </div>
             </div>`;
           if (d.audio_base64 && typeof playStudioAudio === "function") playStudioAudio(d.audio_base64);
@@ -929,7 +946,11 @@ function openTranslateCardCanvas() {
 
   ctx.fillStyle = "rgba(255,255,255,0.95)";
   ctx.beginPath();
-  ctx.roundRect(28, 28, 704, 364, 26);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(28, 28, 704, 364, 26);
+  } else {
+    ctx.rect(28, 28, 704, 364);
+  }
   ctx.fill();
 
   ctx.fillStyle = "#1d4ed8";
