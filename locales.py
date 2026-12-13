@@ -73,7 +73,7 @@ TEXTS = {
             "Pastdagi tugmalardan foydalaning yoki savolingizni yozing / ovozli yuboring! 👇"
         ),
         "btn_chat": "🎙️ Kichikalloma Suhbat (Mini App)",
-        "btn_translate": "🌐 Tarjimon (Google Translate)",
+        "btn_translate": "🌐 Tarjimon",
         "btn_math": "🔢 Matematika Olami",
         "btn_english": "🇬🇧 Ingliz Tili",
         "btn_planets": "🪐 8 ta Sayyora",
@@ -119,7 +119,7 @@ TEXTS = {
             "Выберите раздел внизу или задайте вопрос голосом / текстом! 👇"
         ),
         "btn_chat": "🎙️ Детский Чат (Mini App)",
-        "btn_translate": "🌐 Переводчик (Google Translate)",
+        "btn_translate": "🌐 Переводчик",
         "btn_math": "🔢 Мир Математики",
         "btn_english": "🇬🇧 Английский Язык",
         "btn_planets": "🪐 8 Планет",
@@ -165,7 +165,7 @@ TEXTS = {
             "Choose an option below or ask any question by voice or text! 👇"
         ),
         "btn_chat": "🎙️ Kids Chat (Mini App)",
-        "btn_translate": "🌐 Translator (Google Translate)",
+        "btn_translate": "🌐 Translator",
         "btn_math": "🔢 World of Math",
         "btn_english": "🇬🇧 English Language",
         "btn_planets": "🪐 8 Planets",

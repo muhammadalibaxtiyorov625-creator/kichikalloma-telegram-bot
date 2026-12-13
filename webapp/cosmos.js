@@ -491,7 +491,7 @@ function renderUranBody() {
 
 function renderDictCards(list) {
   if (!list.length) {
-    return `<div class="sub-panel"><p style="font-size:13px;">Lokal lug‘atda topilmadi — <b>"🔍 Topish"</b> tugmasini bosing, Google Translate orqali topib talaffuzini ham aytib beraman!</p></div>`;
+    return `<div class="sub-panel"><p style="font-size:13px;">Lokal lug‘atda topilmadi — <b>"🔍 Topish"</b> tugmasini bosing, avtomatik tarjimon orqali topib talaffuzini ham aytib beraman!</p></div>`;
   }
   return list.map(v => `
     <div class="lesson-card">

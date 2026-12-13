@@ -384,6 +384,9 @@ async def _run_google_translate_api(text: str, target_lang: str = "auto", child_
 @router.message(Command("translate"))
 @router.message(Command("tarjimon"))
 @router.message(F.text.in_([
+    "🌐 Tarjimon",
+    "🌐 Переводчик",
+    "🌐 Translator",
     "🌐 Tarjimon (Google Translate)",
     "🌐 Переводчик (Google Translate)",
     "🌐 Translator (Google Translate)",
@@ -393,9 +396,9 @@ async def translator_menu_handler(message: Message, state: FSMContext) -> None:
     await state.set_state(TranslatorState.waiting_for_translation)
     await state.update_data(target_lang="auto")
     intro = (
-        "🌐 <b>Google Tarjimon (Kichik Alloma)</b> ✨\n\n"
+        "🌐 <b>Tarjimon (Kichik Alloma)</b> ✨\n\n"
         "Xohlagan so'z yoki gapingizni <b>yozing</b> yoki <b>ovozli xabar</b> qilib yuboring — "
-        "men Google Translate orqali tarjima qilib, o'sha tilning haqiqiy ovozida o'qib beraman! 🎙️\n\n"
+        "men tarjima qilib, o'sha tilning haqiqiy ovozida o'qib beraman! 🎙️\n\n"
         "Masalan:\n"
         "• <i>what</i> → <i>nima</i>\n"
         "• <i>salom do'stim</i> → <i>Hello my friend</i>\n"
@@ -468,7 +471,7 @@ async def translator_text_handler(message: Message, state: FSMContext) -> None:
     if tr_data and tr_data.get("translated"):
         rom = f"\n🗣️ <i>Talaffuz:</i> <code>{html.escape(tr_data['romanization'])}</code>" if tr_data.get("romanization") else ""
         res_msg = (
-            f"🌐 <b>Google Tarjimon</b> ({html.escape(tr_data.get('target_name', tr_data.get('target_lang', '')))})\n\n"
+            f"🌐 <b>Tarjimon</b> ({html.escape(tr_data.get('target_name', tr_data.get('target_lang', '')))})\n\n"
             f"📝 <b>Asl matn:</b> {html.escape(txt)}\n"
             f"✅ <b>Tarjimasi:</b> <b>{html.escape(tr_data['translated'])}</b>{rom}"
         )
@@ -506,7 +509,7 @@ async def translator_voice_handler(message: Message, state: FSMContext) -> None:
                 rom = f"\n🗣️ <i>Talaffuz:</i> <code>{html.escape(tr_data['romanization'])}</code>" if tr_data.get("romanization") else ""
                 res_msg = (
                     f"👂 <b>Eshitildi:</b> <i>\"{html.escape(spoken)}\"</i>\n\n"
-                    f"🌐 <b>Google Tarjimon ({html.escape(tr_data.get('target_name', ''))}):</b>\n"
+                    f"🌐 <b>Tarjimon ({html.escape(tr_data.get('target_name', ''))}):</b>\n"
                     f"✅ <b>{html.escape(tr_data['translated'])}</b>{rom}"
                 )
                 await message.answer(res_msg, reply_markup=get_translator_inline_keyboard(target_lang), parse_mode="HTML")

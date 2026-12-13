@@ -1308,7 +1308,7 @@
 
       <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Tungi / Kunduzgi rejim">🌙</button>
 
-      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Google Translate Tarjimon">
+      <button class="tr-nav-btn" id="translateOpenBtn" onclick="openTranslatorModal()" title="Tarjimon">
         <span>🌐</span>
       </button>
     </div>
@@ -1410,7 +1410,7 @@
         <button class="planet-tile featured-wide" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;" onclick="openTranslatorModal()">
           <div class="planet-tile-thumb" style="background:#ffffff;">🌐</div>
           <div class="planet-tile-body">
-            <b style="color:#1e3a8a;">🌐 Google Tarjimon + Kartochka</b>
+            <b style="color:#1e3a8a;">🌐 Tarjimon + Kartochka</b>
             <span style="color:#1d4ed8;">Istalgan tilga tarjima, talaffuz ovozi va chiroyli rasm kartochka</span>
           </div>
         </button>
@@ -3242,7 +3242,7 @@
       if (trData && trData.translated) {
         const romHtml = trData.romanization ? `<div style="font-size:12.5px;color:#475569;margin-top:4px;">🗣️ O'qilishi: <b>${escapeHtml(trData.romanization)}</b></div>` : '';
         resText.innerHTML = `
-          <div style="font-size:12px;color:#1d4ed8;font-weight:800;margin-bottom:4px;">🌐 Google Tarjimon (${escapeHtml(trData.target_name || trData.target_lang)})</div>
+          <div style="font-size:12px;color:#1d4ed8;font-weight:800;margin-bottom:4px;">🌐 Tarjimon (${escapeHtml(trData.target_name || trData.target_lang)})</div>
           <div style="font-size:16.5px;font-weight:800;color:#0f172a;">${escapeHtml(trData.translated)}</div>
           ${romHtml}
         `;
@@ -3272,17 +3272,17 @@
       closeTranslatorModal();
       if (typeof openAppView === 'function') openAppView('chatView');
       renderUserBubble(`🌐 Tarjima: ${lastTranslateSummary.orig}`);
-      const msg = `🌐 Google Tarjimon (${lastTranslateSummary.langName}):\n"${lastTranslateSummary.orig}" → "${lastTranslateSummary.translated}"`;
-      const btnId = addAiMessage(msg, `Google Translate • ${lastTranslateSummary.langName}`, 'tts', true, lastTranslateSummary.audio);
+      const msg = `🌐 Tarjimon (${lastTranslateSummary.langName}):\n"${lastTranslateSummary.orig}" → "${lastTranslateSummary.translated}"`;
+      const btnId = addAiMessage(msg, `Tarjimon • ${lastTranslateSummary.langName}`, 'tts', true, lastTranslateSummary.audio);
       if (lastTranslateSummary.audio) playStudioAudio(lastTranslateSummary.audio, btnId);
     }
   </script>
 
-  <!-- GOOGLE TARJIMON MODALI -->
+  <!-- TARJIMON MODALI -->
   <div class="tr-modal-overlay" id="translateModal" onclick="if(event.target===this) closeTranslatorModal()">
     <div class="tr-modal-card">
       <div class="tr-modal-head">
-        <h3>🌐 Google Tarjimon</h3>
+        <h3>🌐 Tarjimon</h3>
         <button class="tr-close-btn" onclick="closeTranslatorModal()">✕</button>
       </div>
       <select class="tr-select" id="trTargetLang">
