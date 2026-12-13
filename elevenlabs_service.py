@@ -61,6 +61,10 @@ def sanitize_text_for_speech(text: str, lang: str = "uz") -> str:
         '', clean, flags=re.UNICODE
     )
     clean = re.sub(r'\[[^\]]{1,40}\]', '', clean)
+    clean = clean.replace('o‘', "o'").replace('O‘', "O'").replace('oʻ', "o'").replace('Oʻ', "O'")
+    clean = clean.replace('g‘', "g'").replace('G‘', "G'").replace('gʻ', "g'").replace('Gʻ', "G'")
+    clean = clean.replace('’', "'").replace('ʻ', "'").replace('ʼ', "'")
+    clean = clean.replace('—', ', ').replace('–', ', ').replace('•', '. ')
     clean = clean.replace('×', " ko'paytiruv ").replace('÷', " bo'luv ")
     clean = clean.replace('²', ' kvadrati').replace('³', ' kubi')
     clean = clean.replace('√', ' ildiz ostida ').replace('%', ' foiz')
@@ -69,7 +73,8 @@ def sanitize_text_for_speech(text: str, lang: str = "uz") -> str:
     clean = re.sub(r'(?<=\d)\s*\*\s*(?=\d)', " ko'paytiruv ", clean)
     clean = re.sub(r'(?<=\d)\s*/\s*(?=\d)', " bo'luv ", clean)
     clean = re.sub(r'\s*=\s*', " teng ", clean)
-    clean = re.sub(r'[•\*\–—►▶→↓↑#_`~>|]', ' ', clean)
+    clean = re.sub(r'[*#_`~>|►▶→↓↑«»]', ' ', clean)
+    clean = re.sub(r'\s+([.,!?])', r'\1', clean)
     clean = re.sub(r'\s+', ' ', clean).strip()
     if len(clean) > 2500:
         cut = clean[:2500].rfind('.')
@@ -83,15 +88,8 @@ def _pick_voice(clean_text: str, lang: str = "uz", child_age: int = None, child_
     is_boy = g in ("male", "boy", "ogil", "o'g'il", "erkak")
     is_girl = g in ("female", "girl", "qiz", "ayol")
 
-    if child_age is not None:
-        if child_age <= 8:
-            p, r = "+4Hz", "-2%"
-        elif child_age <= 10:
-            p, r = "+2Hz", "+0%"
-        else:
-            p, r = "+0Hz", "+3%"
-    else:
-        p, r = "+2Hz", "+0%"
+    rate_uz = "-4%" if (child_age is not None and child_age <= 8) else "-2%"
+    p, r = "+0Hz", rate_uz
 
     if re.search(r'[\uac00-\ud7a3]', clean_text):
         return ("ko-KR-InJoonNeural" if is_boy else "ko-KR-SunHiNeural"), p, r

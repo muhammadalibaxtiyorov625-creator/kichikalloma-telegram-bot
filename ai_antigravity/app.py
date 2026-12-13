@@ -185,17 +185,18 @@ def resolve_voice_choice(
     lang_lower = (lang or "uz").lower()
 
     if "ko" in lang_lower or "kr" in lang_lower:
-        return ("ko-KR-InJoonNeural" if is_boy else os.getenv("VOICE_NAME_KO", "ko-KR-SunHiNeural")), "+0Hz", "+0%"
+        return ("ko-KR-InJoonNeural" if is_boy else os.getenv("VOICE_NAME_KO", "ko-KR-SunHiNeural")), "+0Hz", "-3%"
     if "ru" in lang_lower:
-        return ("ru-RU-DmitryNeural" if is_boy else os.getenv("VOICE_NAME_RU", "ru-RU-SvetlanaNeural")), "+0Hz", "+0%"
+        return ("ru-RU-DmitryNeural" if is_boy else os.getenv("VOICE_NAME_RU", "ru-RU-SvetlanaNeural")), "+0Hz", "-2%"
     if "en" in lang_lower:
         if is_boy:
-            return "en-US-AndrewMultilingualNeural", ("+4Hz" if young_kid else "+0Hz"), "+0%"
-        return "en-US-AvaMultilingualNeural", ("+4Hz" if young_kid else "+0Hz"), "+0%"
+            return "en-US-AndrewMultilingualNeural", "+0Hz", ("-4%" if young_kid else "+0%")
+        return "en-US-AvaMultilingualNeural", "+0Hz", ("-4%" if young_kid else "+0%")
 
+    rate_uz = "-4%" if young_kid else "-2%"
     if is_boy:
-        return "uz-UZ-SardorNeural", ("+8Hz" if young_kid else "+4Hz"), "+2%"
-    return "uz-UZ-MadinaNeural", ("+6Hz" if young_kid else "+2Hz"), "+0%"
+        return "uz-UZ-SardorNeural", "+0Hz", rate_uz
+    return "uz-UZ-MadinaNeural", "+0Hz", rate_uz
 
 
 def strip_thinking_and_markdown(text: str) -> str:
@@ -222,6 +223,11 @@ def clean_for_speech(text: str) -> str:
     clean = re.sub(r'https?://[^\s]+', 'ushbu havola', clean)
     # Qavs ichidagi fonetik transkripsiyalarni olib tashlash (agar uzun bo'lsa ovozni buzmasin)
     clean = re.sub(r'\[[^\]]{1,40}\]', '', clean)
+    # O'zbekcha tutuq belgilarini (o', g', ') Edge-TTS ravon o'qishi uchun standartlashtirish
+    clean = clean.replace('o‘', "o'").replace('O‘', "O'").replace('oʻ', "o'").replace('Oʻ', "O'")
+    clean = clean.replace('g‘', "g'").replace('G‘', "G'").replace('gʻ', "g'").replace('Gʻ', "G'")
+    clean = clean.replace('’', "'").replace('ʻ', "'").replace('ʼ', "'")
+    clean = clean.replace('—', ', ').replace('–', ', ').replace('•', '. ')
     # Matematik belgilar va birliklarni talaffuzga moslash
     clean = clean.replace('×', " ko'paytiruv ").replace('÷', " bo'luv ")
     clean = clean.replace('²', ' kvadrati').replace('³', ' kubi')
@@ -232,8 +238,9 @@ def clean_for_speech(text: str) -> str:
     clean = re.sub(r'(?<=\d)\s*/\s*(?=\d)', " bo'luv ", clean)
     clean = re.sub(r'\s*=\s*', " teng ", clean)
     # Emojilarni va maxsus belgilarni tozalash
-    clean = re.compile('[\U00010000-\U0010ffff\u2600-\u27BF]', flags=re.UNICODE).sub('', clean)
-    clean = re.sub(r'[*#_`~>|•►▶→↓↑]', ' ', clean)
+    clean = re.compile('[\U00010000-\U0010ffff\u2600-\u27BF]', flags=re.UNICODE).sub(' ', clean)
+    clean = re.sub(r'[*#_`~>|►▶→↓↑«»]', ' ', clean)
+    clean = re.sub(r'\s+([.,!?])', r'\1', clean)
     clean = re.sub(r'\s+', ' ', clean).strip()
     # Edge-TTS uchun xavfsiz maksimal uzunlik (to'liq o'qib berishi uchun)
     if len(clean) > 2800:

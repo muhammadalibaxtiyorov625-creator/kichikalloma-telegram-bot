@@ -1961,11 +1961,11 @@
       const isBoy = selectedChildGender === "male";
       const isGirl = selectedChildGender === "female";
       const nick = isBoy ? "polvon do'stim" : (isGirl ? "zukko malikam" : "zukko do'stim");
-      let welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Menga xohlagan savolingizni yozishingiz yoki ovozli xabar jo'natishingiz mumkin — men sizning yoshingizga mos qilib ham yozib, ham jonli ovozda javob beraman! 😊🚀`;
+      let welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Menga xohlagan savolingizni yozishingiz yoki ovozli xabar jo'natishingiz mumkin — men sizga moslab ham yozib, ham chiroyli ovozda javob beraman! 😊🚀`;
       if (age <= 8) {
-        welcomeText = `Salom, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Biz sen bilan matematika, haqiqiy ingliz tili va koinot sirlarini birga o'rganamiz. Menga yoz yoki mikrofonni bosib gapir — men hammasini ovozda o'qib beraman! 🚀😊`;
+        welcomeText = `Salom, ${age} yoshli ${nick}! 🌟 Men Kichik Alloma AI bo'laman! Biz sen bilan koinot sirlari, qiziqarli hikoyalar va yangi bilimlarni birga o'rganamiz. Menga yoz yoki mikrofonni bosib gapir — men hammasini chiroyli ovozda o'qib beraman! 🚀😊`;
       } else if (age >= 10) {
-        welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! ⚡ Men Kichik Alloma AI bo'laman! Koinot, matematika, fizika, dasturlash va ingliz tilidan istalgan savolingni yoz yoki ovozli xabar yubor — senga ham matn, ham jonli ovozda javob beraman! 🧠🚀`;
+        welcomeText = `Assalomu alaykum, ${age} yoshli ${nick}! ⚡ Men Kichik Alloma AI bo'laman! Koinot, fanlar, dasturlash, hikoyalar va tillardan istalgan savolingni yoz yoki ovozli xabar yubor — senga ham matn, ham jonli ovozda javob beraman! 🧠🚀`;
       }
       const btnId = addAiMessage(welcomeText, `${age} yosh • ${isBoy ? "O'g'il bola" : (isGirl ? "Qiz bola" : "Alloma AI")}`, 'tts', false);
       if (playSound) {
@@ -2563,7 +2563,7 @@
       for (const base of bases) {
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 12000);
+          const timeoutId = setTimeout(() => controller.abort(), 22000);
           const res = await fetch(`${base}/api/tts`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -3087,8 +3087,8 @@
 
       const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = 'uz-UZ';
-      utter.pitch = 1.15; // Bolalar uchun sho'x, do'stona ohang
-      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      utter.rate = 0.96;
 
       const voices = window.speechSynthesis.getVoices();
       const boyVoice = voices.find(v => v.lang.startsWith('uz') || v.lang.startsWith('tr') || (v.name && v.name.toLowerCase().includes('male')));
