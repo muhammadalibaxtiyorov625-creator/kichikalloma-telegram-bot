@@ -360,8 +360,8 @@ body.dark-mode .cosmos-section-title { color: #fbbf24; }
   margin-top: 2px;
 }
 @keyframes cosmicFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(1.8deg); }
+  0%, 100% { transform: translateY(0px) scale(1) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) scale(1.04) rotate(2.5deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cosmic-planet-orb, .cosmic-stars { animation: none; }

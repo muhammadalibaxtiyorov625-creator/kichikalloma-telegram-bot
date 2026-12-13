@@ -536,48 +536,21 @@ def _get_planets_overview_text(lang: str = "uz") -> tuple[str, str]:
     if lang == "ru":
         text = (
             "🪐 <b>Kichik Alloma — 8 Удивительных Планет!</b> 🚀✨\n\n"
-            "В нашей экосистеме каждая планета — это отдельный мир знаний и развития:\n\n"
-            "• 🌍 <b>Земля</b> — Когнитивное развитие (AI Учитель)\n"
-            "• ⚽ <b>Марс</b> — Физическая активность и упражнения\n"
-            "• 🎙️ <b>Уран</b> — Английский язык и словарный запас\n"
-            "• 🛍️ <b>Венера</b> — Золотые монеты и магазин наград\n"
-            "• 💖 <b>Нептун</b> — Эмоциональный интеллект и доброта\n"
-            "• 🪐 <b>Сатурн</b> — Математика, логика и быстрый счет\n"
-            "• 🎨 <b>Меркурий</b> — Профессии будущего и творчество\n"
-            "• ⏰ <b>Юпитер</b> — Распорядок дня и тайм-менеджмент\n\n"
-            "📸 <b>Выберите планету ниже, чтобы открыть её подробности:</b> 👇"
+            "Нажмите на кнопку ниже — откроются живые двигающиеся планеты, нажмите на любую и попадёте внутрь! 👇"
         )
-        voice_text = "Добро пожаловать в космическую систему Kichik Alloma! Выбери любую планету ниже, чтобы открыть её тайны!"
+        voice_text = "Добро пожаловать в космическую систему Kichik Alloma! Откройте живые планеты и нажмите на любую!"
     elif lang == "en":
         text = (
             "🪐 <b>Kichik Alloma — 8 Wonderful Planets!</b> 🚀✨\n\n"
-            "In our ecosystem, each planet represents a unique world of knowledge:\n\n"
-            "• 🌍 <b>Earth</b> — Cognitive Learning (Socratic AI Tutor)\n"
-            "• ⚽ <b>Mars</b> — Physical fitness and workouts\n"
-            "• 🎙️ <b>Uranus</b> — English Vocabulary & Pronunciation\n"
-            "• 🛍️ <b>Venus</b> — Gold Coins & Virtual Store\n"
-            "• 💖 <b>Neptune</b> — Emotional Intelligence & Mindfulness\n"
-            "• 🪐 <b>Saturn</b> — Mathematics and Logic puzzles\n"
-            "• 🎨 <b>Mercury</b> — Future Careers and Arts\n"
-            "• ⏰ <b>Jupiter</b> — Time management & routines\n\n"
-            "📸 <b>Select a planet below to view details and facts:</b> 👇"
+            "Tap the button below to open the animated planets — click any planet to enter its world! 👇"
         )
-        voice_text = "Welcome to the Kichik Alloma universe! Pick any planet below to explore its mysteries and pictures!"
+        voice_text = "Welcome to the Kichik Alloma universe! Open the animated planets and tap any one to explore!"
     else:
         text = (
             "🪐 <b>Kichik Alloma — 8 ta Moʻjizaviy Sayyora!</b> 🚀✨\n\n"
-            "Platformamizda har bir sayyora bolalar uchun alohida rivojlanish va bilim olamidir:\n\n"
-            "• 🌍 <b>Yer</b> — Kognitiv ta'lim (AI ustoz bilan darslar)\n"
-            "• ⚽ <b>Mars</b> — Jismoniy faollik va mashqlar\n"
-            "• 🎙️ <b>Uran</b> — Ingliz tili va yangi so'zlar\n"
-            "• 🛍️ <b>Venera</b> — Oltin tangalar va virtual do'kon\n"
-            "• 💖 <b>Neptun</b> — Emotsional savodxonlik va his-tuyg'ular\n"
-            "• 🪐 <b>Saturn</b> — Matematika va mantiqiy misollar\n"
-            "• 🎨 <b>Merkuriy</b> — Kelajak kasblari va ijodiyot\n"
-            "• ⏰ <b>Yupiter</b> — Taym-menejment va intizom\n\n"
-            "📸 <b>Sayyoraning rasmi va ma'lumotini ko'rish uchun quyidagi tugmalardan birini tanlang:</b> 👇"
+            "Pastdagi tugmani bosing — harakatlanuvchi sayyoralar ochiladi, xohlagan sayyorangiz ustiga bossangiz darhol ichiga kiradi! 👇"
         )
-        voice_text = "Kichik Alloma koinotiga xush kelibsiz! Sayyoralardan birini tanlang, men uning rasmi va sirlarini ochib beraman!"
+        voice_text = "Kichik Alloma koinotiga xush kelibsiz! Tugmani bosing va xohlagan sayyorangiz ustiga bosib ichiga kiring!"
     return text, voice_text
 
 @router.message(Command("sayyoralar"))
