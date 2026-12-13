@@ -552,90 +552,16 @@
       pointer-events: none;
     }
 
-    /* Suzuvchi fon yulduzchalari va ertakdagi aylanuvchi orbita */
-    .ob-stars {
+    /* Silliq, ko'zni charchatmaydigan yumshoq nurli fon */
+    .ob-aurora-bg {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 0;
-    }
-    .ob-star {
-      position: absolute;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #fbbf24 70%, transparent 100%);
-      opacity: 0.7;
-      animation: obFloatStar 5.5s ease-in-out infinite alternate;
-    }
-    @keyframes obFloatStar {
-      0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0.45; }
-      100% { transform: translateY(-22px) scale(1.25) rotate(25deg); opacity: 0.95; }
-    }
-    .ob-magic-orbit {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 380px;
-      height: 380px;
-      margin-top: -190px;
-      margin-left: -190px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(245, 158, 11, 0.28);
-      pointer-events: none;
-      animation: obSpinSlow 24s linear infinite;
-    }
-    .ob-magic-orbit-2 {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 520px;
-      height: 520px;
-      margin-top: -260px;
-      margin-left: -260px;
-      border-radius: 50%;
-      border: 1.5px dotted rgba(234, 88, 12, 0.22);
-      pointer-events: none;
-      animation: obSpinReverse 34s linear infinite;
-    }
-    @keyframes obSpinReverse {
-      to { transform: rotate(-360deg); }
-    }
-    .ob-orbit-gem {
-      position: absolute;
-      font-size: 18px;
-      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
-    }
-
-    .ob-top-bar {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-    }
-    .ob-brand-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #fcd34d;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #b45309;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.14);
-    }
-    .ob-skip-btn {
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 16px;
-      cursor: pointer;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.75) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(251, 191, 36, 0.25) 0%, transparent 50%);
     }
 
     .ob-slides-wrap {
@@ -648,7 +574,6 @@
       width: 100%;
       max-width: 440px;
       margin: 0 auto;
-      perspective: 1000px;
     }
 
     .ob-slide {
@@ -657,10 +582,11 @@
       align-items: center;
       text-align: center;
       width: 100%;
-      gap: 13px;
+      gap: 14px;
     }
     .ob-slide.active {
       display: flex;
+      animation: obSilkyEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .ob-slide.leaving {
       display: flex;
@@ -668,74 +594,33 @@
       inset: 0;
       justify-content: center;
       pointer-events: none;
-      animation: obFairyExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: obSilkyExit 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes obFairyExit {
-      0% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
-      100% { opacity: 0; transform: translateX(-60px) scale(0.86) rotate(-4deg); }
+    @keyframes obSilkyExit {
+      0% { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-28px) scale(0.98); }
     }
-    @keyframes obZoomIn {
-      0% { opacity: 0; transform: scale(0.8) translateY(24px) rotate(-2deg); }
-      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+    @keyframes obSilkyEnter {
+      0% { opacity: 0; transform: translateX(28px) scale(0.98); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
-    @keyframes obSlideRight {
-      0% { opacity: 0; transform: translateX(58px) scale(0.93) rotate(2deg); }
-      100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+    @keyframes obSilkyRise {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
-    @keyframes obFlipUp {
-      0% { opacity: 0; transform: translateY(36px) rotateX(18deg) scale(0.92); }
-      100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
-    }
-    @keyframes obBounceDrop {
-      0% { opacity: 0; transform: translateY(-28px) scale(0.88); }
-      65% { opacity: 1; transform: translateY(6px) scale(1.03); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .ob-slide.active > *:nth-child(1) { animation: obSilkyRise 0.48s 0.04s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ob-slide.active > *:nth-child(2) { animation: obSilkyRise 0.50s 0.10s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ob-slide.active > *:nth-child(3) { animation: obSilkyRise 0.52s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ob-slide.active > *:nth-child(4) { animation: obSilkyRise 0.54s 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ob-slide.active > *:nth-child(5) { animation: obSilkyRise 0.56s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ob-slide.active > *:nth-child(6) { animation: obSilkyRise 0.58s 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* Yozuvlar o'rnini almashuvchi ertaknamo 3D animatsiya */
-    .ob-swap-slot {
-      display: inline-block;
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, filter 0.28s ease;
-      transform-origin: center;
-    }
-    .ob-swap-slot.swapping {
-      opacity: 0;
-      transform: translateY(-10px) rotateX(75deg) scale(0.9);
-      filter: blur(2px);
-    }
-
-    /* Tugma bosilganda uchib chiquvchi sehrli uchqunlar */
-    .magic-sparkle {
-      position: fixed;
-      pointer-events: none;
-      z-index: 10000;
-      font-size: 16px;
-      animation: magicBurstFly 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes magicBurstFly {
-      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
-      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -44px)) scale(1.25) rotate(180deg); }
-    }
-    @keyframes obBtnRipple {
-      0% { transform: scale(1); box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35); }
-      45% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(251, 191, 36, 0), 0 14px 32px rgba(234, 88, 12, 0.5); }
-      100% { transform: scale(1); box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35); }
-    }
-    .ob-next-btn.bursting {
-      animation: obBtnRipple 0.45s ease;
-    }
-
-    .ob-slide[data-slide="0"].active { animation: obZoomIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .ob-slide[data-slide="1"].active { animation: obSlideRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .ob-slide[data-slide="2"].active { animation: obFlipUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .ob-slide[data-slide="3"].active { animation: obBounceDrop 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    /* AI Maskot Qahramoni (Ko'z qisuvchi, kuluvchi jonli AI sharcha) */
+    /* AI Maskot Qahramoni (Yumshoq, silliq harakatlanuvchi) */
     .ob-mascot-stage {
       position: relative;
-      width: 156px;
-      height: 156px;
+      width: 152px;
+      height: 152px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -743,26 +628,25 @@
     }
     .ob-halo {
       position: absolute;
-      inset: 0;
+      inset: 4px;
       border-radius: 50%;
-      border: 2.5px dashed rgba(245, 158, 11, 0.45);
-      animation: obSpinSlow 14s linear infinite;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(253, 224, 71, 0.08) 65%, transparent 75%);
+      animation: obPulseGlow 3.6s ease-in-out infinite;
     }
     .ob-halo-2 {
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(253, 224, 71, 0.45), transparent 70%);
-      animation: obPulseGlow 2.4s ease-in-out infinite;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65), transparent 72%);
+      animation: obPulseGlow 3.6s 0.6s ease-in-out infinite;
     }
-    @keyframes obSpinSlow { to { transform: rotate(360deg); } }
     @keyframes obPulseGlow {
-      0%, 100% { transform: scale(0.95); opacity: 0.65; }
-      50% { transform: scale(1.12); opacity: 1; }
+      0%, 100% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
     }
     @keyframes obMascotFloat {
-      0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-10px) rotate(2deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
     .ob-mascot-body {
@@ -934,13 +818,12 @@
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
-      filter: drop-shadow(0 3px 8px rgba(217, 119, 6, 0.32));
-      animation: obPlanetFairySpin 7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 3px 8px rgba(217, 119, 6, 0.26));
+      animation: obPlanetSilkyFloat 4.2s ease-in-out infinite alternate;
     }
-    @keyframes obPlanetFairySpin {
-      0% { transform: translateY(0px) rotate(-8deg) scale(0.97); }
-      50% { transform: translateY(-4px) rotate(8deg) scale(1.06); }
-      100% { transform: translateY(1px) rotate(-6deg) scale(1); }
+    @keyframes obPlanetSilkyFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-4px); }
     }
     .ob-planet-info b { display: block; font-size: 12.5px; color: #1e293b; }
     .ob-planet-info span { display: block; font-size: 10.5px; color: #64748b; }
@@ -1267,30 +1150,9 @@
 </head>
 <body>
 
-  <!-- ANIMATSIYALI KIRISH EKRANI (ONBOARDING + 7-11 YOSH TANLASH) -->
+  <!-- ANIMATSIYALI KIRISH EKRANI (TOZA, SILLIQ VA KO'RKAM) -->
   <div class="onboarding-overlay" id="onboardingOverlay">
-    <div class="ob-stars">
-      <div class="ob-magic-orbit">
-        <span class="ob-orbit-gem" style="top:-10px;left:50%;">✨</span>
-        <span class="ob-orbit-gem" style="bottom:-10px;left:50%;">🪐</span>
-        <span class="ob-orbit-gem" style="top:50%;left:-10px;">⭐</span>
-        <span class="ob-orbit-gem" style="top:50%;right:-10px;">🌙</span>
-      </div>
-      <div class="ob-magic-orbit-2">
-        <span class="ob-orbit-gem" style="top:14%;left:14%;">🌟</span>
-        <span class="ob-orbit-gem" style="bottom:14%;right:14%;">🚀</span>
-      </div>
-      <div class="ob-star" style="width:14px;height:14px;top:10%;left:12%;animation-delay:0s;"></div>
-      <div class="ob-star" style="width:20px;height:20px;top:18%;right:14%;animation-delay:0.9s;"></div>
-      <div class="ob-star" style="width:10px;height:10px;top:45%;left:8%;animation-delay:1.6s;"></div>
-      <div class="ob-star" style="width:16px;height:16px;bottom:25%;right:10%;animation-delay:0.4s;"></div>
-      <div class="ob-star" style="width:12px;height:12px;bottom:14%;left:22%;animation-delay:1.2s;"></div>
-    </div>
-
-    <div class="ob-top-bar">
-      <div class="ob-brand-pill">🚀 <span class="ob-swap-slot" data-words="Kichik Alloma|8 Sayyora Olami|Sehrli Ustoz">Kichik Alloma</span></div>
-      <button class="ob-skip-btn" id="obSkipBtn" onclick="skipToAgeSlide(this)">O'tkazib yuborish →</button>
-    </div>
+    <div class="ob-aurora-bg"></div>
 
     <div class="ob-slides-wrap">
       <!-- 1-SLAYD: AI O'ZINI TANISHTIRADI -->
@@ -1307,18 +1169,18 @@
             <div class="ob-mouth"></div>
           </div>
         </div>
-        <span class="ob-tag">✨ <span class="ob-swap-slot" data-words="SALOM, KICHIK DO'STIM!|XUSH KELIBSIZ, ALLOMA!|SEHRLI SAYOHAT BOSHLANDI!">SALOM, KICHIK DO'STIM!</span></span>
-        <h1 class="ob-title">Men — <span class="ob-gradient-text ob-swap-slot" data-words="Kichik Alloma AI|Sening Aqlli Do'sting|Ertaklar Ustoziman">Kichik Alloma AI</span> bo'laman!</h1>
+        <span class="ob-tag">✨ SALOM, KICHIK DO'STIM!</span>
+        <h1 class="ob-title">Men — <span class="ob-gradient-text">Kichik Alloma AI</span> bo'laman!</h1>
         <p class="ob-desc">
           Men sening eng aqlli, quvnoq va mehribon sun'iy intellekt do'stingman! 🤖🌟
-          Har bir savolingga <b class="ob-swap-slot" data-words="sodda va qiziqarli|ertaknamo chiroyli|jonli ovoz bilan">sodda va qiziqarli</b> javob beraman.
+          Har bir savolingga <b>sodda va qiziqarli</b> javob beraman.
         </p>
       </div>
 
       <!-- 2-SLAYD: KICHIK ALLOMANI TUSHUNTIRISH -->
       <div class="ob-slide" data-slide="1">
         <span class="ob-tag">🪐 8 TA SAYYORA EKOTIZIMI</span>
-        <h1 class="ob-title"><span class="ob-gradient-text ob-swap-slot" data-words="Kichik Alloma|8 Sayyora Olami|Koinot Maktabi">Kichik Alloma</span> nima?</h1>
+        <h1 class="ob-title"><span class="ob-gradient-text">Kichik Alloma</span> nima?</h1>
         <p class="ob-desc" style="font-size:13.8px;">
           Bu 7–11 yoshli bolajonlar uchun <b>Shoxrux Komiljonov</b> va jamoasi yaratgan 8 sayyorali bilim olami:
         </p>
@@ -1336,8 +1198,8 @@
 
       <!-- 3-SLAYD: OVOZLI VA CHEKSIZ BILIMLI MULOQOT -->
       <div class="ob-slide" data-slide="2">
-        <span class="ob-tag">🎙️ <span class="ob-swap-slot" data-words="HAM YOZ, HAM GAPIR!|JONLI OVOZLI SUHBAT!|DARHOL JAVOB OL!">HAM YOZ, HAM GAPIR!</span></span>
-        <h1 class="ob-title">Jonli <span class="ob-gradient-text ob-swap-slot" data-words="Ovozli Muloqot|Sehrli Tarjimon|Bilim Xazinasi">Ovozli Muloqot</span></h1>
+        <span class="ob-tag">🎙️ HAM YOZ, HAM GAPIR!</span>
+        <h1 class="ob-title">Jonli <span class="ob-gradient-text">Ovozli Muloqot</span></h1>
         <div class="ob-voice-demo">
           <div class="ob-demo-user">🎙️ Qora tuynuk nima?</div>
           <div class="ob-demo-ai">
@@ -1352,14 +1214,14 @@
           </div>
         </div>
         <p class="ob-desc">
-          Menga ovozli xabar jo'nat yoki yoz! Men koinot, tarix, dasturlash, fanlar va tarjimani senga <b class="ob-swap-slot" data-words="ham yozib, ham ovozda|ertakdek qiziqarli|chiroyli talaffuzda">ham yozib, ham ovozda</b> tushuntiraman! 🚀
+          Menga ovozli xabar jo'nat yoki yoz! Men koinot, tarix, dasturlash, fanlar va tarjimani senga <b>ham yozib, ham ovozda</b> tushuntiraman! 🚀
         </p>
       </div>
 
       <!-- 4-SLAYD: YOSH VA JINSNI TANLASH (7 DAN 11 GACHA) -->
       <div class="ob-slide" data-slide="3">
         <span class="ob-tag">🎂 OXIRGI QADAM</span>
-        <h1 class="ob-title">Yosh va <span class="ob-gradient-text ob-swap-slot" data-words="jinsingiz|ovozingiz|do'stingiz">jinsingiz</span></h1>
+        <h1 class="ob-title">Yosh va <span class="ob-gradient-text">jinsingiz</span></h1>
         <p class="ob-desc" style="font-size:13px;">
           Yoshingiz (7–11) va jinsingizni tanlang — ovoz ham, dars uslubi ham aynan sizga moslashadi! 😊
         </p>
@@ -1902,102 +1764,11 @@
       }
     }
 
-    let _sharedAudioCtx = null;
-    function _getAudioCtx() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!_sharedAudioCtx) _sharedAudioCtx = new AudioCtx();
-      if (_sharedAudioCtx.state === "suspended") {
-        _sharedAudioCtx.resume().catch(() => {});
-      }
-      return _sharedAudioCtx;
-    }
-
-    function playMagicSound(kind = "tap") {
-      try {
-        const ctx = _getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const patterns = {
-          tap: [{ f: 620, d: 0.09, t: "sine", v: 0.06 }],
-          select: [{ f: 587, d: 0.09, t: "triangle", v: 0.07 }, { f: 880, d: 0.14, t: "sine", v: 0.07, delay: 0.055 }],
-          next: [{ f: 523, d: 0.08, t: "sine", v: 0.07 }, { f: 659, d: 0.09, t: "sine", v: 0.07, delay: 0.05 }, { f: 784, d: 0.16, t: "sine", v: 0.08, delay: 0.1 }],
-          open: [{ f: 494, d: 0.08, t: "sine", v: 0.06 }, { f: 740, d: 0.15, t: "sine", v: 0.07, delay: 0.05 }],
-          send: [{ f: 554, d: 0.07, t: "sine", v: 0.06 }, { f: 830, d: 0.13, t: "sine", v: 0.07, delay: 0.04 }],
-          mic: [{ f: 698, d: 0.08, t: "triangle", v: 0.07 }, { f: 932, d: 0.12, t: "sine", v: 0.06, delay: 0.05 }],
-          finish: [{ f: 523, d: 0.09, t: "sine", v: 0.07 }, { f: 659, d: 0.09, t: "sine", v: 0.07, delay: 0.06 }, { f: 784, d: 0.09, t: "sine", v: 0.07, delay: 0.12 }, { f: 1046, d: 0.22, t: "sine", v: 0.08, delay: 0.18 }]
-        };
-        const notes = patterns[kind] || patterns.tap;
-        notes.forEach(n => {
-          const startAt = now + (n.delay || 0);
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = n.t || "sine";
-          osc.frequency.setValueAtTime(n.f, startAt);
-          osc.frequency.exponentialRampToValueAtTime(n.f * 1.18, startAt + n.d);
-          gain.gain.setValueAtTime(n.v, startAt);
-          gain.gain.exponentialRampToValueAtTime(0.001, startAt + n.d);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(startAt);
-          osc.stop(startAt + n.d + 0.02);
-        });
-      } catch (e) {}
-    }
-
-    function playUiChime(freq = 587) {
-      playMagicSound(freq >= 700 ? "select" : "next");
-    }
-
-    function spawnMagicSparkles(el) {
-      if (!el || !el.getBoundingClientRect) return;
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const icons = ["✨", "⭐", "🌟", "💫"];
-      for (let i = 0; i < 6; i++) {
-        const sp = document.createElement("div");
-        sp.className = "magic-sparkle";
-        sp.textContent = icons[i % icons.length];
-        const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
-        const dist = 34 + Math.random() * 28;
-        sp.style.left = `${cx - 8}px`;
-        sp.style.top = `${cy - 8}px`;
-        sp.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
-        sp.style.setProperty("--ty", `${Math.sin(angle) * dist - 14}px`);
-        document.body.appendChild(sp);
-        setTimeout(() => sp.remove(), 750);
-      }
-    }
-
-    let _swapIntervalStarted = false;
-    function startFairyTextSwap() {
-      if (_swapIntervalStarted) return;
-      _swapIntervalStarted = true;
-      document.querySelectorAll(".ob-swap-slot").forEach(el => {
-        el.dataset.swapIdx = "0";
-      });
-      setInterval(() => {
-        const overlay = document.getElementById("onboardingOverlay");
-        if (!overlay || overlay.classList.contains("hidden")) return;
-        const activeSlide = overlay.querySelector(".ob-slide.active");
-        const slots = [...overlay.querySelectorAll(".ob-top-bar .ob-swap-slot")];
-        if (activeSlide) {
-          slots.push(...activeSlide.querySelectorAll(".ob-swap-slot"));
-        }
-        slots.forEach(slot => {
-          const list = (slot.dataset.words || "").split("|").map(s => s.trim()).filter(Boolean);
-          if (list.length < 2) return;
-          const nextIdx = (parseInt(slot.dataset.swapIdx || "0", 10) + 1) % list.length;
-          slot.dataset.swapIdx = String(nextIdx);
-          slot.classList.add("swapping");
-          setTimeout(() => {
-            slot.textContent = list[nextIdx];
-            slot.classList.remove("swapping");
-          }, 260);
-        });
-      }, 2400);
-    }
+    // Tugma bosilganda asabga tegadigan sintetik ovoz o'chirildi (faqat jonli AI TTS ovozi qoldirildi)
+    function playMagicSound() {}
+    function playUiChime() {}
+    function spawnMagicSparkles() {}
+    function startFairyTextSwap() {}
 
     let _slideTransitionTimer = null;
     function goToSlide(idx, animateExit = false) {
@@ -2016,7 +1787,7 @@
         if (animateExit && i === prevIdx && prevIdx !== idx && s.classList.contains('active')) {
           s.classList.remove('active');
           s.classList.add('leaving');
-          _slideTransitionTimer = setTimeout(() => s.classList.remove('leaving'), 350);
+          _slideTransitionTimer = setTimeout(() => s.classList.remove('leaving'), 420);
         } else if (i !== idx) {
           s.classList.remove('active');
         }
@@ -2027,22 +1798,11 @@
         }
       });
       dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-
-      const skipBtn = document.getElementById('obSkipBtn');
-      if (skipBtn) skipBtn.style.visibility = idx === 3 ? 'hidden' : 'visible';
       updateObStartButton();
     }
 
-    function nextOnboardingSlide(btnEl) {
+    function nextOnboardingSlide() {
       unlockBrowserAudio();
-      const btn = btnEl || document.getElementById('obNextBtn');
-      if (btn) {
-        btn.classList.remove('bursting');
-        void btn.offsetWidth;
-        btn.classList.add('bursting');
-        spawnMagicSparkles(btn);
-      }
-      playMagicSound(currentObSlide === 3 ? 'finish' : 'next');
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       if (currentObSlide < 3) {
         goToSlide(currentObSlide + 1, true);
@@ -2051,10 +1811,8 @@
       }
     }
 
-    function skipToAgeSlide(btnEl) {
+    function skipToAgeSlide() {
       unlockBrowserAudio();
-      playMagicSound('next');
-      if (btnEl) spawnMagicSparkles(btnEl);
       goToSlide(3, true);
     }
 
